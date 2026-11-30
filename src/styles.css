@@ -1,34 +1,48 @@
 /* =========================================================================
-   stevenstills.com design system. Ink on white, sans-serif type throughout,
-   and one cobalt accent that belongs to the data.
+   stevenstills.com design system, in the look of Steven's game SQUAD.
+   Warm off-white paper, off-black ink, flat fills, heavy titles, and one
+   orange signal that marks focus and the data that matters.
    ========================================================================= */
 :root {
-  --ste-primary: #D6DEFF;     /* pale cobalt: highlights, ramp start */
-  --ste-secondary: #2447F9;   /* cobalt, the accent: links, selection, chart and map data marks */
-  --ste-tertiary: #8C9EFF;    /* mid cobalt: third series */
-  --ste-midday: #FFFFFF; --ste-day: #F4F3F0; --ste-dusk: #5E6779;
-  --ste-night: #1B2233; --ste-midnight: #0A0E1A;
-  --ste-alert: #E5484D;   /* stress and worst-case marking only */
+  /* SQUAD palette, from the game's scripts/ui/look.gd */
+  --sq-paper: #F2EFE8;    /* page and panels */
+  --sq-cell: #E2DED5;     /* empty cells, wells, quiet fills */
+  --sq-ink: #1C1C1C;      /* text, outlines, solid buttons */
+  --sq-muted: #5F5B54;    /* idle menu words, labels */
+  --sq-orange: #DD6428;   /* the signal: slab, featured panel, the usable mark; the game's #E0662A, darkened to clear 3:1 on paper */
+  --sq-red: #A3201C;      /* stress marking */
+  --sq-amber: #EBAE2A;    /* warm team, game units only, never a data colour */
+  --sq-teal: #4FCBB8; --sq-blue: #3F8FE0; --sq-indigo: #3A2C8C;   /* cool team, the squares only */
+  /* older chart and map tokens, pointed at the palette */
+  --ste-primary: color-mix(in srgb, var(--sq-orange) 30%, var(--sq-paper));
+  --ste-secondary: var(--sq-orange);
+  --ste-tertiary: color-mix(in srgb, var(--sq-orange) 60%, var(--sq-paper));   /* third series, a tint, never a second hue */
+  --ste-midday: var(--sq-paper); --ste-day: var(--sq-cell); --ste-dusk: var(--sq-muted);
+  --ste-night: var(--sq-ink); --ste-midnight: var(--sq-ink);
+  --ste-alert: var(--sq-red);
   --ste-tint: color-mix(in srgb, var(--ste-primary) 40%, var(--ste-midday));
-  --panel: var(--ste-day); --hairline: rgba(10, 14, 26, 0.12);
-  --track: rgba(10, 14, 26, 0.06); --band: rgba(10, 14, 26, 0.04);
-  --radius: 6px;
+  --panel: var(--sq-cell); --hairline: color-mix(in srgb, var(--sq-ink) 16%, transparent);
+  --track: color-mix(in srgb, var(--sq-ink) 6%, transparent); --band: color-mix(in srgb, var(--sq-ink) 4%, transparent);
+  --radius: 0;
   --measure: 42rem;   /* reading width */
   --wide: 60rem;      /* article and figure width */
-  --display: 'Schibsted Grotesk', 'Helvetica Neue', Arial, system-ui, sans-serif;   /* titles */
-  --heading: 'Schibsted Grotesk', 'Helvetica Neue', Arial, system-ui, sans-serif;   /* section headers, stat numerals */
-  --sans: 'Source Sans 3', 'Helvetica Neue', Arial, system-ui, sans-serif;          /* body */
+  /* Arial Black titles; Archivo Black stands in where Arial Black is missing */
+  --display: 'Arial Black', 'Archivo Black', Arial, 'Liberation Sans', sans-serif;
+  --heading: 'Arial Black', 'Archivo Black', Arial, 'Liberation Sans', sans-serif;
+  --sans: Arial, 'Liberation Sans', Helvetica, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-kpilabel-size: 0.8125rem; --t-kpilabel-weight: 500;
-  /* Brand colours for the dashboard home (Steven, 23 November 2026): one cobalt, off-whites and blacks. Every other shade there is a mix of two of these. */
-  --b-paper: #F8F9FB;   /* primary: every panel, and the nav rail */
-  --b-ink: #10131C;     /* all text, the lines that carry a figure, the one solid button and the marker on the nav rail */
-  --b-cobalt: #2447F9;  /* the one colour: the featured panel, and in a figure the usable mark and the supporting ramp */
-  --b-alert: #E5484D;   /* red, for a choke point or an incident on a map and nothing else */
-  --b-mist: #D5DAE2;    /* tints the page behind the panels */
+  /* dashboard tokens, same palette */
+  --b-paper: var(--sq-paper);
+  --b-ink: var(--sq-ink);
+  --b-signal: var(--sq-orange);
+  --b-alert: var(--sq-red);
+  --b-mist: var(--sq-cell);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --move: cubic-bezier(0.65, 0, 0.35, 1);
   --in: cubic-bezier(0.7, 0, 0.84, 0);
+  /* the game's back ease: a small overshoot, then settle */
+  --back: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body, #root { background: var(--ste-midday); }
@@ -41,7 +55,7 @@ body {
 #root > .wrap { flex: 1 0 auto; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }
-:focus-visible { outline: 2px solid var(--ste-secondary); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--sq-ink); outline-offset: 3px; }
 .wrap { width: 100%; max-width: 90rem; margin: 0 auto; padding: 0 48px; position: relative; }
 
 /* ── masthead ────────────────────────────────────────────── */

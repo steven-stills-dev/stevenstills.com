@@ -6,14 +6,14 @@ import "./dash.css";
 
 // `share` is each colour's rough share of any screen: the first two carry the page, the accent marks one thing, the last two are small.
 const COLOURS = [
-  { name: "Paper", v: "--b-paper", rank: "Primary", role: "Every panel, and the nav rail", on: "--b-ink", share: 64 },
-  { name: "Mist", v: "--b-mist", rank: "Ground", role: "Tints the page behind the panels", on: "--b-ink", share: 20 },
-  { name: "Ink", v: "--b-ink", rank: "Ink", role: "All text, the lines that carry a figure, the one solid button and the marker on the nav rail", on: "--b-paper", share: 8 },
-  { name: "Cobalt", v: "--b-cobalt", rank: "Accent", role: "The one featured panel, and the usable mark in a figure", on: "--b-paper", share: 8 },
+  { name: "Paper", v: "--b-paper", rank: "Primary", role: "The page, every panel and the menu", on: "--b-ink", share: 70 },
+  { name: "Ink", v: "--b-ink", rank: "Ink", role: "All text, every outline, the lines that carry a figure and the solid button", on: "--b-paper", share: 18 },
+  { name: "Orange", v: "--b-signal", rank: "Signal", role: "The menu slab, the featured panel and the usable mark in a figure", on: "--b-ink", share: 8 },
+  { name: "Cell", v: "--b-mist", rank: "Quiet", role: "Wells behind photos and figures, and hover slabs", on: "--b-ink", share: 4 },
 ];
 const PAIRS: [string, string, string][] = [
-  ["Ink", "Paper", "All text on a panel"], ["Paper", "Ink", "The solid button and the marker on the nav rail"], ["Paper", "Cobalt", "The featured panel"],
-  ["Cobalt", "Paper", "The usable mark in a figure"],
+  ["Ink", "Paper", "All text on a panel"], ["Paper", "Ink", "The solid button and the footer bar"], ["Ink", "Orange", "The featured panel and the menu slab"],
+  ["Orange", "Paper", "The usable mark in a figure, never text"],
 ];
 
 const lum = (hex: string) => {
@@ -70,8 +70,8 @@ export default function Brand() {
         </section>
         <section className="panel" aria-labelledby="b-t">
           <h2 id="b-t" className="panel-h">Type</h2>
-          <p className="d-h">Schibsted Grotesk 600 for headlines and numbers</p>
-          <p className="d-lede" style={{ marginTop: 16 }}>Source Sans 3 for everything else: one or two sentences per insight, sentence case, tabular figures.</p>
+          <p className="d-h">Arial Black for titles, menus and numbers</p>
+          <p className="d-lede" style={{ marginTop: 16 }}>Arial for everything else: one or two sentences per insight, sentence case, tabular figures.</p>
         </section>
       </main>
     </div>
