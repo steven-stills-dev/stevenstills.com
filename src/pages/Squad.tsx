@@ -16,8 +16,8 @@ export default function Squad() {
 
   return (
     <div className="dash">
-      <Menu label="Pages" at={1}
-        items={[{ href: "/", label: "Home" }, { href: "/squad", label: "Games" }, { href: "/#about", label: "About" }]}
+      <Menu label="Pages" at={2}
+        items={[{ href: "/", label: "Home" }, { href: "/#about", label: "About" }, { href: "/squad", label: "Games" }]}
         out={[{ href: MAIL, label: "Email", aria: "Email Steven" }, { href: LINKEDIN, label: "LinkedIn", ext: true, aria: "Steven on LinkedIn" }]} />
 
       <main className="grid">
