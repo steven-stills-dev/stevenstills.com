@@ -37,11 +37,18 @@ set to GitHub Actions in the repo settings).
 
 One page, a dashboard of panels: `src/pages/Home.tsx` and `src/pages/dash.css`.
 `/about` and `/sample` redirect to it. `/brand` shows the colours.
+`/squad` (`src/pages/Squad.tsx`, 30 November 2026) is the page for his game SQUAD: a one-image explainer
+(`src/components/SquadExplainer.tsx`, every fact from the game's `design/` docs) and a reflective piece on its
+principles, a first draft Steven will refine. Its Play the demo button links to `https://squad.stevenstills.com`.
+Home links to it from the menu word Games and a My games panel drawn as a strip of the game's board.
 
-- **Nav rail** (left; a bottom bar on phones): Home, Insights, Archive, About,
-  then email and LinkedIn. A Paper panel as tall as the hero; one Ink marker slides to the section in view.
+- **Menu** (`src/components/Menu.tsx`, left; a bar of words on phones): Home, Insights, Archive, About, then Email
+  and LinkedIn, as bare words in the manner of the SQUAD game menu. Idle words are small and muted; the focused or
+  hovered word grows, slides 36px right, turns Ink with an underline and sits on an Orange slanted slab, which
+  otherwise rests on the section in view. Arrow keys step through the words and wrap. Four squares with dot eyes
+  sit under the words, watch the slab and hop when it moves.
 - **Panels**: hero (name, headline, lede, the two buttons) beside the portrait;
-  the insight grid, with the newest insight as the one Cobalt featured
+  the insight grid, with the newest insight as the one Orange featured
   panel; Archive (date and question); About (his three paragraphs and the
   buttons, so the page ends on how to reach him).
 - **Under construction (24 November 2026)**: production hides the insight grid and the Archive and shows one
@@ -53,22 +60,31 @@ One page, a dashboard of panels: `src/pages/Home.tsx` and `src/pages/dash.css`.
   the source. Arrow keys and the two buttons step between insights.
 - **Cards show infographics, not charts** (Steven, 23 November 2026: "sharp clean infographic images, not random
   lines in a square"). `src/components/Picture.tsx` draws one picture per insight slug from the insight's own
-  figure data: the picture is the subject, every shape is to scale, no words, one Cobalt mark. The Hormuz map's
+  figure data: the picture is the subject, every shape is to scale, no words, one Orange mark. The Hormuz map's
   vessel positions are illustrative at his request, and its choke point and incident use `--b-alert` red, the only
   place red appears. The sheet still shows the chart with axes. An insight without a picture falls back to its chart.
 - **Data**: `src/insights.ts`; figures draw with `src/components/Figure.tsx`.
   `scripts/seasonal-normal/build.py [MM-DD]` writes
   `src/data/seasonal-normal-MM-DD.json` (ERA5 hourly normals by decade).
-- **Motion** follows the `ux-motion` skill: staggered entrance once, a pointer
-  tilt and lift on insight panels, a squash on press, origin-aware sheet that
-  closes faster than it opens, the figure drawing itself in the sheet, and
-  everything reduced to fades under `prefers-reduced-motion`.
-- **One corner radius**: every element uses `--r` (24px, set on `.dash`).
-  Steven asked for uniform corners on 23 November 2026; never add a second
-  radius.
+- **Motion** follows the game: panels and menu words arrive from the left with a back-ease overshoot, staggered;
+  insight panels hop on hover; buttons and panels squash on press; the sheet grows from the panel clicked. The name
+  (`src/components/Twang.tsx`, a port of the game's `title_twang.gd`) stretches like elastic and twangs home once per
+  browser session, resting upright in the headline's face (Steven, 30 November 2026), with a small shake, and the squares hop as it lands. Everything is
+  reduced to fades under `prefers-reduced-motion`, and the twang then shows its resting word at once.
+- **Square corners and 3px Ink outlines** on every panel, button and the sheet (30 November 2026).
 - The colour tokens (`--b-*`) and easing curves live in `src/styles.css`.
   The "Design system" section below describes the older ink-on-white pages
   and the archived articles' components, not this page.
+
+### SQUAD restyle (30 November 2026)
+
+Steven asked for the site to take the look of his game SQUAD (`~/Documents/game-dev/games/stash-of-steroes`),
+saying "this is an overhaul, nothing is sacred except my photo". That replaced the cobalt palette below:
+Paper #F2EFE8 (page, panels, menu), Cell #E2DED5 (wells and hover slabs), Ink #1C1C1C, Muted #5F5B54, and
+Orange #DD6428 as the one signal (the game's #E0662A darkened to reach 3:1 on Paper). Orange carries Ink text,
+never Paper text. Titles are Arial Black at 900 with Archivo Black as the web fallback; body is Arial. The game's
+red, teal and blue appear only on the four squares; red also keeps its map alert role. Where the rules below say
+Cobalt, read Orange; where they say the featured panel's lines are Paper, they are now Ink.
 
 ### Hard rules for cards and colour (Steven, 23 November 2026)
 

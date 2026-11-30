@@ -1,4 +1,4 @@
-// Write dist/about.html, a copy of dist/index.html with its own title, description, canonical and
+// Write dist/about.html and dist/squad.html, a copy of dist/index.html with its own title, description, canonical and
 // Open Graph tags, so link previews and crawlers see the page without running the app.
 // GitHub Pages serves dist/<path>.html at /<path> with a 200.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -36,4 +36,6 @@ const home = html.match(/<meta property="og:image" content="https:\/\/stevenstil
 if (!home) throw new Error("index.html needs an og:image");
 render({ path: "about", title: "About", type: "website", image: home,
   description: "I give you clean insights into your data, helping you understand your domain, de-risk your margin and open up new revenue options." });
-console.log("prerendered /about");
+render({ path: "squad", title: "SQUAD", type: "website", image: home,
+  description: "A two-player grid battler I'm building in Godot, inspired by classic puzzle battle games I used to play with my wife." });
+console.log("prerendered /about and /squad");

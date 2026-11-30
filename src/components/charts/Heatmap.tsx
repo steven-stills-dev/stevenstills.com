@@ -22,7 +22,7 @@ export default function Heatmap({
     if (v == null) return "var(--ste-midday)";
     if (diverge) {
       const t = Math.max(-1, Math.min(1, (v - mid) / reach));
-      return `color-mix(in srgb, ${t < 0 ? "var(--ste-alert)" : "var(--ste-secondary)"} ${Math.round(Math.abs(t) * 100)}%, var(--ste-midday))`;
+      return `color-mix(in srgb, ${t < 0 ? "var(--ste-night)" : "var(--ste-secondary)"} ${Math.round(Math.abs(t) * 100)}%, var(--ste-midday))`;
     }
     return `color-mix(in srgb, var(--ste-secondary) ${Math.round(Math.max(0, Math.min(1, (v - lo) / (top - lo || 1))) * 100)}%, var(--ste-midday))`;
   };
@@ -54,7 +54,7 @@ export default function Heatmap({
       <div className="legend heat-legend">
         <span>{fmt(diverge ? mid - reach : lo, digits)}</span>
         <i style={{ background: diverge
-          ? "linear-gradient(90deg, var(--ste-alert), var(--ste-midday), var(--ste-secondary))"
+          ? "linear-gradient(90deg, var(--ste-night), var(--ste-midday), var(--ste-secondary))"
           : "linear-gradient(90deg, var(--ste-midday), var(--ste-secondary))" }} />
         <span>{fmt(diverge ? mid + reach : top, digits)}{unit ? " " + unit : ""}</span>
       </div>

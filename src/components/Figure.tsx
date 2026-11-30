@@ -28,7 +28,7 @@ export default function Figure({ fig, bare }: { fig: Fig; bare?: boolean }) {
         {axis && <g className="ax">{ticks.filter((t) => t > 0).map((t) => <text key={t} x={pl - 6} y={y(t)} textAnchor="end" dominantBaseline="middle">{num(t, tickDecimals(step))}</text>)}<text x={0} y={8}>{fig.unit}</text></g>}
         {fig.items.map((d, i) => (
           <g key={d.label}>
-            <rect x={pl + i * bw + bw * 0.14} y={y(d.value)} width={bw * 0.72} height={y(0) - y(d.value)} rx={3} className={i === fig.mark ? "mark" : "rest"} />
+            <rect x={pl + i * bw + bw * 0.14} y={y(d.value)} width={bw * 0.72} height={y(0) - y(d.value)} className={i === fig.mark ? "mark" : "rest"} />
             {!bare && <text className="ax" x={pl + i * bw + bw / 2} y={H - 6} textAnchor="middle">{d.label}</text>}
           </g>
         ))}

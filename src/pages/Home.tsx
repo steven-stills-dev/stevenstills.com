@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Archive, ChevronLeft, ChevronRight, Home as HomeIcon, LayoutGrid, Linkedin, Mail, User, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { INSIGHTS, type Insight } from "../insights";
 import Figure from "../components/Figure";
 import Picture, { hasPicture } from "../components/Picture";
 import Turbine from "../components/Turbine";
+import Menu from "../components/Menu";
+import Twang from "../components/Twang";
+import { Cells, Unit } from "../components/SquadExplainer";
 import { usePageMeta } from "../lib/meta";
 import "./dash.css";
 
@@ -13,22 +16,19 @@ const LINKEDIN = "https://www.linkedin.com/in/steven-stills";
 // production shows an under-construction panel in place of the insights and the archive; add ?soon to see it locally
 const SOON = import.meta.env.PROD || new URLSearchParams(window.location.search).has("soon");
 const SECTIONS = [
-  { id: "top", label: "Home", Icon: HomeIcon },
-  { id: "insights", label: "Insights", Icon: LayoutGrid },
-  { id: "archive", label: "Archive", Icon: Archive },
-  { id: "about", label: "About", Icon: User },
+  { id: "top", label: "Home" },
+  { id: "insights", label: "Insights" },
+  { id: "archive", label: "Archive" },
+  { id: "about", label: "About" },
 ].filter((s) => !SOON || s.id === "top" || s.id === "about");
 const N = INSIGHTS.length;
+// a strip of the SQUAD board: warm units on the left facing cool ones; [col, row, colour, w, h]
+const BOARD: [number, number, string, number, number][] = [
+  [6, 0, "--sq-red", 1, 1], [5, 1, "--sq-orange", 2, 1], [5, 2, "--sq-amber", 2, 2], [6, 4, "--sq-red", 1, 1], [4, 4, "--sq-red", 1, 1], [5, 4, "--sq-red", 1, 1],
+  [7, 0, "--sq-blue", 1, 1], [7, 1, "--sq-teal", 2, 2], [7, 3, "--sq-indigo", 1, 1], [8, 3, "--sq-blue", 1, 1], [7, 4, "--sq-teal", 1, 1],
+];
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
-/** Lean a panel toward the pointer; the stylesheet turns the two numbers into a small 3D tilt. */
-const tilt = (e: React.PointerEvent<HTMLElement>) => {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--tx", String((e.clientX - r.left) / r.width - 0.5));
-  e.currentTarget.style.setProperty("--ty", String((e.clientY - r.top) / r.height - 0.5));
-};
-const level = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty("--tx", "0"); e.currentTarget.style.setProperty("--ty", "0"); };
 
 /** The whole site on one page: who Steven is, the insights as a grid of panels, the archive and how to reach him. */
 export default function Home() {
@@ -79,7 +79,7 @@ export default function Home() {
 
   const turn = (d: number) => go(INSIGHTS[(open + d + N) % N].slug);
   const tile = (x: Insight, i: number, feat = false) => (
-    <a key={feat ? "feat" : x.slug} className={`panel tile${feat ? " feat" : ""}`} href={`?i=${x.slug}`} onClick={(e) => pick(e, x.slug)} onPointerMove={tilt} onPointerLeave={level}
+    <a key={feat ? "feat" : x.slug} className={`panel tile${feat ? " feat" : ""}`} href={`?i=${x.slug}`} onClick={(e) => pick(e, x.slug)}
       onPointerEnter={feat ? undefined : (e) => { if (e.pointerType === "mouse") setShow(i); }} onFocus={feat ? undefined : () => setShow(i)} style={{ ["--i" as string]: Math.min(2 + i, 8) }}>
       {/* keyed by insight, so the big panel's figure and title change with a fade instead of a jump */}
       <span className="fig" key={`${x.slug}-fig`}>{hasPicture(x) ? <Picture x={x} /> : <Figure fig={x.figure} bare />}</span>
@@ -91,23 +91,12 @@ export default function Home() {
     <div className="dash">
       {!SOON && <a className="skip" href="#insights">Skip to the insights</a>}
 
-      <nav className="rail" aria-label="Sections">
-        <ul className="rail-nav" style={{ ["--at" as string]: at }}>
-          {SECTIONS.map(({ id, label, Icon }, i) => (
-            <li key={id}>
-              <a href={`#${id}`} className="rail-a" aria-current={i === at ? "true" : undefined} aria-label={label} title={label}><Icon aria-hidden="true" /></a>
-            </li>
-          ))}
-        </ul>
-        <ul className="rail-out">
-          <li><a href={MAIL} className="rail-a" aria-label="Email Steven" title="Email"><Mail aria-hidden="true" /></a></li>
-          <li><a href={LINKEDIN} target="_blank" rel="noopener" className="rail-a" aria-label="Steven on LinkedIn" title="LinkedIn"><Linkedin aria-hidden="true" /></a></li>
-        </ul>
-      </nav>
+      <Menu label="Sections" at={at} items={[...SECTIONS.map((x) => ({ href: `#${x.id}`, label: x.label })), { href: "/squad", label: "Games" }]}
+        out={[{ href: MAIL, label: "Email", aria: "Email Steven" }, { href: LINKEDIN, label: "LinkedIn", ext: true, aria: "Steven on LinkedIn" }]} />
 
       <main className="grid">
         <section id="top" className="panel hero" style={{ ["--i" as string]: 0 }}>
-          <p className="name" translate="no">Steven Stills</p>
+          <p className="name" translate="no"><Twang text="Steven Stills" /></p>
           <h1 className="d-h">Finding the right insights to build confidence in your data</h1>
           <p className="d-lede">I use my unique experience in front and back end development, in an AI-accelerated world, to bring design and engineering expertise together and build simple, digestible insights. I am a talented people leader capable of motivation, empathy and moving the project forward.</p>
           <div className="actions">
@@ -158,9 +147,18 @@ export default function Home() {
           </div>
         </section>
 
+        <a className="panel games" href="/squad" style={{ ["--i" as string]: 3 }}>
+          <h2 className="panel-h">My games</h2>
+          <svg viewBox="0 0 284 104" aria-hidden="true">
+            <Cells x={0} y={0} cols={14} rows={5} s={20} />
+            {BOARD.map(([x, y, c, w, h], i) => <g key={i} className="hop" style={{ ["--i" as string]: i }}><Unit x={x * 20 + 2} y={y * 20 + 2} w={w * 20 - 4} h={h * 20 - 4} fill={c} /></g>)}
+          </svg>
+          <span className="games-t">SQUAD <span aria-hidden="true">→</span></span>
+        </a>
+
         <footer className="tb">
           <span>© 2026 Steven Stills</span>
-          <a href={MAIL}>Get in touch</a>
+          <a href={MAIL} className="tb-mail">stevenprusinskistills@proton.me</a>
           <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
         </footer>
       </main>
