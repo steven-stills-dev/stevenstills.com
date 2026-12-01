@@ -80,7 +80,7 @@ Home links to it from the menu word Games and a My games panel drawn as a strip 
 
 Steven asked for the site to take the look of his game SQUAD (`~/Documents/game-dev/games/stash-of-steroes`),
 saying "this is an overhaul, nothing is sacred except my photo". That replaced the cobalt palette below:
-Paper #F2EFE8 (page, panels, menu), Cell #E2DED5 (wells and hover slabs), Ink #1C1C1C, Muted #5F5B54, and
+Paper #FFFFFF (page, panels, menu; whitened from the cream #F2EFE8 on 1 December 2026), Cell #E8E8E8 (wells and hover slabs), Ink #1C1C1C, Muted #5F5B54, and
 Orange #DD6428 as the one signal (the game's #E0662A darkened to reach 3:1 on Paper). Orange carries Ink text,
 never Paper text. Titles are Arial Black at 900 with Archivo Black as the web fallback; body is Arial. The game's
 red, teal and blue appear only on the four squares; red also keeps its map alert role. Where the rules below say
