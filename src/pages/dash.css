@@ -27,10 +27,10 @@ html.dash-on, html.dash-on body, html.dash-on #root { background: var(--b-paper)
 .dash .menu-a:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 2px; }
 /* words sit at full size and scale down when idle, so the slab can measure the focused box */
 .menu-w { display: inline-block; font-family: var(--display); font-weight: 900; font-size: var(--fs); line-height: 1; white-space: nowrap; letter-spacing: -.01em;
-  transform-origin: 0 55%; transform: scale(var(--idle)); text-decoration: underline 0 transparent; text-underline-offset: 6px;
+  transform-origin: 0 55%; transform: scale(var(--idle));
   transition: transform .2s var(--out), color .12s var(--out); }
 .menu-a[data-on] { color: var(--b-ink); }
-.menu-a[data-on] .menu-w { transform: translate3d(var(--slide), 0, 0); text-decoration: underline 2px var(--b-ink); }
+.menu-a[data-on] .menu-w { transform: translate3d(var(--slide), 0, 0); }
 /* the slab: the game's slanted parallelogram, eased straight in with no overshoot and squashed as it lands */
 .slab { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
   transition: transform .2s var(--out), width .2s var(--out), height .2s var(--out), opacity .12s; }
