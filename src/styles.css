@@ -5,8 +5,8 @@
    ========================================================================= */
 :root {
   /* SQUAD palette, from the game's scripts/ui/look.gd */
-  --sq-paper: #F2EFE8;    /* page and panels */
-  --sq-cell: #E2DED5;     /* empty cells, wells, quiet fills */
+  --sq-paper: #FFFFFF;    /* page and panels */
+  --sq-cell: #E8E8E8;     /* empty cells, wells, quiet fills */
   --sq-ink: #1C1C1C;      /* text, outlines, solid buttons */
   --sq-muted: #5F5B54;    /* idle menu words, labels */
   --sq-orange: #DD6428;   /* the signal: slab, featured panel, the usable mark; the game's #E0662A, darkened to clear 3:1 on paper */
