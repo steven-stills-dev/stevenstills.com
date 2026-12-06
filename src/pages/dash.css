@@ -69,13 +69,14 @@ html.dash-on, html.dash-on body, html.dash-on #root { background: var(--b-paper)
 .tw { position: absolute; left: 0; top: 0; height: 1.3em; width: 100%; }
 .tw span { position: absolute; left: 0; top: 0; line-height: 1.2; white-space: pre; transform-origin: 0 82%; paint-order: stroke fill; will-change: transform; }
 
-/* ── buttons: the game's buttons, ink outline on paper, ink when focused ── */
-.d-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: var(--b-ink); color: var(--b-paper); border: var(--line) solid var(--b-ink);
-  font-size: 1rem; font-weight: 700; text-decoration: none; touch-action: manipulation;
-  transition: background-color .12s var(--out), color .12s var(--out), transform .22s var(--back); }
-.d-btn:hover { background: var(--b-signal); color: var(--b-ink); }
-.d-btn.ghost { background: var(--b-paper); color: var(--ink); }
-.d-btn.ghost:hover { background: var(--b-ink); color: var(--b-paper); }
+/* ── buttons: menu words, bare until hovered or focused, then ink on the orange slab ── */
+.actions { margin-left: -14px; }
+.d-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px; color: var(--mute);
+  font-family: var(--display); font-weight: 900; font-size: 1.25rem; line-height: 1; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; touch-action: manipulation;
+  transition: color .12s var(--out), transform .22s var(--back); }
+.d-btn::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; background: var(--b-signal); transform: skewX(-16.7deg) scaleX(0); transform-origin: 0 50%; transition: transform .2s var(--out); }
+.d-btn:hover, .d-btn:focus-visible { color: var(--b-ink); }
+.d-btn:hover::before, .d-btn:focus-visible::before { transform: skewX(-16.7deg) scaleX(1); }
 /* a press squashes the button, and release springs it back */
 .d-btn:active { transform: scale(1.06, .88); transition-duration: .06s; }
 .d-icon { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border: var(--line) solid var(--b-ink); background: var(--b-paper); color: var(--ink); cursor: pointer; touch-action: manipulation;
