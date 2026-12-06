@@ -97,16 +97,22 @@ export default function Menu({ items, out, at, label }: { items: MenuItem[]; out
     return () => { window.removeEventListener("twang-start", watch); window.removeEventListener("twang-land", land); };
   }, [hop, look, place]);
 
-  // arrow keys step through the words and wrap round, as in the game; Home and End jump to the ends
-  const keys = (e: React.KeyboardEvent) => {
-    const links = [...(nav.current?.querySelectorAll<HTMLAnchorElement>(".menu-a") ?? [])];
-    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
-    const step = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
-    const to = step ? (i + step + links.length) % links.length : e.key === "Home" ? 0 : e.key === "End" ? links.length - 1 : -1;
-    if (to < 0 || i < 0) return;
-    e.preventDefault();
-    links[to].focus();
-  };
+  // arrow keys step through every link on the page and wrap round, as in the game; the first press starts from the word in view
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      const step = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
+      // an open sheet keeps its own arrow keys, and modified arrows stay with the browser
+      if (!step || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector("dialog[open]") || (e.target as Element).closest?.("input, textarea, select, [contenteditable]")) return;
+      const links = [...document.querySelectorAll<HTMLElement>(".dash a[href]:not(.skip), .dash button")].filter((x) => x.getClientRects().length);
+      let i = links.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) i = links.indexOf(nav.current?.querySelectorAll<HTMLElement>(".menu-a")[at] as HTMLElement);
+      if (!links.length) return;
+      e.preventDefault();
+      links[(i + step + links.length) % links.length].focus();
+    };
+    document.addEventListener("keydown", keys);
+    return () => document.removeEventListener("keydown", keys);
+  }, [at]);
 
   // choosing a word flashes it and squashes the slab, without holding up the link
   const choose = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -139,7 +145,7 @@ export default function Menu({ items, out, at, label }: { items: MenuItem[]; out
   );
 
   return (
-    <nav ref={nav} className="menu" aria-label={label} onKeyDown={keys}
+    <nav ref={nav} className="menu" aria-label={label}
       onPointerLeave={() => { if (!hold.current && !nav.current?.contains(document.activeElement)) setHot(null); }}
       onBlur={(e) => { if (!hold.current && !nav.current?.contains(e.relatedTarget as Node)) setHot(null); }}>
       <span ref={slab} className="slab" aria-hidden="true"><i /></span>
