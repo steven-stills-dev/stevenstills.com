@@ -33,6 +33,22 @@ npm run build      # tsc --noEmit && vite build -> dist/
 Push to `main` deploys via `.github/workflows/deploy.yml` (Pages source must be
 set to GitHub Actions in the repo settings).
 
+## Liquid rebuild (21 December 2026)
+
+Steven asked for the site to be rebuilt from the ground up on a phone screen recording of a soft-UI app: embossed
+panels in one grey-green surface (#E1E5E2), orange liquid as the signal, charcoal (#4D5854 to #2B3330) as the one
+accent, Geist type. This supersedes the dashboard, SQUAD restyle and cobalt notes below where they conflict.
+
+- **Pages**: `/` one screen (hero, photo, leadership and data tiles, examples tile, games tile), `/examples` and
+  `/examples/<slug>` (five questions an energy forecasting, automation and trading expert would ask, data in
+  `src/examples.ts`, `src/data/examples.json` from `scripts/examples/build.py`, `src/data/ml.json` from the archived
+  ML backtest), `/about` (his paragraphs verbatim), `/squad` (copy verbatim).
+- **Motion** (`src/components/Liquid.tsx`, `src/ui.css`): `Stage` pours each `[data-pour]` panel through the
+  `#goo-emboss` SVG filter, each drop leaving from the nearest panel above or to its left; the first page of a
+  visit gets the full pour, later routes a quicker one. `Pour` buttons flood with orange (`primary` is full at
+  rest); charts rise as liquid in inset tubes (`src/components/LiquidChart.tsx`). Reduced motion skips all of it.
+- The example copy is placeholder text Steven will refine. `BatteryAnim` and `TreeGrowth` came back from the archive.
+
 ## Home (the whole site, rebuilt 23 November 2026)
 
 One page, a dashboard of panels: `src/pages/Home.tsx` and `src/pages/dash.css`.
