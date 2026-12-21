@@ -85,16 +85,6 @@ img { max-width: 100%; display: block; }
 .chip.on { background: var(--ste-midnight); border-color: var(--ste-midnight); color: var(--ste-midday); }
 .loading { color: var(--ste-dusk); font-size: .875rem; padding: 40px 0; text-align: center; }
 
-/* ── design tray (opened with ?tray) ─────────────────────── */
-.tray { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: 300px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; gap: 12px;
-  padding: 16px; background: var(--ste-midday); border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(10, 14, 26, 0.10);
-  font-family: system-ui, sans-serif; font-size: .8125rem; color: var(--ste-night); }
-.tray-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
-.tray-head button { border: 0; background: none; font-size: 1.25rem; line-height: 1; cursor: pointer; color: var(--ste-dusk); }
-.tray-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; color: var(--ste-dusk); }
-.tray-row select { height: 32px; font: inherit; color: var(--ste-night); border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--ste-midday); padding: 0 8px; }
-.tray-json { background: var(--ste-day); border-radius: var(--radius); padding: 8px 12px; font-size: .75rem; white-space: pre-wrap; user-select: all; }
-.tray-actions { display: flex; gap: 8px; }
 
 /* ── responsive ──────────────────────────────────────────── */
 
