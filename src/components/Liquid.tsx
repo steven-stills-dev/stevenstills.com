@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** Define the goo filters once per document: one embossed for poured panels, one flat for blobs inside tiles. */
+/** Define the goo filters once per document: embossed or outlined for poured panels, flat for blobs inside tiles. */
 export function GooDefs() {
   return (
     <svg className="goo-defs" aria-hidden="true" focusable="false">
@@ -18,6 +18,15 @@ export function GooDefs() {
           <feFlood floodColor="#FFFFFF" floodOpacity="0.95" />
           <feComposite in2="lo" operator="in" result="light" />
           <feMerge><feMergeNode in="dark" /><feMergeNode in="light" /><feMergeNode in="goo" /></feMerge>
+        </filter>
+        <filter id="goo-line" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b" />
+          <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12" result="goo" />
+          <feMorphology in="goo" operator="dilate" radius="2" result="fat" />
+          <feComposite in="fat" in2="goo" operator="out" result="ring" />
+          <feFlood floodColor="#1D2421" />
+          <feComposite in2="ring" operator="in" result="line" />
+          <feMerge><feMergeNode in="goo" /><feMergeNode in="line" /></feMerge>
         </filter>
         <filter id="goo" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />

@@ -1,82 +1,55 @@
 import { useEffect, useState } from "react";
 
-export const FONTS = [
-  "Schibsted Grotesk", "Source Sans 3", "Libre Franklin", "Inter", "IBM Plex Sans",
-  "Public Sans", "Atkinson Hyperlegible Next", "Lexend", "Noto Sans", "Open Sans",
-  "Roboto Flex", "Work Sans", "Figtree", "Instrument Sans", "Hanken Grotesk",
-];
+const OPTIONS = {
+  corner: { label: "Corners", values: { round: "Round", square: "Square" } },
+  surface: { label: "Surface", values: { emboss: "Embossed", lines: "Lines" } },
+} as const;
 
-const SLOTS = [
-  { key: "titles", label: "Titles", cssVar: "--display" },
-  { key: "headers", label: "Headers", cssVar: "--heading" },
-  { key: "body", label: "Body", cssVar: "--sans" },
-] as const;
+type Key = keyof typeof OPTIONS;
+type Theme = { [K in Key]: keyof (typeof OPTIONS)[K]["values"] };
 
-type Key = (typeof SLOTS)[number]["key"];
-type Settings = Record<Key, string>;
+const STORE = "ste-theme";
+const DEFAULT: Theme = { corner: "round", surface: "emboss" };
 
-const STORE = "ste-design-tray";
-const DEFAULTS: Settings = { titles: "Schibsted Grotesk", headers: "Schibsted Grotesk", body: "Source Sans 3" };
-const STACK = "'Helvetica Neue', Arial, system-ui, sans-serif";
-
-function load(): { open: boolean; settings: Settings } {
-  const q = new URLSearchParams(location.search);
-  let saved: Partial<Settings> & { open?: boolean } = {};
-  try { saved = JSON.parse(localStorage.getItem(STORE) ?? "{}"); } catch { /* storage blocked */ }
-  const settings = { ...DEFAULTS };
-  for (const { key } of SLOTS) {
-    const v = q.get(key) ?? saved[key];
-    if (v && FONTS.includes(v)) settings[key] = v;
-  }
-  return { open: q.has("tray") || !!saved.open, settings };
+function saved(): Theme & { open: boolean } {
+  let raw: Record<string, unknown> = {};
+  try { raw = JSON.parse(localStorage.getItem(STORE) ?? "{}"); } catch { /* storage blocked */ }
+  const pick = <K extends Key>(k: K): Theme[K] => (typeof raw[k] === "string" && raw[k] as string in OPTIONS[k].values ? raw[k] : DEFAULT[k]) as Theme[K];
+  return { corner: pick("corner"), surface: pick("surface"), open: new URLSearchParams(location.search).has("tray") || raw.open === true };
 }
 
-/** Render a font picker for titles, headers and body, opened with ?tray in the URL. */
+// set before the first pour measures a panel's corners
+const first = saved();
+document.documentElement.dataset.corner = first.corner;
+document.documentElement.dataset.surface = first.surface;
+
+/** Render the theme tray (corners and surface), opened with ?tray in the URL and remembered in this browser. */
 export default function DesignTray() {
-  const [{ open, settings }, setState] = useState(load);
-  const [copied, setCopied] = useState(false);
-  const active = open || new URLSearchParams(location.search).has("titles");
+  const [state, setState] = useState(first);
 
   useEffect(() => {
-    if (!active || document.getElementById("tray-fonts")) return;
-    const link = document.createElement("link");
-    link.id = "tray-fonts";
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?" +
-      FONTS.map((f) => `family=${f.replace(/ /g, "+")}:wght@400;500;600;700`).join("&") + "&display=swap";
-    document.head.appendChild(link);
-  }, [active]);
+    document.documentElement.dataset.corner = state.corner;
+    document.documentElement.dataset.surface = state.surface;
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* storage blocked */ }
+  }, [state]);
 
-  useEffect(() => {
-    if (!active) return;
-    for (const { key, cssVar } of SLOTS) document.documentElement.style.setProperty(cssVar, `'${settings[key]}', ${STACK}`);
-    try { localStorage.setItem(STORE, JSON.stringify({ ...settings, open })); } catch { /* storage blocked */ }
-  }, [active, open, settings]);
-
-  if (!open) return null;
-  const json = JSON.stringify(settings, null, 2);
-
+  if (!state.open) return null;
   return (
-    <aside className="tray" aria-label="Design tray">
+    <aside className="panel tray" aria-label="Theme tray">
       <div className="tray-head">
-        <span>Fonts</span>
-        <button type="button" aria-label="Close design tray" onClick={() => setState({ open: false, settings })}>×</button>
+        <span>Theme</span>
+        <button type="button" aria-label="Close theme tray" onClick={() => setState({ ...state, open: false })}>×</button>
       </div>
-      {SLOTS.map(({ key, label }) => (
-        <label key={key} className="tray-row">
-          <span>{label}</span>
-          <select value={settings[key]} onChange={(e) => { setCopied(false); setState({ open, settings: { ...settings, [key]: e.target.value } }); }}>
-            {FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
-          </select>
-        </label>
+      {(Object.keys(OPTIONS) as Key[]).map((k) => (
+        <div key={k} className="tray-row" role="group" aria-label={OPTIONS[k].label}>
+          <span>{OPTIONS[k].label}</span>
+          <div className="tray-seg">
+            {Object.entries(OPTIONS[k].values).map(([v, name]) => (
+              <button key={v} type="button" aria-pressed={state[k] === v} onClick={() => setState({ ...state, [k]: v })}>{name}</button>
+            ))}
+          </div>
+        </div>
       ))}
-      <pre className="tray-json">{json}</pre>
-      <div className="tray-actions">
-        <button type="button" className="btn btn-s" onClick={() => navigator.clipboard.writeText(json).then(() => setCopied(true))}>
-          {copied ? "Copied" : "Copy JSON"}
-        </button>
-        <button type="button" className="btn btn-s ghost" onClick={() => setState({ open, settings: DEFAULTS })}>Reset</button>
-      </div>
     </aside>
   );
 }

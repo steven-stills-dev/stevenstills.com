@@ -357,3 +357,27 @@ a.ex-card:nth-of-type(1), a.ex-card:nth-of-type(2) { grid-column: span 3; }
   .dial-arc { stroke-dashoffset: .3; opacity: 1; }
   .dial-hand, .dial-tip { transform: rotate(252deg); }
 }
+
+/* ── theme tray (?tray): square corners and solid lines; after the breakpoints so they win ── */
+.tray { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: 250px; max-width: calc(100vw - 32px); padding: 18px; display: flex; flex-direction: column; gap: 14px; font-size: .875rem; }
+.tray-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.tray-head button { border: 0; background: none; font: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; color: var(--mute); }
+.tray-row { display: flex; flex-direction: column; gap: 6px; font-size: .8125rem; color: var(--mute); }
+.tray-seg { display: flex; padding: 4px; border-radius: var(--r-m); box-shadow: var(--inset-s); }
+.tray-seg button { flex: 1; height: 34px; border: 0; border-radius: calc(var(--r-m) - 4px); background: none; font: inherit; font-weight: 500; color: var(--mute); cursor: pointer; }
+.tray-seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: var(--raise-s); }
+
+[data-corner="square"] { --r-xl: 0px; --r-l: 0px; --r-m: 0px; }
+[data-corner="square"] :not(.ghost, .blobs *, .ring, .ring *, .dial, .dial *),
+[data-corner="square"] :not(.ring, .ring *, .dial, .dial *, .blobs *)::before,
+[data-corner="square"] :not(.ring, .ring *, .dial, .dial *, .blobs *)::after { border-radius: 0 !important; }
+[data-corner="square"] .ex-vis rect { rx: 0; ry: 0; }   /* battery and tree drawings */
+
+[data-surface="lines"] { --raise: 0 0 0 2px var(--ink); --raise-s: 0 0 0 2px var(--ink); --inset: inset 0 0 0 2px var(--ink); --inset-s: inset 0 0 0 2px var(--ink); }
+[data-surface="lines"] .goo-layer:has(.ghost) { filter: url(#goo-line); }
+[data-surface="lines"] .pour-well, [data-surface="lines"] .spark i { box-shadow: none; }
+[data-surface="lines"] .squares i { box-shadow: 0 0 0 2px var(--ink); }
+[data-surface="lines"] .dark .well, [data-surface="lines"] .tide-wrap .tank { box-shadow: inset 0 0 0 2px rgba(243, 245, 244, .45); }
+[data-surface="lines"] .dial { box-shadow: 0 0 0 2px rgba(243, 245, 244, .45); }
+[data-surface="lines"] .ml-controls input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--ink); }
+[data-surface="lines"] .ml-controls input[type="range"]::-moz-range-thumb { box-shadow: 0 0 0 2px var(--ink); }

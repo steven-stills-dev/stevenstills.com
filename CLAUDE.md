@@ -48,6 +48,10 @@ accent, Geist type. This supersedes the dashboard, SQUAD restyle and cobalt note
   visit gets the full pour, later routes a quicker one. `Pour` buttons flood with orange (`primary` is full at
   rest); charts rise as liquid in inset tubes (`src/components/LiquidChart.tsx`). Reduced motion skips all of it.
 - The example copy is placeholder text Steven will refine. `BatteryAnim` and `TreeGrowth` came back from the archive.
+- **Theme tray** (`src/components/DesignTray.tsx`, 21 December 2026): `?tray` opens switches for corners (round or
+  square) and surface (embossed or 2px Ink lines), set as `data-corner` and `data-surface` on `<html>` and remembered
+  in this browser. The CSS sits at the end of `src/ui.css`; lines mode pours through the outlined `#goo-line` filter.
+  Defaults (round, embossed) are what visitors see. It replaced the old font picker.
 
 ## Home (the whole site, rebuilt 23 November 2026)
 
@@ -164,9 +168,6 @@ belongs to the data.
   `--heading` (section headings, stat numerals) and `--sans` (body, ledes,
   everything else). Defaults are Schibsted Grotesk at weight 600 for display
   and heading, Source Sans 3 for body. Sentence case, tabular figures.
-- **Design tray** (`DesignTray`): open any page with `?tray` to try 15 Google
-  sans fonts per token and copy the choice as JSON. Fonts listed in `FONTS`;
-  the defaults also live in `index.html`'s font link and `styles.css`.
 - **Buttons** (`.btn`, `.links-row a`): Midnight fill with white text, `.ghost`
   for the secondary action. Chips are 32px hairline controls, Midnight when on.
 - **Panels** (`Box`): `--panel` grey fill, 6px radius, no border, no shadow, a
