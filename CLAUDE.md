@@ -39,7 +39,8 @@ Steven asked for the site to be rebuilt from the ground up on a phone screen rec
 panels in one grey-green surface (#E1E5E2), orange liquid as the signal, charcoal (#4D5854 to #2B3330) as the one
 accent, Geist type. This supersedes the dashboard, SQUAD restyle and cobalt notes below where they conflict.
 
-- **Pages**: `/` one screen (hero, photo, leadership and data tiles, examples tile, games tile), `/examples` and
+- **Pages**: `/` one screen (hero with the photo beside it at 30% and the same height, then leadership, data, examples
+  and games tiles across the full width), `/examples` and
   `/examples/<slug>` (five questions an energy forecasting, automation and trading expert would ask, data in
   `src/examples.ts`, `src/data/examples.json` from `scripts/examples/build.py`, `src/data/ml.json` from the archived
   ML backtest), `/about` (his paragraphs verbatim), `/squad` (copy verbatim).
@@ -50,8 +51,9 @@ accent, Geist type. This supersedes the dashboard, SQUAD restyle and cobalt note
 - The example copy is placeholder text Steven will refine. `BatteryAnim` and `TreeGrowth` came back from the archive.
 - **Theme tray** (`src/components/DesignTray.tsx`, 21 December 2026): `?tray` opens switches for corners (round or
   square) and surface (embossed or 2px Ink lines), set as `data-corner` and `data-surface` on `<html>` and remembered
-  in this browser. The CSS sits at the end of `src/ui.css`; lines mode pours through the outlined `#goo-line` filter.
-  Defaults (round, embossed) are what visitors see. It replaced the old font picker.
+  in this browser (only a choice made in the tray is saved, key `ste-look`). The CSS sits at the end of `src/ui.css`;
+  lines mode pours through the outlined `#goo-line` filter. Round with lines is the site's look (Steven, 21 December
+  2026) and what visitors see; square and embossed stay in the tray. It replaced the old font picker.
 
 ## Home (the whole site, rebuilt 23 November 2026)
 

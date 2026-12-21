@@ -166,8 +166,10 @@ a.tile:hover .tile-go { transform: rotate(-45deg) scale(1.1); }
 @media (min-width: 1101px) { body:has(.home) .foot { display: none; } }
 
 /* home: one screen */
-.home { display: grid; gap: 26px; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.45fr) minmax(0, .55fr);
-  grid-template-areas: "hero hero hero hero photo photo" "lead data ex games photo photo"; grid-template-rows: minmax(0, 1fr) clamp(190px, 25svh, 230px);
+/* four equal tiles (--t) across the bottom; the photo takes the last 30% of the hero row, cutting the third tile's column in two */
+.home { --g: 26px; --t: calc((100% - 3 * var(--g)) / 4); display: grid; gap: var(--g);
+  grid-template-columns: var(--t) var(--t) minmax(0, 1fr) calc(30% - var(--t) - var(--g)) var(--t);
+  grid-template-areas: "hero hero hero photo photo" "lead data ex ex games"; grid-template-rows: minmax(0, 1fr) clamp(190px, 25svh, 230px);
   height: max(660px, calc(100svh - 128px)); }
 .hero { grid-area: hero; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 40px 44px; }
 .hero .h1 { max-width: 17ch; font-size: clamp(2rem, 3.3vw, 3.1rem); }
