@@ -10,9 +10,6 @@ export default function Home() {
   return (
     <Stage className="page home">
       <section className="panel hero" data-pour aria-labelledby="hero-h">
-        <ul className="tags" aria-label="Fields">
-          <li className="tag">Energy forecasting</li><li className="tag">Automation</li><li className="tag">Trading</li>
-        </ul>
         <h1 id="hero-h" className="h1">Finding the right insights to build confidence in your data</h1>
         <p className="lede">I use my unique experience in front and back end development, in an AI-accelerated world, to bring design and engineering expertise together and build simple, digestible insights. I am a talented people leader capable of motivation, empathy and moving the project forward.</p>
         <div className="acts">
