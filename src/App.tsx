@@ -1,8 +1,11 @@
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
-import Brand from "./pages/Brand";
+import About from "./pages/About";
 import Squad from "./pages/Squad";
+import { ExampleIndex, ExamplePage } from "./pages/Examples";
+import Nav, { Foot } from "./components/Nav";
+import { GooDefs } from "./components/Liquid";
 import DesignTray from "./components/DesignTray";
 
 function ScrollToTop() {
@@ -14,22 +17,24 @@ function ScrollToTop() {
   return null;
 }
 
-const Fallback = () => <div className="wrap"><div className="loading">Loading…</div></div>;
-
 export default function App() {
   return (
     <>
+      <GooDefs />
+      <a className="skip" href="#main">Skip to content</a>
       <ScrollToTop />
-      <Suspense fallback={<Fallback />}>
+      <Nav />
+      <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/about" element={<Navigate to="/#about" replace />} />
-          <Route path="/sample" element={<Navigate to="/" replace />} />
-          <Route path="/brand" element={<Brand />} />
+          <Route path="/examples" element={<ExampleIndex />} />
+          <Route path="/examples/:slug" element={<ExamplePage />} />
+          <Route path="/about" element={<About />} />
           <Route path="/squad" element={<Squad />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Suspense>
+      </main>
+      <Foot />
       <DesignTray />
     </>
   );
