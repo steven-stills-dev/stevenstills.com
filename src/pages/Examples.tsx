@@ -33,7 +33,6 @@ export function ExampleIndex() {
     <Stage className="page ex-index">
       <section className="panel intro" data-pour>
         <h1 className="h1">Examples</h1>
-        <ul className="tags" aria-label="Topics"><li className="tag">Batteries</li><li className="tag">Flexibility</li><li className="tag">Forecasting</li></ul>
       </section>
       {EXAMPLES.map((x, i) => (
         <Link key={x.slug} to={`/examples/${x.slug}`} className={`panel tile ex-card${i === 0 ? " dark" : ""}`} data-pour>
