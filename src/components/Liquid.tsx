@@ -22,7 +22,7 @@ export function GooDefs() {
         <filter id="goo-line" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b" />
           <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12" result="goo" />
-          <feMorphology in="goo" operator="dilate" radius="2" result="fat" />
+          <feMorphology in="goo" operator="dilate" radius="1.5" result="fat" />
           <feComposite in="fat" in2="goo" operator="out" result="ring" />
           <feFlood floodColor="#1D2421" />
           <feComposite in2="ring" operator="in" result="line" />

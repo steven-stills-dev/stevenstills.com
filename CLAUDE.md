@@ -50,7 +50,7 @@ accent, Geist type. This supersedes the dashboard, SQUAD restyle and cobalt note
   rest); charts rise as liquid in inset tubes (`src/components/LiquidChart.tsx`). Reduced motion skips all of it.
 - The example copy is placeholder text Steven will refine. `BatteryAnim` and `TreeGrowth` came back from the archive.
 - **Theme tray** (`src/components/DesignTray.tsx`, 21 December 2026): `?tray` opens switches for corners (round or
-  square) and surface (embossed or 2px Ink lines), set as `data-corner` and `data-surface` on `<html>` and remembered
+  square) and surface (embossed or Ink lines, 1.5px, 1px on 1x screens), set as `data-corner` and `data-surface` on `<html>` and remembered
   in this browser (only a choice made in the tray is saved, key `ste-look`). The CSS sits at the end of `src/ui.css`;
   lines mode pours through the outlined `#goo-line` filter. Round with lines is the site's look (Steven, 21 December
   2026) and what visitors see; square and embossed stay in the tray. It replaced the old font picker.

@@ -14,7 +14,7 @@
   --or-1: #FFA471; --or-2: #FE7039; --or-3: #EC5325;   /* orange liquid, light to deep */
   --orange: var(--or-2);
   --char-1: #4D5854; --char-2: #2B3330;                 /* charcoal accent */
-  --r-xl: 34px; --r-l: 26px; --r-m: 18px;
+  --r-xl: 17px; --r-l: 13px; --r-m: 9px;
   --raise: 14px 14px 30px var(--lo), -14px -14px 30px var(--hi), inset 1px 1px 1px rgba(255,255,255,.7);
   --raise-s: 6px 6px 14px var(--lo), -6px -6px 14px var(--hi), inset 1px 1px 1px rgba(255,255,255,.6);
   --inset: inset 7px 7px 14px var(--lo), inset -7px -7px 14px var(--hi);
