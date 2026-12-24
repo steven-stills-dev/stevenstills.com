@@ -1,5 +1,6 @@
 .va-fig { margin: 0; } .va-fig svg { display: block; overflow: visible; }
-.va-fig text { font-size: 13px; fill: var(--mute); } .va-fig .va-who { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.va-fig text { font-size: 13px; fill: var(--mute); } .va-fig .va-who { font-size: 14px; font-weight: 600; fill: var(--ink); } .va-fig .va-n { font-weight: 500; fill: var(--ink); stroke: var(--bg); stroke-width: 5px; paint-order: stroke; letter-spacing: normal; }
+.va-grid { stroke: #C3CBC6; }
 .va-line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .va-liq { fill: #A3ADA7; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform 1.8s var(--io); } .va-liq.mark { fill: url(#liq-v); }
 .seen .va-liq { transform: none; }

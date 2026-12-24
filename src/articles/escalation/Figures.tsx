@@ -23,10 +23,11 @@ function useArrival<T extends Element>(run: () => (() => void) | void) {
 
 /** Two dot eyes on a square of side s that stands on 0, 0. */
 const Eyes = ({ s }: { s: number }) => <g className="es-eyes"><circle cx={-s * 0.16} cy={-s * 0.6} r={s * 0.075} /><circle cx={s * 0.16} cy={-s * 0.6} r={s * 0.075} /></g>;
-const Square = ({ s }: { s: number }) => <><rect x={-s / 2} y={-s} width={s} height={s} rx={s * 0.2} /><Eyes s={s} /></>;
+const corner = (s: number) => Math.min(4, s * 0.05);
+const Square = ({ s }: { s: number }) => <><rect x={-s / 2} y={-s} width={s} height={s} rx={corner(s)} /><Eyes s={s} /></>;
 
 const RUNGS = data.rungs, REST = 5, STEP = 360;   // the fight shown at rest is the first boss; ms between hops on the way there, under three a second
-const TOP = Math.max(70, ...RUNGS.map((r) => r.lost)), TICKS = [0, 20, 40, 60, 80].filter((t) => t <= TOP);   // % of fights lost
+const TOP = Math.max(80, ...RUNGS.map((r) => r.lost)), TICKS = [0, 20, 40, 60, 80].filter((t) => t <= TOP);   // % of fights lost
 
 /** The nine fights as platforms, each as high as the share of fights lost on it, with a player who climbs them. */
 export function Climb() {
@@ -46,7 +47,7 @@ export function Climb() {
   const H = wide ? 440 : 300, base = H - (names ? 48 : 24), head = s * 2.6;   // room for two to hop
   const Y = (v: number) => base - (v / TOP) * (base - head), X = (i: number) => left + cw * (i + 0.5);
   const top = (i: number) => Math.min(Y(RUNGS[i].lost), base - 3);
-  const bar = (i: number) => { const x = X(i) - (cw - gap) / 2, r = Math.min(7, base - top(i)); return `M${x} ${base}V${top(i) + r}a${r} ${r} 0 0 1 ${r} ${-r}h${cw - gap - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}V${base}Z`; };
+  const bar = (i: number) => { const x = X(i) - (cw - gap) / 2, r = Math.min(1, base - top(i)); return `M${x} ${base}V${top(i) + r}a${r} ${r} 0 0 1 ${r} ${-r}h${cw - gap - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}V${base}Z`; };
 
   useLayoutEffect(() => {
     const from = was.current, g = hero.current;
@@ -64,7 +65,7 @@ export function Climb() {
 
   const now = RUNGS[at];
   return (
-    <Box title="Difficulty of the Nine Fights" sub="% lost">
+    <Box title="Difficulty of the Nine Fights" sub="% of fights lost">
       <div className="es-bar">
         <p className="es-now" aria-live={asked ? "polite" : "off"}><b>{at + 1}. {now.name}</b> <span>{now.adds}</span></p>
         <div className="es-acts">
@@ -75,6 +76,7 @@ export function Climb() {
       <div ref={seen}><div ref={box}>
         {w > 0 && (
           <svg className="es-svg" width={w} height={H} aria-hidden="true">
+            {TICKS.map((t) => <path key={t} className="es-grid" d={`M${left} ${Y(t)}H${w}`} />)}
             {TICKS.map((t) => <text key={t} x={left - 12} y={Y(t) + (t ? 4 : 0)} textAnchor="end">{t}</text>)}
             {RUNGS.map((r, i) => (
               <g key={r.name} className={i === at ? "es-col on" : "es-col"} onClick={() => go(i)}>
@@ -100,8 +102,8 @@ export function Climb() {
   );
 }
 
-const CUES = ["Colour", "Shape", "Countdown"], SPOT = 3;   // which of the six squares is about to attack
-const SPIKES = Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * 2 * Math.PI, r = i % 2 ? 20 : 29; return `${(Math.sin(a) * r).toFixed(1)} ${(-22 - Math.cos(a) * r).toFixed(1)}`; }).join("L");
+const CUES = ["Colour", "Shape", "Turns left"], SPOT = 3;   // which of the six squares is about to attack
+const SPIKES = Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * 2 * Math.PI, r = i % 2 ? 19 : 25; return `${(Math.sin(a) * r).toFixed(1)} ${(-22 - Math.cos(a) * r).toFixed(1)}`; }).join("L");
 
 /** The same warning in three rows of squares, told by colour, by shape and by a number, with a switch that drains the colour. */
 export function Warning() {
@@ -114,7 +116,8 @@ export function Warning() {
             <svg viewBox="0 0 306 74" aria-hidden="true">
               {/* greys that match the orange once its colour is gone */}
               <defs><linearGradient id={`es-grey-${k}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#AFB6B2" /><stop offset=".6" stopColor="#868C89" /><stop offset="1" stopColor="#6C726F" /></linearGradient></defs>
-              {Array.from({ length: 6 }, (_, i) => {
+              {/* the marked square last, so its badge lies over its neighbour */}
+              {[0, 1, 2, 3, 4, 5].sort((a, b) => +(a === SPOT) - +(b === SPOT)).map((i) => {
                 const hot = i === SPOT;
                 return (
                   <g key={i} transform={`translate(${28 + i * 50} 66)`} fill={hot && k === 0 ? "url(#liq)" : `url(#es-grey-${k})`}>
@@ -129,7 +132,7 @@ export function Warning() {
         ))}
       </div>
       <div className="es-acts mid"><button type="button" className={grey ? "chip on" : "chip"} aria-pressed={grey} onClick={() => setGrey(!grey)}>Greyscale</button></div>
-      <p className="sr-only">Three rows of six grey squares. In each row the fourth square is about to attack. The first row shows it in orange, the second gives it a spiked outline and the third puts a countdown of 3 on it. In greyscale the orange square matches the other five and the warning in the first row is gone. The spikes and the number can still be read.</p>
+      <p className="sr-only">Three rows of six grey squares. In each row the fourth square is about to attack. The first row shows it in orange, the second gives it a spiked outline and the third puts a 3 on it for the turns left. In greyscale the orange square matches the other five and the warning in the first row is gone. The spikes and the number can still be read.</p>
     </Box>
   );
 }
@@ -174,8 +177,8 @@ export function Hit() {
     raf.current = requestAnimationFrame(tick);
   };
 
-  const add = ADDS[mode], px = (v: number) => `${Math.round(v * k)} px`;
-  const spec = [["Damage", DAMAGE], ["Shove", px(add.shove)], ["Freeze", `${add.freeze} s`], ["Shake", px(shake ? add.shake : 0)], ["Drops", add.drops]];
+  const add = ADDS[mode], px = (v: number) => `${Math.round(v * k)} pixels`;
+  const spec = [["Damage", `${DAMAGE} points`], ["Shove", px(add.shove)], ["Freeze", `${add.freeze} s`], ["Shake", px(shake ? add.shake : 0)], ["Splash", `${add.drops} drops`]];
   return (
     <Box title="One Hit Played Three Ways">
       <div ref={box} className="es-bleed">
@@ -185,13 +188,13 @@ export function Hit() {
               <path className="es-line" d={`M-20 ${floor}H${w + 20}`} />
               {still() && !shake && mode > 0 && [0.12, 0.46].map((f) => { const p = pose(LAND - 260 * (1 - f), mode, false, reach, a, k).hitter; return <g key={f} className="es-ghost" transform={`translate(${x0 + p.x} ${floor + p.y})`}><Square s={a} /></g>; })}
               <g filter="url(#goo-s)" fill="url(#liq)">
-                <g className="es-hitter"><rect x={-a / 2} y={-a} width={a} height={a} rx={a * 0.2} /></g>
+                <g className="es-hitter"><rect x={-a / 2} y={-a} width={a} height={a} rx={corner(a)} /></g>
                 {DROPS.map((_, i) => <ellipse key={i} className="es-drop" />)}
               </g>
               <g className="es-hitter es-over"><Square s={a} /></g>
               {/* in front of the splash, so no drop lands on its face or its number */}
               <g className="es-target"><Square s={b} /></g>
-              <g transform={`translate(${touch} ${floor - b - 42 * k - 4})`}><rect className="es-meter" width={b} height={10} rx={5} /><rect className="es-health" x={2} y={2} height={6} rx={3} /></g>
+              <g transform={`translate(${touch} ${floor - b - 42 * k - 4})`}><rect className="es-meter" width={b} height={10} rx={1} /><rect className="es-health" x={2} y={2} height={6} /></g>
               <g className="es-marks">{[-158, -127, -99].map((d) => { const x = Math.cos((d * Math.PI) / 180) * k, y = Math.sin((d * Math.PI) / 180) * k; return <path key={d} d={`M${x * 16} ${y * 16}L${x * 44} ${y * 44}`} />; })}</g>
               <g className="es-dmg"><text className={`es-dmg-${mode}`} textAnchor="middle">{DAMAGE}</text></g>
             </g>
@@ -237,7 +240,7 @@ export function Hydra() {
   const X = (l: number) => (w - W) / 2 + 2 + size.slice(0, l).reduce((a, b) => a + b + run, 0) + size[l] / 2;
   const Y = (i: number) => y0 + (tall * (i + 1.5 - 2 ** LEVEL[i])) / 2 ** LEVEL[i];
   return (
-    <Box title="The Hydra's Heads by Health">
+    <Box title="The Hydra's Heads by Health" sub="total health of each set">
       <div ref={box}>
         {w > 0 && (
           <svg className="es-svg" width={w} height={H} aria-hidden="true">
@@ -248,9 +251,9 @@ export function Hydra() {
             })}
             {LEVEL.map((l, i) => (
               <g key={i} className={`es-head ${heads[i]}`} transform={`translate(${X(l)} ${Y(i) + size[l] / 2})`} onClick={() => cut(i)}>
-                <rect className="es-body" x={-size[l] / 2} y={-size[l]} width={size[l]} height={size[l]} rx={size[l] * 0.2} />
-                <rect className="es-blob" x={-size[l] / 2} y={-size[l]} width={size[l]} height={size[l]} rx={size[l] * 0.2} style={{ transformOrigin: `${(heads[i] === "cut" ? 1 : -1) * (size[l] / 2)}px ${-size[l] / 2}px` }} />
-                <rect className="es-line" x={-size[l] / 2} y={-size[l]} width={size[l]} height={size[l]} rx={size[l] * 0.2} />
+                <rect className="es-body" x={-size[l] / 2} y={-size[l]} width={size[l]} height={size[l]} rx={corner(size[l])} />
+                <rect className="es-blob" x={-size[l] / 2} y={-size[l]} width={size[l]} height={size[l]} rx={corner(size[l])} style={{ transformOrigin: `${(heads[i] === "cut" ? 1 : -1) * (size[l] / 2)}px ${-size[l] / 2}px` }} />
+                <rect className="es-line" x={-size[l] / 2} y={-size[l]} width={size[l]} height={size[l]} rx={corner(size[l])} />
                 <g transform={heads[i] === "cut" ? `translate(0 ${-size[l] * 0.54}) scale(1.25 .16)` : undefined}><Eyes s={size[l]} /></g>
               </g>
             ))}
@@ -268,7 +271,7 @@ export function Hydra() {
         <button type="button" className="chip" aria-disabled={heads === START} onClick={() => setHeads(START)}>Start again</button>
       </div>
       <p className="sr-only" aria-live="polite">{live === 1 ? "1 head" : `${live} heads`} to watch.</p>
-      <p className="sr-only">A family tree of the Hydra's heads, drawn to scale by health. One head of {HEADS[0]} splits into two of {HEADS[1]}, then four of {HEADS[2]}, then eight of {HEADS[3]}, so each generation holds {HEADS.map((h, l) => h * 2 ** l).join(", ")} health in all.</p>
+      <p className="sr-only">A family tree of the Hydra's heads, drawn to scale by health. One head with {HEADS[0]} health splits into two with {HEADS[1]} each, then four with {HEADS[2]}, then eight with {HEADS[3]}, so the four sets hold {HEADS.map((h, l) => h * 2 ** l).join(", ")} health in all.</p>
     </Box>
   );
 }

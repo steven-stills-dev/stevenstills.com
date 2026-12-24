@@ -13,7 +13,7 @@ export default function GridBottleneck() {
       </mask>
       <path className="a-line" transform="translate(64 0)" d={PYLON} /><path className="a-line" transform="translate(336 0)" d={PYLON} />
       <g mask="url(#gb-knot)"><path className="a-stroke" strokeWidth="13" d={CABLE} /></g>
-      <path className="a-stroke" strokeWidth="13" d={OVER} />
+      <path className="a-stroke" strokeWidth="13" strokeLinecap="square" d={OVER} />
     </Art>
   );
 }

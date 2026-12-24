@@ -1,6 +1,7 @@
 .ls-tanks { margin: 0; } .ls-tanks > div { position: relative; }
 .ls-tanks svg { display: block; }
 .ls-tanks text { font-size: 12px; fill: var(--ink); }
+.ls-grid { stroke: #C3CBC6; }
 .ls-line { fill: none; stroke: var(--ink); stroke-width: var(--lw); }
 .ls-fill { fill: #C3CBC6; transition: transform calc(var(--h) * 55ms) linear; }
 .ls-tanks:not(.seen) .ls-fill { transform: scaleX(0); }
@@ -9,10 +10,11 @@
 .ls-axis { position: relative; height: 20px; font-size: .8125rem; line-height: 1.4; color: var(--mute); }
 .ar-body .ls-tanks .ls-axis { margin-top: 8px; margin-bottom: 0; }
 .ls-axis span { position: absolute; white-space: nowrap; transform: translateX(-50%); } .ls-axis span:first-child { transform: none; } .ls-axis span:last-child { transform: translateX(-100%); }
-.ls-sum { position: absolute; top: 0; right: 0; display: grid; gap: 7px; font-size: .8125rem; line-height: 1.3; color: var(--ink); }
+.ls-sum { position: absolute; top: 0; right: 0; padding: 0 0 6px 14px; background: var(--bg); display: grid; gap: 7px; font-size: .8125rem; line-height: 1.3; color: var(--ink); }
 .ls-sum b { margin-bottom: 8px; font-size: 1.5rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
-.ls-sum span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 9px; border-radius: 2px; vertical-align: -1px; background: #C3CBC6; box-shadow: 0 0 0 var(--lw) var(--ink); }
+.ls-sum span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 9px; vertical-align: -1px; background: #C3CBC6; box-shadow: 0 0 0 var(--lw) var(--ink); }
 .ls-sum .hydro::before { background: #A3ADA7; } .ls-sum .other::before { background: var(--bg); }
+@media (max-width: 600px) { .ls-sum { position: static; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 0 16px; } .ls-sum b { flex: 1 0 100%; } }
 @media (max-width: 340px) { .ls-axis span:nth-child(4) { display: none; } }
 @media (min-width: 761px) { .ls-tanks text { font-size: 13px; } .ls-tanks .big text, .ls-tanks .ls-gwh { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .ls-fill { transition: none; } }

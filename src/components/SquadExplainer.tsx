@@ -7,12 +7,12 @@ const W = 340, H = 320, GAP = 30;
 type Fill = "white" | "grey" | "dark" | "hot";
 const FILLS: Fill[] = ["white", "grey", "dark"];
 
-/** One unit: a rounded square with an ink outline and dot eyes. */
+/** One unit: a square with an ink outline and dot eyes. */
 function Unit({ x, y, w, h = w, fill }: { x: number; y: number; w: number; h?: number; fill: Fill }) {
   const e = Math.max(1.4, Math.min(w, h) * 0.09), ey = y + Math.min(h, w) * 0.42;
   return (
     <g className={`sx-u ${fill}`}>
-      <rect x={x} y={y} width={w} height={h} rx={Math.min(w, h) * 0.24} />
+      <rect x={x} y={y} width={w} height={h} rx={Math.min(w, h) * 0.06} />
       <circle cx={x + w * 0.34} cy={ey} r={e} /><circle cx={x + w * 0.66} cy={ey} r={e} />
     </g>
   );
@@ -20,7 +20,7 @@ function Unit({ x, y, w, h = w, fill }: { x: number; y: number; w: number; h?: n
 
 /** A grid of empty cells, cols by rows, cell size s. */
 function Cells({ x, y, cols, rows, s }: { x: number; y: number; cols: number; rows: number; s: number }) {
-  return <g className="sx-cell">{Array.from({ length: cols * rows }, (_, i) => <rect key={i} x={x + (i % cols) * s + 1} y={y + Math.floor(i / cols) * s + 1} width={s - 2} height={s - 2} rx={s * 0.2} />)}</g>;
+  return <g className="sx-cell">{Array.from({ length: cols * rows }, (_, i) => <rect key={i} x={x + (i % cols) * s + 1} y={y + Math.floor(i / cols) * s + 1} width={s - 2} height={s - 2} rx={1} />)}</g>;
 }
 
 /** A countdown badge: turns left before an attack fires. */
@@ -33,7 +33,7 @@ function Card({ i, cols, title, note, children }: { i: number; cols: number; tit
   const x = (i % cols) * (W + GAP), y = Math.floor(i / cols) * (H + GAP);
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x={1} y={1} width={W - 2} height={H - 2} rx={13} className="sx-line" />
+      <rect x={1} y={1} width={W - 2} height={H - 2} rx={4} className="sx-line" />
       <text x={20} y={38} className="sx-t">{title}</text>
       {children}
       <text x={20} y={H - 20} className="sx-c">{note}</text>
@@ -82,15 +82,15 @@ export default function SquadExplainer() {
         {[0, 1, 2].map((k) => <Unit key={k} x={20 + s + 2} y={208 + k * s + 2} w={s - 4} fill="grey" />)}
         <path d="M70 235 h18 m-7 -6 l7 6 l-7 6" className="sx-line" />
         <Cells x={102} y={208} cols={2} rows={3} s={s} />
-        <rect x={102 + s + 2} y={210} width={s - 4} height={3 * s - 4} rx={4} className="sx-ink" />
+        <rect x={102 + s + 2} y={210} width={s - 4} height={3 * s - 4} rx={1} className="sx-ink" />
       </Card>
 
       <Card i={2} cols={cols} title="Links" note="Same colour, same turn: +0.5 each.">
         {[1, 1.5, 2, 2.5].map((m, k) => (
           <g key={m}>
             <text x={20} y={92 + k * 46} className="sx-l">{k + 1} linked</text>
-            <rect x={104} y={74 + k * 46} width={187} height={26} rx={13} className="sx-line" />
-            <rect x={108} y={78 + k * 46} width={m * 71.6} height={18} rx={9} className={k === 3 ? "sx-hot" : "sx-soft"} />
+            <rect x={104} y={74 + k * 46} width={187} height={26} rx={2} className="sx-line" />
+            <rect x={108} y={78 + k * 46} width={m * 71.6} height={18} rx={1} className={k === 3 ? "sx-hot" : "sx-soft"} />
             <text x={298} y={92 + k * 46} className="sx-l sx-b">×{m}</text>
           </g>
         ))}

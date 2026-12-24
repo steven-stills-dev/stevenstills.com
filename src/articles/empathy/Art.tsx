@@ -1,7 +1,7 @@
 import Art from "../../components/Art";
 import "./empathy.css";
 
-const PHONE = "M46 66H136a14 14 0 0 1 14 14V102a14 14 0 0 1 -9 13C150 134 172 142 200 142S250 134 259 115a14 14 0 0 1 -9 -13V80a14 14 0 0 1 14 -14H354a14 14 0 0 1 14 14V102a14 14 0 0 1 -12 13.900C340 162 280 188 200 188S60 162 44 115.900a14 14 0 0 1 -12 -13.900V80a14 14 0 0 1 14 -14Z";
+const PHONE = "M36 66H146a4 4 0 0 1 4 4V111a4 4 0 0 1 -4 4H141C150 134 172 142 200 142S250 134 259 115H254a4 4 0 0 1 -4 -4V70a4 4 0 0 1 4 -4H364a4 4 0 0 1 4 4V112a4 4 0 0 1 -4 4H356C340 162 280 188 200 188S60 162 44 116H36a4 4 0 0 1 -4 -4V70a4 4 0 0 1 4 -4Z";
 const TILT = "translate(0 14) rotate(-9 200 134)";
 
 /** A telephone handset lying at an angle, with the liquid at one level in the ear and the mouth. */

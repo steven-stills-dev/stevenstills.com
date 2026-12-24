@@ -7,7 +7,7 @@ export default function LinearRegression() {
   return (
     <Art>
       {DOTS.map(([x, y]) => <circle key={x} className="a-mid" cx={x} cy={y} r={7} />)}
-      <g transform="rotate(27 200 150)"><rect className="a-fill" x="38" y="137" width="324" height="26" rx="13" /><rect className="a-liq" x="44" y="143" width="312" height="14" rx="7" /></g>
+      <g transform="rotate(27 200 150)"><rect className="a-fill" x="38" y="137" width="324" height="26" rx="2" /><rect className="a-liq" x="44" y="143" width="312" height="14" rx="1" /></g>
     </Art>
   );
 }

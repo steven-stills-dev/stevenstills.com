@@ -16,7 +16,7 @@ function prose(s: string) {
 
 /** Strings can hold code as well as words, so only the marks that can't be code change. */
 function string(s: string) {
-  if (/:\/\/|^[/#.]/.test(s)) return s;
+  if (/:\/\/|^[/#]|^\.[^\s]/.test(s)) return s;
   return (/(^|[\s(,])'/.test(s) ? s : s.replace(PLURAL, "’")).replace(APOSTROPHE, "’").replace(UNIT, "\u00a0");
 }
 
@@ -53,8 +53,8 @@ if (process.argv[1]?.endsWith("typeset.ts")) {
   const { strict: assert } = await import("node:assert");
   const t = (s: string) => typeset(s, "x.tsx");
   assert.equal(t(`<p>It's "good", {a} GW at 5 °C, the "{b}% accurate" kind (the customers' "own")</p>`), `<p>It’s “good”, {a}\u00a0GW at 5\u00a0°C, the “{b}% accurate” kind (the customers’ “own”)</p>`);
-  assert.equal(t(`const a = "Storm Amy's", b = \`\${x} GWh of Steven's\`, c = "'Geist', sans-serif", d = "https://a.b/it's", e = 'x' + "M0 0H7";`),
-    `const a = "Storm Amy’s", b = \`\${x}\u00a0GWh of Steven’s\`, c = "'Geist', sans-serif", d = "https://a.b/it's", e = 'x' + "M0 0H7";`);
+  assert.equal(t(`const a = "Storm Amy's", b = \`\${x} GWh of Steven's\`, c = "'Geist', sans-serif", d = "https://a.b/it's", e = 'x' + "M0 0H7", f = \`\${x}. The day's low\`;`),
+    `const a = "Storm Amy’s", b = \`\${x}\u00a0GWh of Steven’s\`, c = "'Geist', sans-serif", d = "https://a.b/it's", e = 'x' + "M0 0H7", f = \`\${x}. The day’s low\`;`);
   assert.equal(t(`<a title="it's" className="p on">{"a"}</a>`), `<a title="it’s" className="p on">{"a"}</a>`);
   assert.equal(t(`<p>It ran on old systems.<Fn n={1} /> Then <b>it</b> stopped.</p>`), `<p>It ran on old\u00a0systems.<Fn n={1} /> Then <b>it</b> stopped.</p>`);
   console.log("typeset ok");

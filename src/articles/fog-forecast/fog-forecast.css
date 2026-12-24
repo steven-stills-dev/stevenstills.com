@@ -1,12 +1,1 @@
-.ff svg { display: block; overflow: visible; }
-.ff text { font-size: 13px; fill: var(--mute); }
-.ff .ff-b { font-size: 14px; font-weight: 600; fill: var(--ink); }
-.ff-dark { fill: rgba(29, 36, 33, .07); }
-.ff-line { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-linejoin: round; }
-.ff-plan { stroke-dasharray: 3 4; }
-.ff-miss { fill: url(#liq-v); } .ff-short { fill: #A3ADA7; }
-.ff-wipe { transform-box: fill-box; transform-origin: left; transform: scaleX(0); transition: transform 1.2s var(--io); }
-.seen .ff-wipe { transform: none; }
-.legend .ff-key { width: 24px; height: 0; border-radius: 0; background: none; border-top: 1.5px solid var(--ink); vertical-align: 4px; } .legend .ff-key.plan { border-top-style: dashed; }
-@media (max-width: 600px) { .ff text { font-size: 12px; } .ff .ff-b { font-size: 13px; } }
 .ff-m-a, .ff-m-b { animation: ff-drift 5s ease-in-out infinite; } .ff-m-b { --drift: -9px; } @keyframes ff-drift { 50% { transform: translateX(var(--drift, 9px)); } }

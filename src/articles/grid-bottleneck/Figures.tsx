@@ -21,7 +21,7 @@ export function Payments() {
   const small = w < 420, rx = small ? 40 : 58, ry = small ? 7 : 10, t = small ? 5.6 : 7.6, s = small ? 6 : 8;
   const floor = Math.round(SIDES[1].m / COIN) * t + ry * 2 + 98, mid = floor + ry + 12 + 2 * s, neck = small ? 26 : 50, bend = small ? 26 : 60;
   return (
-    <Box title="Grid Bottleneck Payments" sub="£25m a coin">
+    <Box title="Grid Bottleneck Payments" sub="£25m a coin, 2024-25">
       <figure className="gb-pay" ref={fig}>
         <div ref={ref}>
           <svg width={w} height={mid + 2 * s + 22} aria-hidden="true">

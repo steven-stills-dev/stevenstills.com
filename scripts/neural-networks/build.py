@@ -34,6 +34,12 @@ def miss(actual, forecast):
     return float((np.abs(actual - forecast) / actual).mean() * 100)
 
 
+def marks(n, rows, actual):
+    """Return R², then RMSE, MAE and bias in GW, for one set of 13 numbers."""
+    m = actual - forecast(n, rows)
+    return [round(float(v), 3) for v in (1 - np.square(m).sum() / np.square(actual - actual.mean()).sum(), np.sqrt(np.square(m).mean()), np.abs(m).mean(), m.mean())]
+
+
 def trained(seed, rounds):
     """Return the 13 numbers of a three-neuron network after so many rounds of training: weights in, settings, weights out, start."""
     how = dict(hidden_layer_sizes=(3,), activation="relu", alpha=1.0, random_state=seed)
@@ -62,13 +68,15 @@ final, last = trained(SHOWN, 5000)
 steps = []
 for r in (0, 1, 2, 3, 5, 8, 12, 20, last):
     n = trained(SHOWN, r)[0]
-    steps.append({"round": r, "numbers": n.round(4).tolist(), "seen": round(miss(y, forecast(n, X)), 1), "after": round(miss(y2, forecast(n, X2)), 1)})
+    steps.append({"round": r, "numbers": n.round(4).tolist(), "seen": round(miss(y, forecast(n, X)), 1), "after": round(miss(y2, forecast(n, X2)), 1), "next": marks(n, X2, y2)})
 assert np.allclose(trained(SHOWN, last)[0], final)
+curve = [[round(miss(a, forecast(trained(SHOWN, r)[0], Q)), 3) for Q, a in ((X, y), (X2, y2))] for r in range(last + 1)]   # both years, after every adjustment
+assert all([round(v, 1) for v in curve[s["round"]]] == [s["seen"], s["after"]] for s in steps)
 
 runs = []
 for k in range(150):
     n = final if k == SHOWN else trained(k, 5000)[0]
-    runs.append({"seed": k, "after": miss(y2, forecast(n, X2)), "line": bends(n), "all": forecast(n, X2)})
+    runs.append({"seed": k, "seen": miss(y, forecast(n, X)), "after": miss(y2, forecast(n, X2)), "line": bends(n), "all": forecast(n, X2)})
 runs.sort(key=lambda r: r["after"])
 place = [r["seed"] for r in runs].index(SHOWN) + 1
 good = [r for r in runs if r["after"] < 3.9]
@@ -83,6 +91,7 @@ for r in runs:
     r["straight"] = np.abs(c - np.polyval(np.polyfit(T, c, 1), T)).max() < 0.3
 print("rounds", last, "| place of the one shown", place, "| under 3.9%:", len(good), "| nearly straight:", sum(r["straight"] for r in runs))
 print("next-year miss: best %.2f, middle %.2f, worst %.2f; the average of all 150: %.2f" % (runs[0]["after"], np.median([r["after"] for r in runs]), runs[-1]["after"], miss(y2, np.mean([r["all"] for r in runs], axis=0))))
+print("both years move together: %.2f" % np.corrcoef([r["seen"] for r in runs], [r["after"] for r in runs])[0, 1])
 print("at -8: all %.1f to %.1f, good ones %.1f to %.1f" % (*cold(runs), *cold(good)))
 print("straight ones miss by %.2f to %.2f" % (min(r["after"] for r in runs if r["straight"]), max(r["after"] for r in runs if r["straight"])))
 for s in steps:
@@ -95,6 +104,7 @@ stair = [[a, round(float(v), 2)] for a0, a1, v in zip(edge, edge[1:], q[[int(rou
 out = ROOT / "src/articles/neural-networks/data.json"
 out.write_text(json.dumps({
     "scale": {"temp": [round(float(sx.mean_[0]), 4), round(float(sx.scale_[0]), 4)], "off": [round(float(sx.mean_[1]), 4), round(float(sx.scale_[1]), 4)], "gw": [round(float(sy.mean_[0]), 4), round(float(sy.scale_[0]), 4)]},
-    "steps": steps, "shown": place, "runs": [{"after": round(r["after"], 1), "line": r["line"]} for r in runs], "tree": stair}, separators=(",", ":")))
+    "steps": steps, "curve": curve, "shown": place, "runs": [{"seen": round(r["seen"], 3), "after": round(r["after"], 3), "line": r["line"]} for r in runs],
+    "straight": [i + 1 for i, r in enumerate(runs) if r["straight"]], "tree": stair}, separators=(",", ":")))
 print(stair)
 print(out, out.stat().st_size, "bytes")

@@ -57,6 +57,10 @@ export default function HormuzMap({ preview = false }: { preview?: boolean }) {
         paint: { "circle-radius": ["case", ["==", ["get", "tier"], "lng"], 6, 4.5], "circle-stroke-width": 1.2 },
       });
       paint(map);
+      const strait = document.createElement("span");
+      strait.className = "map-name"; strait.textContent = "Strait of Hormuz";
+      const narrow = map.getContainer().clientWidth < 290;   // no room beside the strait, so its name goes over it
+      new lib.Marker({ element: strait, anchor: narrow ? "bottom" : "left", offset: narrow ? [0, -8] : [8, 0] }).setLngLat([56.5, 26.6]).addTo(map);
       for (const id of preview ? [] : ["ships-energy", "ships-other"]) {
         map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
         map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));

@@ -47,7 +47,7 @@ def main():
     saved = 40 * (sum(sept) / len(sept) - sum(car) / 6) / 1000
     assert (len(neg), min(v), round(home, 2), round(saved, 2)) == (35, -3.78, 1.66, 2.78), (len(neg), min(v), home, saved)
     assert round(sum(r for _, r in RATE), 2) == 26.35
-    OUT.write_text(json.dumps({"from": "2025-10-03T18:00", "price": v, "rate": RATE}, separators=(",", ":")) + "\n")
+    OUT.write_text(json.dumps({"from": "2025-10-03T18:00", "price": v, "rate": RATE, "september": round(sum(sept) / len(sept), 2)}, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

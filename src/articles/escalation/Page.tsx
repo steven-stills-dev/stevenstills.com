@@ -20,7 +20,7 @@ export default function Escalation() {
       <Wide><Climb /></Wide>
 
       <Section title="The threat shows itself before it lands" />
-      <p>The first boss can hurl a boulder worth {data.boulder} points of damage, and in that fight {data.health} would finish you. Out of nowhere that's a rotten way to lose, so it counts down in the open for {data.warning} turns, giving you up to {data.warning * data.moves} moves to block it. The wait is where the tension comes from, so a longer warning is scarier and fairer at once.</p>
+      <p>The first boss can hurl a boulder worth {data.boulder} points of damage, and in that fight {data.health} points would finish you. Out of nowhere that's a rotten way to lose, so it counts down in the open for {data.warning} turns, giving you up to {data.warning * data.moves} moves to block it. The wait is where the tension comes from, so a longer warning is scarier and fairer at once.</p>
       <p>That only works if you can read it, and about 8% of men of European descent have trouble telling red from green.<Fn n={4} /> Microsoft's Xbox guidelines say no cue should depend on colour alone,<Fn n={5} /> so take the colour out of these three warnings and see which still work.</p>
       <Wide><Warning /></Wide>
       <p>The spikes and the number survive, but only the number tells you how long you've got.</p>
@@ -28,7 +28,7 @@ export default function Escalation() {
       <Section title="The big effects wait for the big hits" />
       <Wide><Hit /></Wide>
       <p>All three buttons do the same {DAMAGE} points of damage, and "Number only" is how a spreadsheet would tell you about it. Press "Movement" and the small square leans back before it jumps, which is your warning, and the shove gives it weight. Press "Everything" for the payoff: the game stops for 0.08 seconds, then the screen shakes and up goes a splash of drops, which is all a particle effect is. I defy you to press it only once.</p>
-      <p>Game designers call this juice, or "maximum output for minimum input" as Martin Jonasson put it in 2012.<Fn n={6} /> It's cheap enough to pour over everything, but a first duel that shakes at every tap leaves the last boss nowhere to go. In SQUAD the smallest hit throws {data.drops.least} drops and breaking a boss throws {data.drops.most}. The movement climbs too: a small attack leans back for 0.17 seconds before it goes and a boss for 0.3, so you can feel the size of it coming.</p>
+      <p>Game designers call this juice, or "maximum output for minimum input" as Martin Jonasson put it in 2012.<Fn n={6} /> It's cheap enough to pour over everything, but a first duel that shakes at every tap leaves the last boss nowhere to go. In SQUAD the smallest hit throws {data.drops.least} drops and breaking a boss throws {data.drops.most}. The movement climbs too: a small attack leans back for 0.17 seconds before it goes and a boss for 0.3 seconds, so you can feel the size of it coming.</p>
       <p>Shake makes some people feel sick, so it needs an off switch.<Fn n={5} k="b" /> Try it: the lean, the shove and the number still tell you what happened.</p>
 
       <Section title="The rests get shorter and a second player joins" />

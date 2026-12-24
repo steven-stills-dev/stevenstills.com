@@ -1,23 +1,21 @@
 import { axisTicks, tickDecimals } from "./charts/geom";
 import { fmt } from "../lib/format";
-import { useSize } from "../lib/useSize";
 import { useSeen } from "./Liquid";
 
 type Tone = "mark" | "ink" | "mute" | "mid" | "pale";
 /** bars stand, hbars lie down (long labels), stack splits each column into named layers; `mark` is the one orange bar. */
 export type Chart =
   | { kind: "bars" | "hbars"; unit: string; items: { label: string; value: number }[]; mark: number }
-  | { kind: "stack"; unit: string; layers: { name: string; tone: Tone }[]; items: { label: string; values: number[] }[] }
-  | { kind: "lines"; unit: string; x: string[]; series: { name: string; values: number[]; tone: "mark" | "ink" | "mute" }[] };
+  | { kind: "stack"; unit: string; layers: { name: string; tone: Tone }[]; items: { label: string; values: number[] }[] };
 
 // headroom, so the tallest bar never fills its tube to the brim
 const ticksFor = (max: number) => axisTicks(max * 1.08, 4);
 
-/** Draw a chart as liquid: bars rise in inset wells, lines pour along the plot. */
+/** Draw a bar chart as liquid rising in inset wells. */
 export default function LiquidChart({ chart, alt }: { chart: Chart; alt: string }) {
   return (
     <figure className="lchart">
-      {chart.kind === "lines" ? <Lines c={chart} /> : chart.kind === "stack" ? <Stack c={chart} /> : chart.kind === "hbars" ? <HBars c={chart} /> : <Bars c={chart} />}
+      {chart.kind === "stack" ? <Stack c={chart} /> : chart.kind === "hbars" ? <HBars c={chart} /> : <Bars c={chart} />}
       <figcaption className="sr-only">{alt}</figcaption>
     </figure>
   );
@@ -73,7 +71,7 @@ function HBars({ c }: { c: BarChart }) {
       {c.items.map((it, i) => (
         <div key={it.label} className={`lh-row${i === c.mark ? " mark" : ""}`} style={{ ["--v" as string]: it.value / top, ["--i" as string]: i }} tabIndex={0} role="listitem" aria-label={`${it.label}: ${fmt(it.value, vd)} ${c.unit}`}>
           <span className="lh-l" aria-hidden="true">{it.label}</span>
-          <span className="lh-well" aria-hidden="true"><i className="lh-liq" /><b className="lh-val">{fmt(it.value, vd)}</b></span>
+          <span className="lh-well" aria-hidden="true">{ticks.slice(1, -1).map((t) => <s key={t} style={{ left: `calc(5px + (100% - 10px) * ${t / top})` }} />)}<i className="lh-liq" /><b className="lh-val">{fmt(it.value, vd)}</b></span>
         </div>
       ))}
       <div className="lh-axis" aria-hidden="true"><span className="lh-ticks">{ticks.map((t) => <span key={t} style={{ left: `${(t / top) * 100}%` }}>{fmt(t, d)}</span>)}</span></div>
@@ -104,42 +102,6 @@ function Stack({ c }: { c: Extract<Chart, { kind: "stack" }> }) {
         ))}
       </div>
       <ul className="lc-legend" aria-hidden="true">{c.layers.map((l) => <li key={l.name} className={l.tone}><i />{l.name}</li>)}</ul>
-    </div>
-  );
-}
-
-function Lines({ c }: { c: Extract<Chart, { kind: "lines" }> }) {
-  const seen = useSeen<HTMLDivElement>();
-  const [ref, { w, h }] = useSize<HTMLDivElement>();
-  const ticks = ticksFor(Math.max(...c.series.flatMap((s) => s.values)));
-  const top = ticks[ticks.length - 1];
-  const d = tickDecimals(ticks[1] - ticks[0]);
-  const X = (i: number) => (i / (c.x.length - 1)) * w;
-  const Y = (v: number) => h - (v / top) * h;
-  // primary lines draw last so they sit on top
-  const order = [...c.series].sort((a, b) => (a.tone === "mark" ? 1 : 0) - (b.tone === "mark" ? 1 : 0));
-  return (
-    <div ref={seen} className="lc lc-lines" aria-hidden="true">
-      <Axis ticks={ticks} unit={c.unit} d={d} />
-      <div className="lc-plot">
-        <div ref={ref} className="lc-svg">
-          {w > 0 && (
-            <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
-              {order.map((s, k) => (
-                <path key={s.name} className={`lc-line ${s.tone}`} pathLength={1} style={{ ["--i" as string]: k }}
-                  d={s.values.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("")} />
-              ))}
-              {order.map((s) => s.values.map((v, i) => (
-                <circle key={s.name + i} className={`lc-dot ${s.tone}`} cx={X(i)} cy={Y(v)} r={3.5}><title>{`${s.name}, ${c.x[i]}: ${fmt(v, 2)}${c.unit}`}</title></circle>
-              )))}
-            </svg>
-          )}
-        </div>
-        <div className="lc-xs" aria-hidden="true">{c.x.map((x) => <span key={x}>{x}</span>)}</div>
-      </div>
-      <ul className="lc-legend" aria-hidden="true">
-        {c.series.map((s) => <li key={s.name} className={s.tone}><i />{s.name}</li>)}
-      </ul>
     </div>
   );
 }

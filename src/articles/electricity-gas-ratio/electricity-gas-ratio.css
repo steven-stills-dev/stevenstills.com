@@ -10,5 +10,6 @@
 .egr :is(.egr-gas, .egr-over) { opacity: 0; transform: translateY(-22px); transition: opacity .25s, transform .6s var(--spring); }
 .seen :is(.egr-gas, .egr-over) { opacity: 1; transform: none; }
 .legend .egr-key { width: 22px; height: 8px; border-radius: 0; background: none; border: 1.5px dashed var(--ink); vertical-align: 0; }
+.legend .egr-key.heat { background: var(--bg); border-style: solid; }
 @media (max-width: 600px) { .egr text { font-size: 12px; } .egr .egr-n { font-size: 14px; } }
 .egr-m-fan { animation: egr-turn 5s linear infinite; } @keyframes egr-turn { to { transform: rotate(360deg); } }

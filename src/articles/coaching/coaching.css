@@ -9,7 +9,7 @@
 .co-in { fill: none; stroke: var(--orange); stroke-width: 9px; transition: stroke-dashoffset .4s var(--out); }
 .co-run { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: 2.5px; stroke-linecap: round; stroke-dasharray: 5 31; opacity: 0; }
 .co-even { stroke-dasharray: 5 6; opacity: 0; transition: opacity .3s; }
-.co-start { position: absolute; top: 72px; transform: translateX(-50%); height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--bg); box-shadow: var(--raise-s); color: var(--ink); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.co-start { position: absolute; top: 72px; transform: translateX(-50%); height: 44px; padding: 0 18px; border: 0; background: var(--bg); box-shadow: var(--raise-s); color: var(--ink); font-size: .875rem; font-weight: 600; white-space: nowrap; }
 .co-start:active { box-shadow: var(--inset-s); }
 
 .on .co-first { transform: translateY(var(--fall)); transition: transform var(--run); }

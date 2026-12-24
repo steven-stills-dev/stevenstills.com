@@ -14,7 +14,7 @@ export default function Page() {
         <>My dates, counting 20, 39, 84, 154 and 292 working days to each payment: Elexon, <a href="https://bscdocs.elexon.co.uk/bsc-procedures/bscp-01-overview-of-trading-arrangements/v-30-0/id-6925bcc7825ab886c42f2240" {...ext}>BSCP01, overview of trading arrangements</a>, November 2025, sections 4.1 and 4.2. A disputed day can be settled again after that.</>,
         <>Elexon for Ofgem, <a href="https://www.ofgem.gov.uk/sites/default/files/docs/2014/06/1_4_settlement_timetable_0.pdf" {...ext}>Settlement timetable</a>, June 2014, paragraph 4.11.</>,
         <>MHHS Programme, <a href="https://mhhs-prod-webapp.azurewebsites.net/uploads/5afb6ff7-7f6d-45ba-9663-5a7f66075f97/MHHS-DEL4484_Settlement_Timetable_Consultation_on_RF_Reductions_v1.0.pdf" {...ext}>Settlement timetable consultation</a>, 29 April 2026. Both steps wait on a decision in October 2026, and the step to four months on a final one in March 2027.</>,
-        <>MHHS Programme, <a href="https://mhhs-prod-webapp.azurewebsites.net/uploads/de5b2788-dc75-4b8a-a6f2-aa8dc60ccd86/MHHS_Settlement_Timetable_consultation_v1.0.pdf" {...ext}>Settlement timetable webinar</a>, 29 April 2026, slide 20. The half a percent is Measurement Class A over the four quarters.</>,
+        <>MHHS Programme, <a href="https://mhhs-prod-webapp.azurewebsites.net/uploads/de5b2788-dc75-4b8a-a6f2-aa8dc60ccd86/MHHS_Settlement_Timetable_consultation_v1.0.pdf" {...ext}>Settlement timetable webinar</a>, 29 April 2026, slide 20, which covers January to December 2024. The half a percent is Measurement Class A, the meters still settled on estimates, over the four quarters.</>,
       ]} />
     </Article>
   );

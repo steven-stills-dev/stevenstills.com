@@ -1,24 +1,19 @@
 .nn .mp-steps, .nn > .slider { margin-bottom: 14px; }
 .nn svg { display: block; overflow: visible; }
-.nn-net { width: 100%; max-width: 760px; margin-inline: auto; } .nn-plot { position: relative; }
-.nn-in { position: absolute; top: 14px; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 999px; background: var(--bg); box-shadow: 0 0 0 var(--lw, 1.5px) var(--ink); font-size: .8125rem; line-height: 1.2; font-weight: 500; white-space: nowrap; }
-.nn-wire, .nn-out, .nn-level, .nn-tube, .nn-switch, .nn-dial circle { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
-.nn-tube { fill: var(--bg); }
+.nn .nn-pair { align-items: start; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.nn-plot { position: relative; }
+.nn-in { position: absolute; top: 14px; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 2px; background: var(--bg); box-shadow: 0 0 0 var(--lw, 1.5px) var(--ink); font-size: .8125rem; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+.nn-wire, .nn-out, .nn-level, .nn-switch, .nn-dial circle { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
 .nn-switch { fill: var(--bg); transition: fill .25s; } .nn-knob { fill: var(--ink); transition: transform .35s var(--spring), fill .25s; }
 .nn-on .nn-switch { fill: var(--ink); } .nn-on .nn-knob { fill: var(--bg); transform: translateX(24px); }
 .nn-off .nn-out { stroke: #A3ADA7; }
-.nn-start { fill: #C3CBC6; } .nn-adds { fill: #6F7974; } .nn-takes { fill: #fff; } .nn-total { fill: url(#liq-v); }
+.nn-start { fill: #A3ADA7; } .nn-adds { fill: #6F7974; } .nn-takes { fill: var(--ink); } .nn-total { fill: #D2491C; transform-origin: 0 150px; }
 .nn-adds, .nn-takes, .nn-total, .nn-level { transition: transform .5s var(--out); }
-.nn-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 14px; text-align: center; font-size: .8125rem; line-height: 1.35; color: var(--mute); }
-.nn-sum span, .nn-sum b { display: block; } .nn-sum span:first-child { color: var(--ink); }
-.nn-sum b { margin: 2px 0; white-space: nowrap; font-size: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
-.nn-desk { display: grid; grid-template-columns: 5.5rem repeat(3, minmax(0, 1fr)); gap: 12px 6px; align-items: center; justify-items: center; font-size: .8125rem; color: var(--mute); }
-.nn-desk > span { justify-self: start; } .nn-desk b { color: var(--ink); font-weight: 600; }
-.nn-dial { width: 44px; height: 44px; } .nn-dial path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; transform-origin: 22px 22px; transition: transform .7s var(--out); }
-.nn-fan text { font-size: 12px; fill: var(--mute); }
-.nn-run, .nn-tree, .nn-pick { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
-.nn-run { stroke: #A3ADA7; stroke-opacity: .35; } .nn-tree { stroke: var(--ink); } .nn-pick { stroke: #D2491C; }
-.nn .lc-legend { flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 14px 0 0; }
-.nn-score { margin-top: 12px; text-align: center; font-size: .875rem; color: var(--mute); } .nn-score b { color: var(--ink); font-size: 1.125rem; }
-@media (max-width: 760px) { .nn-in { padding: 7px 10px; font-size: .75rem; } .nn-sum { font-size: .75rem; } .nn-sum b { font-size: 1.0625rem; } }
-@media (max-width: 340px) { .nn-sum { font-size: .6875rem; } .nn-sum b { font-size: .9375rem; } }
+.nn .nn-table { table-layout: fixed; } .nn-table :is(th, td) { white-space: normal; text-align: center; padding: 4px 3px; }
+.nn-table tr > :first-child { padding-left: 9px; } .nn-table tbody tr:first-child td { font-size: .9375rem; font-weight: 600; }
+.nn .nn-desk { margin: 0 0 20px; font-variant-numeric: tabular-nums; } .nn-desk :is(th, td) { vertical-align: middle; } .nn-desk td span { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.nn-dial { width: 30px; height: 30px; } .nn-dial path { fill: none; stroke: var(--ink); stroke-width: 3; transform-origin: 22px 22px; transition: transform .7s var(--out); }
+.nn .under :is(th, td) { white-space: normal; } .nn .qt .qt-lab { stroke-width: 7px; }
+@media (max-width: 380px) { .nn-desk td span { flex-direction: column; align-items: flex-end; gap: 2px; } }
+@media (max-width: 1100px) { .nn .nn-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .nn-in { padding: 7px 10px; font-size: .75rem; } .nn-table tbody tr:first-child td { font-size: inherit; } .nn .nn-desk :is(th, td) { padding-inline: 6px; } .nn-desk td span { gap: 5px; } .nn-dial { width: 24px; height: 24px; } }

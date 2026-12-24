@@ -8,7 +8,7 @@ export default function Probability() {
     <Art>
       {TUBES.map(([x, y, dot]) => (
         <g key={x}>
-          <rect className="a-fill" x={x - 23} y={y} width="46" height="146" rx="23" />
+          <rect className="a-fill" x={x - 23} y={y} width="46" height="146" rx="3" />
           {dot > 0 && <circle className="a-solid" cx={x} cy={dot} r="13" />}
         </g>
       ))}

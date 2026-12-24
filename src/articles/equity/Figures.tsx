@@ -11,7 +11,7 @@ const SHARES = [
 ];
 
 function Glasses({ name, pour, level, w }: (typeof SHARES)[number] & { w: number }) {
-  const k = Math.min(1, w / 440), W = 84 * k, litre = 86 * k, tall = 1.72 * litre, r = 11 * k, pad = W / 2 + 12 * k;
+  const k = Math.min(1, w / 440), W = 84 * k, litre = 86 * k, tall = 1.72 * litre, r = 2 * k, pad = W / 2 + 12 * k;
   const y0 = 34 + 0.8 * litre + tall, y = (g: number) => y0 - g * litre;
   const cx = GROUND.map((_, i) => w / 2 + (i - 1) * 142 * k), H = y0 + 34;
   let ground = `M0 ${y(GROUND[0]) + 16 * k}`, px = 0, py = y(GROUND[0]) + 16 * k;
@@ -40,7 +40,7 @@ function Glasses({ name, pour, level, w }: (typeof SHARES)[number] & { w: number
 export function SharedWater() {
   const seen = useSeen<HTMLElement>();
   const [ref, { w }] = useSize<HTMLDivElement>();
-  const each = w < 620 ? w : (w - 56) / 2;
+  const each = w < 620 ? w : Math.floor((w - 57) / 2);   // a pixel to spare: the measured width can be rounded up, and the pair would wrap
   return (
     <Box title="Three Litres in Three Glasses" sub="litres">
       <figure className="eq-fig" ref={seen}>
