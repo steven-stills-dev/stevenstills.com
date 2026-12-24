@@ -13,15 +13,15 @@ const TEN = 10, ROOM = 12;   // sections that pay the fixed cost, and the most a
 export default function Radiators() {
   const seen = useSeen<HTMLDivElement>();
   const [ref, { w }] = useSize<HTMLDivElement>();
-  const wide = w > 440, pitch = w / ROOM, fin = pitch * 0.78, tall = wide ? 118 : 72, r = Math.min(fin / 2, 16), pad = wide ? 5 : 3.5;
+  const wide = w > 440, pitch = w / ROOM, fin = pitch * 0.78, tall = wide ? 118 : 72, pad = wide ? 5 : 3.5;
   const top = 32, row = tall + (wide ? 66 : 60), H = top + 3 * row - 14, X = (k: number) => k * pitch + (pitch - fin) / 2, inside = tall - 2 * pad;
   return (
-    <Box title="Standing Charge Paid by the Unit" sub="£ a home">
+    <Box title="Standing Charge Paid by the Unit" sub="£ a home a year">
       <div ref={seen} className="gsc">
         <div ref={ref}>
           {w > 0 && (
             <svg width={w} height={H} aria-hidden="true">
-              <clipPath id="gsc-in"><rect x={pad} y={pad} width={fin - 2 * pad} height={inside} rx={r - pad} /></clipPath>
+              <clipPath id="gsc-in"><rect x={pad} y={pad} width={fin - 2 * pad} height={inside} rx={1} /></clipPath>
               {YEARS.map(({ name, use }, i) => {
                 const y = top + i * row + 34, n = Math.max(TEN, Math.ceil(use * TEN)), mid = fin / 2, end = X(n - 1) + mid;
                 return (
@@ -33,7 +33,7 @@ export default function Radiators() {
                       const full = Math.min(1, Math.max(0, use * TEN - k));
                       return (
                         <g key={k} transform={`translate(${X(k)} ${y})`}>
-                          <rect className="gsc-body" width={fin} height={tall} rx={r} />
+                          <rect className="gsc-body" width={fin} height={tall} rx={1.5} />
                           <g clipPath="url(#gsc-in)"><rect className="gsc-liq" y={pad + inside * (1 - full)} width={fin} height={inside * full} style={{ transitionDelay: `${i * 180 + k * 70}ms` }} /></g>
                         </g>
                       );
@@ -47,7 +47,7 @@ export default function Radiators() {
           )}
         </div>
       </div>
-      <p className="sr-only">Three radiators, each with ten sections standing for the £{fmt(COST)} a home that has to be paid whatever the weather. {YEARS.map((d) => `${d.name}: ${fmt(d.use * TEN, 1)} sections are full, which is £${fmt(COST * d.use)}.`).join(" ")}</p>
+      <p className="sr-only">Three radiators, drawn so that ten full sections stand for the £{fmt(COST)} a home that has to be paid whatever the weather. {YEARS.map((d) => `${d.name}: ${fmt(d.use * TEN, 1)} sections are full, which is £${fmt(COST * d.use)}.`).join(" ")}</p>
     </Box>
   );
 }

@@ -1,0 +1,28 @@
+/* The analyst's plot: a pale sheet of graph paper with a closed frame, two grids and firm corners. */
+.qt { --qt-bg: #F4F6F4; margin: 0; }
+.qt-key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 10px; font-size: .8125rem; line-height: 1.5; color: var(--ink); }
+.qt-key li { display: inline-flex; align-items: center; gap: 8px; }
+.qt-key svg { flex: none; overflow: visible; } .qt-key i { flex: none; width: 14px; height: 10px; }
+.qt-plot { position: relative; }
+.qt-plot svg { display: block; touch-action: pan-y; }
+.qt text { font-size: 12px; fill: var(--mute); }
+.qt .qt-ax { font-weight: 600; fill: var(--ink); }
+.qt .qt-lab { font-weight: 500; fill: var(--ink); stroke: var(--qt-bg); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; letter-spacing: normal; }   /* Safari draws spaced text a letter at a time, so each letter's edge would cover the one before */
+.qt .qt-tag { font-weight: 600; fill: #fff; }
+.qt-bg { fill: var(--qt-bg); } .qt-shade { fill: rgba(29, 36, 33, .07); }
+.qt-grid { fill: none; stroke: rgba(29, 36, 33, .17); shape-rendering: crispEdges; } .qt-grid.fine { stroke: rgba(29, 36, 33, .07); }
+.qt-frame, .qt-tick { fill: none; stroke: var(--ink); shape-rendering: crispEdges; }
+.qt-data { clip-path: inset(-9px 100% -9px -9px); transition: clip-path 1.1s var(--io); } .seen .qt-data { clip-path: inset(-9px); }
+.qt-line { fill: none; stroke-width: 1.5px; stroke-linejoin: round; }
+.qt-mark { stroke-width: 1px; }
+.qt-rule, .qt-lead { fill: none; stroke: var(--ink); } .qt-lead { stroke-width: .75px; }
+.qt-pin { fill: none; stroke: var(--ink); stroke-width: 1.25px; }
+.qt-hair { stroke: var(--ink); stroke-width: .75px; }
+.qt-table { position: absolute; border-collapse: collapse; background: var(--qt-bg); border: 1px solid var(--ink); font-size: .75rem; line-height: 1.35; color: var(--ink); pointer-events: none; }
+.qt-table :is(th, td) { padding: 2px 9px; text-align: right; font-weight: 500; white-space: nowrap; }
+.qt-table tr > :first-child { text-align: left; font-weight: 400; color: var(--mute); }
+.qt-table thead > tr > * { border-bottom: 1px solid var(--ink); font-weight: 600; color: var(--ink); }
+.qt-table tbody tr:first-child > * { padding-top: 5px; } .qt-table tbody tr:last-child > * { padding-bottom: 5px; }
+.qt-table.under { position: static; width: 100%; margin-top: 12px; } .qt-table.under :is(th, td) { white-space: normal; }
+.qt-foot { margin: 10px 0 0; font-size: .75rem; line-height: 1.5; color: var(--mute); }
+@media (max-width: 479px) { .qt-table.under :is(th, td) { padding-inline: 5px; } }

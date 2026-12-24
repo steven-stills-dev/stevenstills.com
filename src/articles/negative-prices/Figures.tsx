@@ -24,7 +24,7 @@ export default function BelowZero() {
   const drops = (h: number, n: number, zero: number) => Array.from({ length: n }, (_, k) =>
     `M${(h * col + (col - across * step) / 2 + ((k % across) + 0.5) * step).toFixed(1)} ${(zero + 5 + (Math.floor(k / across) + 0.5) * step).toFixed(1)}h0`).join("");
   return (
-    <Box title="GB Power Price Below Zero" sub="half hours">
+    <Box title="GB Power Price Below Zero" sub="half hours a year">
       <div ref={seen} className="np">
         <div ref={ref}>
           {w > 0 && (
@@ -43,6 +43,7 @@ export default function BelowZero() {
           )}
         </div>
       </div>
+      <div className="legend" aria-hidden="true"><span><i style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--ste-secondary)", verticalAlign: 1 }} />One half hour with Elexon's market index price below £0/MWh</span><span><i style={{ background: "rgba(29, 36, 33, .14)" }} />Night, 23:00 to 07:00</span></div>
       <p className="sr-only">Half hours below zero in each year, hung under the hour of the day they fell in. {data.years.map((yr, i) => {
         const v = data.byHour[i];
         return `${yr}: ${sum(v)}, of which ${sum(v.slice(0, 7)) + v[23]} between 23:00 and 07:00 and ${sum(v.slice(10, 16))} between 10:00 and 16:00.`;

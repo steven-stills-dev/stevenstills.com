@@ -1,4 +1,6 @@
 import Box from "../../components/Box";
+import Quant from "../../components/charts/Quant";
+import { fmt } from "../../lib/format";
 import { useSize } from "../../lib/useSize";
 import { pylon } from "./pylon";
 import "./grid-spending.css";
@@ -6,39 +8,39 @@ import "./grid-spending.css";
 const WIRES = 10.3, PIPES = 17.8;   // £bn approved
 /* Gas used by homes in Great Britain, weather taken out, 2005 to 2023, as a share of 2005. */
 const GAS = [100, 97.2, 95.3, 91.9, 84.6, 83.8, 79, 78.7, 76.9, 75.9, 75.2, 75.5, 78, 77.9, 79, 80.6, 76.8, 67, 68.6];
+const FIRST = 2005, YEARS = GAS.length - 1, NOW = GAS[YEARS], pc = (v: number) => `${fmt(v, 1)}%`;
+const FALLS = GAS.slice(1).map((v, i) => GAS[i] - v), WORST = FALLS.indexOf(Math.max(...FALLS)), LOW = GAS.indexOf(Math.min(...GAS));
 
-/** What £28bn buys above the ground and below it, drawn to one scale. The money is written outside the pipe and the gas inside it, where it falls from 2005 to 2023. */
+/** What £28bn buys above the ground and below it on one scale of money: a pylon as tall as its share, over a pipe as deep, which holds a plot of the gas homes use. */
 export function AboveAndBelow() {
   const [ref, { w }] = useSize<HTMLDivElement>();
-  const small = w < 480, u = small ? 12 : 16;   // pixels for £1bn, the same above the ground and below it
-  const ground = 8 + WIRES * u, y0 = ground + 28, y1 = y0 + PIPES * u, H = y1 + 72;
-  const x0 = w * 0.07, x1 = w * 0.93;   // the pipe's two joints, which are also 2005 and 2023
-  const pt = GAS.map((v, i) => [x0 + (i / (GAS.length - 1)) * (x1 - x0), y1 - (v / 100) * PIPES * u]);
-  const P = (i: number) => pt[Math.max(0, Math.min(pt.length - 1, i))];
-  const gas = `M0 ${pt[0][1]}H${x0}` + pt.slice(1).map(([x, y], i) => {   // a smooth line through every year
-    const [a, b, d] = [P(i - 1), P(i), P(i + 2)];
-    return `C${b[0] + (x - a[0]) / 6} ${b[1] + (y - a[1]) / 6} ${x - (d[0] - b[0]) / 6} ${y - (d[1] - b[1]) / 6} ${x} ${y}`;
-  }).join("") + `H${w}V${y1}H0Z`;
+  const u = w < 480 ? 12 : 16, sky = 8 + WIRES * u;   // pixels for £1bn, the same above the ground and below it
   return (
-    <Box title="Approved Spending and Household Gas Use">
-      <p className="sr-only">A slice through the ground. Above it stands a pylon £10.3bn tall, for high-voltage electricity wires, and below it lies a pipe £17.8bn deep, for the gas networks, both to one scale of money. The gas in the pipe drops from full in 2005 to 69% full in 2023, because homes in Great Britain used 31% less gas in 2023 than in 2005.</p>
-      <div className="gs-fig" ref={ref} style={{ height: H }}>
-        {w > 0 && (
-          <svg width={w} height={H} aria-hidden="true">
-            <path className="gs-soil" d={`M0 ${ground}H${w}V${H - 12}Q${w} ${H} ${w - 12} ${H}H12Q0 ${H} 0 ${H - 12}Z`} />
-            <rect className="gs-pipe" y={8} width={w} height={WIRES * u} />
-            <path className="gs-line" d={pylon(w * 0.66, ground, WIRES * u, 0, w)} />
-            <path className="gs-line" d={`M0 ${ground}H${w}`} />
-            <rect className="gs-pipe" y={y0} width={w} height={y1 - y0} />
-            <path d={gas} fill="url(#liq-v)" />
-            <path className="gs-line" d={`M0 ${y0}H${w}M0 ${y1}H${w}`} />
-            {[x0, x1].map((x) => [-9, 0].map((dx) => <rect key={x + dx} className="gs-pipe gs-line" x={x + dx} y={y0 - 9} width={9} height={y1 - y0 + 18} rx={2.5} />))}
-            <text className="b" x={12} y={ground - 34}>£10.3bn</text><text x={12} y={ground - 14}>High-voltage wires</text>
-            <text className="b" x={12} y={y1 + 34}>£17.8bn</text><text x={12} y={y1 + 54}>Gas pipes</text>
-            <text className="b" x={x1 - 20} y={y0 + 0.46 * PIPES * u} textAnchor="end">69%</text><text x={x1 - 20} y={y0 + 0.46 * PIPES * u + 20} textAnchor="end">of 2005 home gas use</text>
-            <text x={x0 + 20} y={y1 - 16}>2005</text><text x={x1 - 20} y={y1 - 16} textAnchor="end">2023</text>
-          </svg>
-        )}
+    <Box title="Approved Spending and Household Gas Use" alt={`A slice through the ground. Above it stands a pylon £${WIRES}bn tall, for high-voltage electricity wires, and below it lies a pipe £${PIPES}bn deep, for the gas networks, both to one scale of money.`}>
+      <div className="gs-fig" ref={ref}>
+        <div className="gs-sky" aria-hidden="true" style={{ height: sky }}>
+          {w > 0 && <svg width={w} height={sky}><path d={pylon(Math.max(w * 0.66, Math.min(w - 40, 215)), sky, WIRES * u, 0, w)} /></svg>}
+          <i style={{ height: WIRES * u }} /><p><b>£{WIRES}bn</b> over five years<br />High-voltage wires</p>
+        </div>
+        <div className="gs-soil">
+          <p aria-hidden="true"><b>£{PIPES}bn</b> over five years<br />Gas pipes</p>
+          <div>
+            <i style={{ height: PIPES * u }} />
+            <Quant h={PIPES * u + 52} legend={false} tip={String}
+              x={{ min: FIRST, max: FIRST + YEARS, step: 5, minor: 5, ticks: [2005, 2010, 2015, 2020, 2023].map((y) => [y, String(y)]), title: "Year" }}
+              alt={`The gas homes in Great Britain used each year with the weather taken out, as a share of 2005: ${pc(GAS[10])} in 2015, ${pc(GAS[15])} in 2020, ${pc(GAS[LOW])} in ${FIRST + LOW} and ${pc(NOW)} in ${FIRST + YEARS}.`}
+              foot="Gas used by homes in Great Britain with the weather taken out, from the Department for Energy Security and Net Zero. The pylon and the pipe are drawn to one scale of money."
+              panels={[{
+                y: { min: 0, max: 100, step: 20, minor: 4, title: "Home gas use, % of 2005", unit: "%", digits: 1 },
+                bands: [{ pts: GAS.map((v, i) => [FIRST + i, 0, v]) }],
+                series: [{ name: "Home gas use", tone: "mark", r: 2.8, pts: GAS.map((v, i) => [FIRST + i, v]), tag: "%" }],
+                notes: [{ x: 2020, y: GAS[15], text: `2020: ${pc(GAS[15])}`, dx: 0, dy: -12 }, { x: FIRST + LOW, y: GAS[LOW], text: `${FIRST + LOW}: ${pc(GAS[LOW])}`, dx: -20, dy: 20 }],
+                table: { at: "bl", rows: [
+                  [`Change since ${FIRST}`, `−${fmt(100 - NOW, 1)}%`], ["Average fall a year", `${fmt((100 - NOW) / YEARS, 1)} points`], [`Largest fall, ${FIRST + WORST + 1}`, `${fmt(FALLS[WORST], 1)} points`], ["Years it rose", `${FALLS.filter((v) => v < 0).length} of ${YEARS}`],
+                ] },
+              }]} />
+          </div>
+        </div>
       </div>
     </Box>
   );

@@ -28,21 +28,21 @@ export default function Stacks() {
               <text className="egr-b" x={X(0)} y={14}>Price</text><text className="egr-b" x={X(6) + bw / 2} y={14} textAnchor="middle">Heat</text>
               {CAPS.map((c, i) => (
                 <g key={i} textAnchor="middle">
-                  {blocks(c.ratio).map(({ k, y, h }) => <rect key={k} className={k < PUMP ? "egr-gas" : "egr-over"} x={X(i)} y={y} width={bw} height={h} rx={Math.min(10, h / 2)} style={{ transitionDelay: `${i * 110 + k * 90}ms` }} />)}
+                  {blocks(c.ratio).map(({ k, y, h }) => <rect key={k} className={k < PUMP ? "egr-gas" : "egr-over"} x={X(i)} y={y} width={bw} height={h} rx={Math.min(2, h / 2)} style={{ transitionDelay: `${i * 110 + k * 90}ms` }} />)}
                   {c.free && <rect className="egr-vat" x={X(i)} y={Y(c.ratio * VAT)} width={bw} height={(c.ratio * VAT - c.ratio) * u} />}
                   <text className="egr-n" x={X(i) + bw / 2} y={Y(2.5) + 6}>{fmt(c.ratio, 2)}</text>
                   <text x={X(i) + bw / 2} y={floor + 19}>{c.month}</text>
                   {(i === 0 || c.month === "Jan") && <text x={X(i) + bw / 2} y={floor + 36}>{c.year}</text>}
                 </g>
               ))}
-              {blocks(PUMP).map(({ k, y, h }) => <rect key={k} className="egr-heat" x={X(6)} y={y} width={bw} height={h} rx={10} />)}
+              {blocks(PUMP).map(({ k, y, h }) => <rect key={k} className="egr-heat" x={X(6)} y={y} width={bw} height={h} rx={2} />)}
               <g textAnchor="middle"><text className="egr-n" x={X(6) + bw / 2} y={Y(2.5) + 6}>{PUMP}</text><text className="egr-b" x={X(6) + bw / 2} y={floor + 19}>Heat</text><text className="egr-b" x={X(6) + bw / 2} y={floor + 36}>pump</text></g>
               <path className="egr-line egr-level" d={`M0 ${Y(PUMP)}H${w}`} /><path className="egr-line" d={`M0 ${floor}H${w}`} />
             </svg>
           )}
         </div>
       </div>
-      <div className="legend"><span><i className="egr-key" />With 5% VAT back on electricity</span></div>
+      <div className="legend"><span><i className="egr-key" />With 5% VAT back on electricity</span><span><i className="egr-key heat" />Heat from one unit in a heat pump</span></div>
       <p className="sr-only">The price of one unit of electricity in units of gas, in each price cap. {CAPS.map((c) => `${c.month} ${c.year}: ${fmt(c.ratio, 2)}${c.free ? `, or ${fmt(c.ratio * VAT, 2)} with VAT back on electricity` : ""}.`).join(" ")} A heat pump gets about {PUMP} times as much heat out of one unit of electricity as a boiler gets out of one unit of gas.</p>
     </Box>
   );

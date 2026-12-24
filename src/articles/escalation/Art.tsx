@@ -1,7 +1,7 @@
 import Art from "../../components/Art";
 import "./escalation.css";
 
-const BOSS = { x: 158, y: 28, width: 232, height: 232, rx: 46 };
+const BOSS = { x: 158, y: 28, width: 232, height: 232, rx: 4 };
 
 /** Two small squares looking up at an enormous one, which is filling with liquid. */
 export default function Escalation() {
@@ -14,7 +14,7 @@ export default function Escalation() {
       <circle className="a-solid" cx="212" cy="152" r="16" /><circle className="a-solid" cx="288" cy="152" r="16" />
       {[10, 84].map((x, i) => (
         <g key={x} className={`es-m-hop h${i}`}>
-          <rect className="a-fill" x={x} y="204" width="56" height="56" rx="12" />
+          <rect className="a-fill" x={x} y="204" width="56" height="56" rx="2" />
           <circle className="a-solid" cx={x + 25} cy="222" r="4.5" /><circle className="a-solid" cx={x + 44} cy="222" r="4.5" />
         </g>
       ))}

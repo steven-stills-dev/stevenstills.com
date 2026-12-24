@@ -1,44 +1,55 @@
 import Box from "../../components/Box";
-import { useSize } from "../../lib/useSize";
+import Quant, { TONE, type QBand, type QBars, type QRule } from "../../components/charts/Quant";
+import { fmt } from "../../lib/format";
+import { mean, sum } from "../../lib/stats";
 import data from "./data.json";
-import "./storm-amy.css";
 
-const PRICE = data.price.map((v) => v / 10);                       // £/MWh to p/kWh, one an hour from 18:00 on Friday 3 October 2025
-const RATE = data.rate as [string, number][];                      // the capped unit rate from the bottom up, p/kWh with VAT
-const CAP = RATE.reduce((a, [, v]) => a + v, 0);
-const TONES = ["var(--sa-paper)", "#D3D9D5", "#BCC5C0", "#A3ADA7"];
-const LOW = PRICE.indexOf(Math.min(...PRICE)), HIGH = Math.max(...PRICE);
-const DAYS: [string, number, number][] = [["Fri", 0, 6], ["Sat", 6, 30], ["Sun", 30, 54]];
+/* One auction price an hour from 18:00 on Friday 3 October 2025. £/MWh over 10 is p/kWh. */
+const PRICE = data.price.map((v) => v / 10), N = PRICE.length, SEPT = data.september / 10;
+const RATE = data.rate as [string, number][], CAP = sum(RATE.map(([, v]) => v));   // the capped unit rate from the bottom up, p/kWh with VAT
+const LAYERS = RATE.map(([name, v], i) => { const lo = sum(RATE.slice(0, i).map((r) => r[1])); return { name, v, lo, hi: lo + v }; });
+const HOME = 2700 / 8760;   // kWh a typical home uses in an hour, spread evenly over the year
+const BELOW = PRICE.filter((v) => v < 0), LOW = PRICE.indexOf(Math.min(...PRICE)), HIGH = PRICE.indexOf(Math.max(...PRICE));
+/** Each run of hours below zero: the first hour, and the hour it ends. */
+const RUNS = PRICE.reduce<[number, number][]>((a, v, k) => { const last = a[a.length - 1]; if (v < 0) last?.[1] === k ? (last[1] = k + 1) : a.push([k, k + 1]); return a; }, []);
+let total = 0;
+const PAID = PRICE.map((v, k): [number, number] => [k + 0.5, (total -= Math.min(v, 0) * HOME)]);
 
-/** The capped rate as flat layers across the weekend, with the hourly auction price at its foot on the same scale. */
+const hour = (k: number) => `${["Fri", "Sat", "Sun", "Mon"][Math.floor((k + 18) / 24)]} ${String((k + 18) % 24).padStart(2, "0")}:00`;
+const pts = (keep: (v: number) => boolean) => PRICE.flatMap((v, k): [number, number][] => (keep(v) ? [[k + 0.5, v]] : []));
+const BARS: QBars[] = [{ name: "Auction price", tone: "ink", w: 0.8, pts: pts((v) => v >= 0) }, { name: "Auction price below zero", tone: "mark", w: 0.8, pts: pts((v) => v < 0) }];
+const GREY = [0, 0.16, 0.3, 0.44];   // how dark each layer is
+const MIDNIGHT: QRule[] = [{ x: 6 }, { x: 30 }];
+/** The hours below zero, shaded from the bottom of a panel to the top. */
+const shaded = (lo: number, hi: number) => RUNS.map(([a, b]): QBand => ({ pts: [[a, lo, hi], [b, lo, hi]], tone: "mid", fade: 0.14 }));
+const both = (name: string, v: number) => [name, fmt(v, 2), fmt(v * 10, 2)];
+
+/** The capped rate in layers with the auction price at its foot on one scale, the price again close to zero, and what the hours below zero add up to for a home. */
 export function RateAndPrice() {
-  const [ref, { w }] = useSize<HTMLDivElement>();
-  const H = w < 480 ? 470 : 560, top = 30, base = H - 56, u = (base - top) / CAP;
-  const pad = 8, step = (w - 2 * pad) / PRICE.length, bar = step - Math.max(1, step * 0.2), X = (k: number) => pad + k * step + (step - bar) / 2;
-  let y = base;
-  const layers = RATE.map(([name, v], i) => { y -= v * u; return { name, y, h: v * u, tone: TONES[i] }; });
-  const tank = `M.75 ${base}V${top + 13}Q.75 ${top} 13.75 ${top}H${w - 13.75}Q${w - 0.75} ${top} ${w - 0.75} ${top + 13}V${base}Z`;
   return (
-    <Box title="Capped Rate and Auction Price" sub="p/kWh">
-      <p className="sr-only">Every hour from 18:00 on Friday 3 October to midnight on Sunday 5 October 2025, on one scale. The capped unit rate stays at 26.35p a kilowatt hour: 12.7p of energy, 4.6p of networks, 5.3p of policy costs and 3.7p for the supplier. The day-ahead auction price sits at the foot of it, between 7.2p at its highest and 0.4p below zero at midday on the Saturday.</p>
-      <div className="sa-fig" ref={ref} style={{ height: H }}>
-        {w > 0 && (
-          <svg width={w} height={H} aria-hidden="true">
-            <clipPath id="sa-tank"><path d={tank} /></clipPath>
-            <g clipPath="url(#sa-tank)">
-              {layers.map((l) => <rect key={l.name} y={l.y} width={w} height={l.h} fill={l.tone} />)}
-              {PRICE.map((v, k) => v > 0 && <rect key={k} x={X(k)} y={base - v * u} width={bar} height={v * u + 6} rx={Math.min(3, bar / 2)} fill="var(--ink)" />)}
-            </g>
-            {PRICE.map((v, k) => v < 0 && <rect key={k} x={X(k)} y={base + 0.75} width={bar} height={-v * u} fill="url(#liq-v)" />)}
-            <path d={tank} className="sa-line" />
-            <text y={top - 11}><tspan className="b">26.35p</tspan> capped rate</text>
-            {layers.map((l, i) => <text key={l.name} x={16} y={i ? l.y + l.h / 2 + 5 : l.y + 28}>{i ? l.name : "Energy, bought ahead"}</text>)}
-            <text x={w - 14} y={base - HIGH * u - 12} textAnchor="end">Auction price</text>
-            <text x={X(LOW) + bar / 2} y={base - PRICE[LOW] * u + 19} textAnchor="middle" className="b">−0.4p</text>
-            {DAYS.map(([d, a, b]) => <text key={d} x={pad + ((a + b) / 2) * step} y={H - 4} textAnchor="middle" className="q">{d}</text>)}
-          </svg>
-        )}
-      </div>
+    <Box title="Capped Rate and Auction Price">
+      <Quant h={700} tip={(x) => `${hour(x - 0.5)} to ${hour(x + 0.5).slice(4)}`}
+        x={{ min: 0, max: N, step: 6, minor: 2, ticks: Array.from({ length: 8 }, (_, i): [number, string] => [6 + 6 * i, i % 4 ? hour(6 + 6 * i).slice(4) : hour(6 + 6 * i).slice(0, 3)]).concat([[N, "24:00"]]), title: "UK time from 18:00 on Fri 3 Oct 2025" }}
+        alt={`Every hour from 18:00 on Friday 3 October to midnight on Sunday 5 October 2025. The capped unit rate stays at ${fmt(CAP, 2)}p a kilowatt hour: ${LAYERS.map((l) => `${fmt(l.v, 1)}p ${l.name === "Supplier" ? "for the" : "of"} ${l.name.toLowerCase()}`).join(", ")}. The auction price at its foot runs from ${fmt(PRICE[HIGH], 1)}p at its highest to ${fmt(-PRICE[LOW], 1)}p below zero at midday on the Saturday, and is below zero for ${BELOW.length} of the ${N} hours. Paid for those hours, a typical home would have made ${fmt(total, 1)}p.`}
+        foot={`Hourly day-ahead prices from Nord Pool, without VAT, which the capped rate includes. Shaded hours are below zero, and the lowest panel pays a home using 2,700 kWh a year, ${fmt(HOME, 2)} kWh an hour, the price of each one. The ${fmt(N * HOME, 1)} kWh it used over all ${N} hours cost £${fmt((N * HOME * CAP) / 100, 2)} at the capped rate.`}
+        panels={[
+          { y: { min: -2, max: 30, step: 5, minor: 5, title: "Price, p/kWh", unit: "p/kWh", digits: 2 }, bars: BARS,
+            bands: LAYERS.map(({ lo, hi }, i) => ({ pts: [[0, lo, hi], [N, lo, hi]], tone: "mid", fade: GREY[i] })),
+            rules: [...MIDNIGHT, { y: 0, solid: true }, { y: CAP, solid: true }, { y: SEPT }],
+            notes: [{ x: HIGH + 0.5, y: PRICE[HIGH], text: `${hour(HIGH)}: ${fmt(PRICE[HIGH], 1)}p`, dx: 0, dy: -12 }],
+            draw: (X, Y) => { const x = X(X(6) - X(0) > 40 ? 6 : 0) + 8; return <>
+              <text className="qt-lab" x={x} y={Y(CAP) - 7}>{`Capped rate, ${fmt(CAP, 2)}p`}</text>
+              {LAYERS.map((l, i) => <text key={l.name} className="qt-lab" style={{ stroke: `color-mix(in srgb, ${TONE.mid} ${GREY[i] * 100}%, var(--qt-bg))` }} x={x} y={(i ? Y((l.lo + l.hi) / 2) : Y(l.hi) + 18) + 4}>{`${l.name}${!i && X(6) - X(0) > 20 ? ", bought ahead" : ""}, ${fmt(l.v, 1)}p`}</text>)}
+              <text className="qt-lab" x={X(N / 2)} y={Y(SEPT) - 6} textAnchor="middle">{`${X(6) - X(0) > 20 ? "September average" : "September"}, ${fmt(SEPT, 1)}p`}</text>
+            </>; } },
+          { share: 0.5, y: { min: -0.5, max: 0.3, step: 0.2, minor: 4, title: "Near zero, p/kWh", unit: "p/kWh", digits: 2 }, bands: shaded(-0.5, 0.3), bars: BARS.map((b) => ({ ...b, quiet: true })), rules: [...MIDNIGHT, { y: 0, solid: true }],
+            notes: [{ x: LOW + 0.5, y: PRICE[LOW], text: `${hour(LOW)}: ${fmt(PRICE[LOW], 2)}p`, dx: 0, dy: 2 }],
+            draw: (X, Y) => RUNS.map(([a, b]) => <text key={a} className="qt-lab" x={X((a + b) / 2)} y={Y(0.2) + 4} textAnchor="middle">{b - a} hours</text>) },
+          { share: 0.42, y: { min: 0, max: 2, step: 1, minor: 4, title: "Paid to a home, p", unit: "p", digits: 2 }, bands: shaded(0, 2), rules: MIDNIGHT, series: [{ name: "Paid to a typical home so far", tone: "mark", r: 2, pts: PAID, tag: true }],
+            table: { head: ["", "p/kWh", "£/MWh"], rows: [
+              both("Capped rate", CAP), both(`Highest, ${hour(HIGH)}`, PRICE[HIGH]), both("September average", SEPT), both(`Average, all ${N} hours`, mean(PRICE)), both("Average below zero", mean(BELOW)), both(`Lowest, ${hour(LOW)}`, PRICE[LOW]),
+            ] } },
+        ]} />
     </Box>
   );
 }

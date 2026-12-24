@@ -14,10 +14,10 @@ const top = (level: number) => 146 - level * 110;  // where a level sits in the 
 function Person({ x, level, id, them }: { x: number; level: number; id: string; them?: boolean }) {
   return (
     <>
-      <clipPath id={id}><rect x={x - 13} y={36} width={26} height={110} rx={13} /></clipPath>
+      <clipPath id={id}><rect x={x - 13} y={36} width={26} height={110} /></clipPath>
       <g clipPath={`url(#${id})`}><rect className={them ? "em-level them" : "em-level"} x={x - 13} y={top(level)} width={26} height={level * 110} /></g>
       <circle className="em-body" cx={x} cy={14} r={11} />
-      <rect className="em-body" x={x - 17} y={32} width={34} height={118} rx={17} />
+      <rect className="em-body" x={x - 17} y={32} width={34} height={118} rx={2} />
     </>
   );
 }
@@ -57,8 +57,8 @@ const pair = (x: number, y: number, t: number, left: number, right: number) => [
 export function Pairs() {
   const seen = useSeen<HTMLDivElement>();
   const [ref, { w }] = useSize<HTMLDivElement>();
-  const per = w > 640 ? 25 : 10, col = w / per, t = col * 0.25, tall = col * 0.72, low = tall * 0.45;
-  const row = tall + t + col * 0.36, gap = 40, half = (50 / per) * row, height = (100 / per) * row + gap;
+  const per = w > 640 ? 25 : 10, col = w / per, t = col * 0.25, tall = col * 0.95, low = tall * 0.45;
+  const row = tall + col * 0.38, gap = 40, half = (50 / per) * row, height = (100 / per) * row + gap;
   return (
     <Box title="Listening and Performance" sub="pairs in 100">
       <div ref={seen} className="em-pairs" aria-hidden="true">
@@ -68,7 +68,7 @@ export function Pairs() {
               {Array.from({ length: 100 / per }, (_, r) => (
                 <g key={r} className="em-row" style={{ transitionDelay: `${(r * 900 * per) / 100}ms` }}>
                   {Array.from({ length: per }, (_, c) => {
-                    const better = r * per + c < WINS, y = r * row + tall + t / 2 + (r * per >= 50 ? gap : 0);
+                    const better = r * per + c < WINS, y = r * row + tall + (r * per >= 50 ? gap : 0);
                     const [a, b] = pair((c + 0.5) * col, y, t, better ? tall : low, better ? low : tall);
                     return <g key={c} strokeWidth={t}><path className={better ? "em-better" : "em-less"} d={a} /><path className={better ? "em-less" : "em-worse"} d={b} /></g>;
                   })}
@@ -81,8 +81,8 @@ export function Pairs() {
         </div>
       </div>
       <div className="em-tally" aria-hidden="true">
-        <span><svg width="20" height="26"><g strokeWidth="7" strokeLinecap="round"><path className="em-better" d="M4 22V4" /><path className="em-less" d="M15 22V14" /></g></svg>Better listening, better work<b>{WINS}</b></span>
-        <span><svg width="20" height="26"><g strokeWidth="7" strokeLinecap="round"><path className="em-less" d="M4 22V14" /><path className="em-worse" d="M15 22V4" /></g></svg>Better listening, worse work<b>{100 - WINS}</b></span>
+        <span><svg width="20" height="26"><g strokeWidth="7"><path className="em-better" d="M4 26V1" /><path className="em-less" d="M15 26V14" /></g></svg>Better listening, better work<b>{WINS}</b></span>
+        <span><svg width="20" height="26"><g strokeWidth="7"><path className="em-less" d="M4 26V14" /><path className="em-worse" d="M15 26V1" /></g></svg>Better listening, worse work<b>{100 - WINS}</b></span>
       </div>
       <p className="sr-only">A hundred pairs of working relationships. In {WINS} the one with the better listening also had the better work, and in {100 - WINS} it had the worse work. A coin toss would give 50 of each.</p>
     </Box>

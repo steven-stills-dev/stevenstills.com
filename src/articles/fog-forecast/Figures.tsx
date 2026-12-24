@@ -1,48 +1,45 @@
 import Box from "../../components/Box";
-import { useSeen } from "../../components/Liquid";
+import Quant, { type QSeries } from "../../components/charts/Quant";
 import { fmt } from "../../lib/format";
-import { useSize } from "../../lib/useSize";
+import { mae, mean, sum } from "../../lib/stats";
 import data from "./data.json";
-import "./fog-forecast.css";
 
-// MW every half hour of 7 December in French time, midnight to midnight
-const { demand, demandForecast, solar, solarForecast } = data, LAST = demand.length - 1;
-const HIGH = 83, LOW = 55, SUN = 10.6;   // GW: the top and foot of the demand picture, and the top of the solar one
-const DAWN = solar.findIndex((v) => v > 0) - 1, DUSK = LAST - [...solar].reverse().findIndex((v) => v > 0) + 1;
-const TIMES: [number, string][] = [[0, "00:00"], [12, "06:00"], [24, "12:00"], [36, "18:00"], [48, "24:00"]];
-const gw = (a: number, b: number) => `${fmt((a - b) / 1000, 1)} GW`;
+// every half hour of 7 December in French time, midnight to midnight, in GW
+const [demand, demandForecast, solar, solarForecast] = [data.demand, data.demandForecast, data.solar, data.solarForecast].map((v) => v.map((mw) => mw / 1000));
+const LAST = demand.length - 1, DAWN = solar.findIndex((v) => v > 0) - 1, DUSK = LAST - [...solar].reverse().findIndex((v) => v > 0) + 1;
+const USUAL = 0.9;   // the average demand miss on the other days from 1 November to 19 December
+const clock = (i: number) => `${String(i >> 1).padStart(2, "0")}:${i % 2 ? "30" : "00"}`;
+const gw = (a: number, b: number) => `${fmt(a - b, 1)} GW`, plus = (v: number, d = 1) => (v > 0 ? "+" : "") + fmt(v, d);
+const pts = (v: number[]) => v.map((y, i): [number, number] => [i, y]);
+const missD = demand.map((v, i) => v - demandForecast[i]), missS = solar.map((v, i) => v - solarForecast[i]);
+const furthest = (v: number[]) => v.reduce((a, m, i) => (Math.abs(m) > Math.abs(v[a]) ? i : a), 0);
+const top = demand.indexOf(Math.max(...demand)), low = demand.indexOf(Math.min(...demand)), sun = solarForecast.indexOf(Math.max(...solarForecast)), wd = furthest(missD), ws = furthest(missS);
+const lit = solar.map((_, i) => i).filter((i) => i > DAWN && i < DUSK);
+const pair = (real: number[], plan: number[]): QSeries[] => [{ name: "Forecast the day before", tone: "mid", dash: true, mark: "ring", pts: pts(plan) }, { name: "Actual", tone: "ink", mark: "dot", pts: pts(real) }];
 
-/** The day's demand over the day's solar, forecast and actual, on one scale, so the two misses can be compared by eye. */
+/** The day's demand and solar, forecast and actual, with the miss each half hour between them. */
 export default function FoggyDay() {
-  const seen = useSeen<HTMLDivElement>();
-  const [ref, { w }] = useSize<HTMLDivElement>();
-  const wide = w > 440, u = wide ? 11.5 : 9, left = 26, top = 8, foot = top + (HIGH - LOW) * u, base = foot + (wide ? 34 : 28) + SUN * u, H = base + 24;
-  const X = (i: number) => left + (i / LAST) * (w - left), D = (mw: number) => foot - (mw / 1000 - LOW) * u, S = (mw: number) => base - (mw / 1000) * u;
-  const line = (v: number[], y: (mw: number) => number) => v.map((mw, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${y(mw).toFixed(1)}`).join("");
-  /** Fill between two series, only where the first is the higher. */
-  const gap = (a: number[], b: number[], y: (mw: number) => number) => `${line(a.map((v, i) => Math.max(v, b[i])), y)}${b.map((_, i) => `L${X(LAST - i).toFixed(1)} ${y(b[LAST - i]).toFixed(1)}`).join("")}Z`;
   return (
-    <Box title="French Demand and Solar, 7 December" sub="GW">
-      <div ref={seen} className="ff">
-        <div ref={ref}>
-          {w > 0 && (
-            <svg width={w} height={H} aria-hidden="true">
-              <clipPath id="ff-day"><rect className="ff-wipe" x={left - 2} width={w - left + 4} height={H} /></clipPath><clipPath id="ff-under"><path d={`${line(demand, D)}V${foot}H${X(0)}Z`} /></clipPath>
-              {[[0, foot], [base - SUN * u, SUN * u]].map(([y, h]) => <g key={y}><rect className="ff-dark" x={X(0)} y={y} width={X(DAWN) - X(0)} height={h} /><rect className="ff-dark" x={X(DUSK)} y={y} width={X(LAST) - X(DUSK)} height={h} /></g>)}
-              {[60, 70, 80].map((t) => <text key={t} x={0} y={D(t * 1000) + 4}>{t}</text>)}{[0, 10].map((t) => <text key={t} x={0} y={S(t * 1000) + 4}>{t}</text>)}
-              <g clipPath="url(#ff-day)">
-                <g clipPath="url(#ff-under)"><path className="ff-miss" d={gap(demand, demandForecast, D)} /></g><path className="ff-short" d={gap(solarForecast, solar, S)} />
-                <path className="ff-line ff-plan" d={line(demandForecast, D)} /><path className="ff-line ff-plan" d={line(solarForecast, S)} />
-                <path className="ff-line" d={line(demand, D)} /><path className="ff-line" d={line(solar, S)} />
-              </g>
-              <text className="ff-b" x={X(0) + 10} y={top + 20}>Demand</text><text className="ff-b" x={X(0) + 10} y={base - SUN * u + 28}>Solar</text>
-              {TIMES.map(([i, t], k) => (w > 280 || k % 2 === 0) && <text key={i} x={X(i)} y={base + 20} textAnchor={k === 0 ? "start" : k === 4 ? "end" : "middle"}>{t}</text>)}
-            </svg>
-          )}
-        </div>
-      </div>
-      <div className="legend"><span><i className="ff-key" />Actual</span><span><i className="ff-key plan" />Forecast the day before</span></div>
-      <p className="sr-only">France on Monday 7 December 2026, in French time. Demand ran above the forecast from 08:00 until midnight. The gap was {gw(demand[28], demandForecast[28])} at 14:00, {gw(demand[32], demandForecast[32])} at 16:00 and {gw(demand[36], demandForecast[36])} at 18:00, when there was no solar at all. Solar ran below its forecast by {gw(solarForecast[26], solar[26])} at 13:00, and that gap had closed by 17:00.</p>
+    <Box title="French Demand and Solar, 7 December">
+      <Quant h={680} shade={[[0, DAWN], [DUSK, LAST]]} tip={clock} foot="49 half-hourly readings from RTE's éCO2mix, still provisional, in French time. Miss is actual minus forecast. MAE is its average size and bias its average with the sign kept, for solar over the lit half hours only. Energy is every half hour's miss added up, in gigawatt hours (GWh). The grey band is the demand MAE on the other days from 1 November to 19 December. Shaded hours had no solar."
+        x={{ min: 0, max: LAST, step: 6, minor: 3, title: "French time, 7 December 2026", fmt: clock }}
+        alt={`France on Monday 7 December 2026, in French time. Demand ran above the forecast from 08:00 until midnight. The gap was ${gw(demand[28], demandForecast[28])} at 14:00, ${gw(demand[32], demandForecast[32])} at 16:00 and ${gw(demand[36], demandForecast[36])} at 18:00, when there was no solar at all. Solar ran below its forecast by ${gw(solarForecast[26], solar[26])} at 13:00, and that gap had closed by 17:00.`}
+        panels={[
+          { y: { min: 55, max: 85, step: 5, minor: 5, title: "Demand, GW", unit: "GW", digits: 1 }, series: pair(demand, demandForecast),
+            bands: [{ pts: demand.map((v, i): [number, number, number] => [i, demandForecast[i], Math.max(v, demandForecast[i])]), fade: 0.22 }],
+            notes: [{ x: top, y: demand[top], text: `${clock(top)}: ${fmt(demand[top], 1)} GW`, dx: 0, dy: -12 }, { x: low, y: demand[low], text: `${clock(low)}: ${fmt(demand[low], 1)} GW`, dx: 26, dy: 10 }],
+            table: { at: "tl", head: ["Miss", "Demand", "Solar"], rows: [
+              ["Largest", `${plus(missD[wd])} GW`, `${plus(missS[ws])} GW`], ["At", clock(wd), clock(ws)],
+              ["MAE", `${fmt(mae(missD), 1)} GW`, `${fmt(mae(lit.map((i) => missS[i])), 1)} GW`], ["Bias", `${plus(mean(missD))} GW`, `${plus(mean(lit.map((i) => missS[i])))} GW`],
+              ["Energy", `${plus(sum(missD.slice(0, LAST)) / 2, 0)} GWh`, `${plus(sum(missS.slice(0, LAST)) / 2, 0)} GWh`],
+            ] } },
+          { share: 0.5, y: { min: -5, max: 10, step: 5, minor: 5, title: "Miss, GW", unit: "GW", digits: 1, fmt: (v) => plus(v, 0) },
+            bars: [{ name: "Demand miss", pts: pts(missD), w: 0.7, tone: "mark" }], series: [{ name: "Solar miss", tone: "ink", mark: "square", r: 2, pts: pts(missS) }],
+            bands: [{ pts: [[0, -USUAL, USUAL], [LAST, -USUAL, USUAL]], tone: "mid", fade: 0.22 }], rules: [{ y: 0, solid: true }, { y: USUAL }, { y: -USUAL, text: `Usual, ±${USUAL} GW`, low: true }] },
+          { share: 0.5, y: { min: 0, max: 16, step: 4, minor: 4, title: "Solar, GW", unit: "GW", digits: 1 }, series: pair(solar, solarForecast),
+            bands: [{ pts: solar.map((v, i): [number, number, number] => [i, v, Math.max(v, solarForecast[i])]), tone: "mid", fade: 0.25 }],
+            notes: [{ x: sun, y: solarForecast[sun], text: `${clock(sun)}: ${fmt(solarForecast[sun], 1)} GW forecast`, dx: 34, dy: -3 }, { x: sun, y: solar[sun], text: `${fmt(solar[sun], 1)} GW`, dx: 0, dy: 30 }] },
+        ]} />
     </Box>
   );
 }

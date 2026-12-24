@@ -10,7 +10,7 @@ export default function MachineLearning() {
         const x = 98 + col * 102, y = 48 + row * 102, last = row + col === 4;
         return (
           <g key={`${row}${col}`}>
-            <rect className="a-line" x={x - 45} y={y - 45} width="90" height="90" rx="16" strokeDasharray={last ? "7 8" : undefined} />
+            <rect className="a-line" x={x - 45} y={y - 45} width="90" height="90" rx="4" strokeDasharray={last ? "7 8" : undefined} />
             <circle className={last ? "a-liq mac-m-last" : FILL[row]} cx={x} cy={y} r={12 + col * 10} />
           </g>
         );

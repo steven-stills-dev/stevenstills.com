@@ -1,20 +1,12 @@
-/** Floating tooltip for hover on charts. Positioned in the chart's relative
- *  wrapper; x/y are pixel coords of the anchor point. `rows` lists one line per
- *  series for multi-series charts. */
-export function ChartTip({
-  x, y, cw, title, value, rows,
-}: {
-  x: number; y: number; cw: number; title: string; value?: string;
-  rows?: { name: string; value: string; color?: string }[];
-}) {
-  const left = Math.max(56, Math.min(cw - 56, x));
+/** Floating read-out on a chart, over the anchor point x, y in the chart's relative wrapper, one line per series. It slides
+ *  from left-aligned at one end of the chart to right-aligned at the other, so it never leaves it. */
+export function ChartTip({ x, y, cw, title, rows }: { x: number; y: number; cw: number; title: string; rows: { name: string; value: string; color: string }[] }) {
   return (
-    <div className="charttip" style={{ left, top: y }}>
+    <div className="charttip" style={{ left: x, top: y, transform: `translate(${(-100 * x) / cw}%, calc(-100% - 12px))` }}>
       <span className="ct-t">{title}</span>
-      {value && <span className="ct-v">{value}</span>}
-      {rows?.map((r) => (
-        <span key={r.name} className="ct-r">
-          <i style={{ background: r.color ?? "var(--ste-secondary)" }} />
+      {rows.map((r, i) => (
+        <span key={i} className="ct-r">
+          <i style={{ background: r.color }} />
           <span>{r.name}</span>
           <b>{r.value}</b>
         </span>

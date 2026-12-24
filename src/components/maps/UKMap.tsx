@@ -170,7 +170,8 @@ export default function UKMap({
                 const tone = p.tone ?? "primary";
                 const id = `pt-${i}`;
                 const on = tip?.id === id;
-                const left = p.anchor === "left";
+                // on a phone a label that would run off the edge goes on the other side of its dot
+                const left = p.anchor === "left" || xy.x + r + (4 + 6.6 * p.label.length) * k > vx + (vw + size.w * k) / 2;
                 return (
                   <g key={id}>
                     <circle
@@ -198,6 +199,7 @@ export default function UKMap({
                       strokeWidth={2.6 * k}
                       strokeLinejoin="round"
                       paintOrder="stroke"
+                      letterSpacing="normal"
                       pointerEvents="none"
                     >
                       {p.label}

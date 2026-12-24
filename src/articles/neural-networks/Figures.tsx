@@ -1,16 +1,18 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Box from "../../components/Box";
-import DayCloud, { DAYS, GRID } from "../../components/DayCloud";
+import DayCloud, { DAYS, GRID, OFF, WORK } from "../../components/DayCloud";
+import Quant, { type QSeries } from "../../components/charts/Quant";
 import Slider from "../../components/charts/Slider";
-import { fmt } from "../../lib/format";
+import { fmt, signed } from "../../lib/format";
+import { corr, mae, mean, quantile, r2, readAt, rmse, sd } from "../../lib/stats";
 import { useSize } from "../../lib/useSize";
-import { Scores, Steps } from "../trees-and-forests/parts";
+import { Sheet, Steps } from "../trees-and-forests/parts";
 import data from "./data.json";
 
-const { scale, steps, runs, shown, tree } = data;
+const { scale, steps, curve, runs, shown, tree } = data;
 const NET = steps[steps.length - 1].numbers;
 const each = [0, 1, 2];
-const signed = (v: number) => (v ? (v < 0 ? "−" : "+") + fmt(Math.abs(v), 1) : "0");
+const xy = (xs: number[], f: (x: number, i: number) => number) => xs.map((x, i): [number, number] => [x, f(x, i)]);
 
 /** Work a day through the 13 numbers: four for each switch, then the start. Everything comes back in GW. */
 function work(n: number[], temp: number, off: boolean) {
@@ -21,123 +23,193 @@ function work(n: number[], temp: number, off: boolean) {
   return { start, adds, comesOn, total: start + adds[0] + adds[1] + adds[2] };
 }
 
-const TUBE = 150, TALL = 220, FULL = 50, IN = 5;
+const TOP = 150, TALL = 230, BASE = TOP + TALL, FULL = 50;
+const COLD = Math.min(...DAYS.map((d) => d.temp)), WARM = Math.max(...DAYS.map((d) => d.temp)), UNSEEN: [number, number][] = [[-9, COLD], [WARM, 25]];   // colder and warmer than any day learned from
+const FIFTHS = Array.from({ length: 161 }, (_, i) => +(i / 5 - 8).toFixed(1));   // -8 to 24 °C
+const PER = each.map((k) => (-NET[2 * k] * NET[9 + k] * scale.gw[1]) / scale.temp[1]);   // GW for each degree colder, once a switch is on
 
 /** The whole network: two facts go in, each switch decides whether to add or take away, and the levels add up along the row. */
 export function Switches() {
   const [t, setT] = useState(5), [off, setOff] = useState(false);
   const [ref, { w }] = useSize<HTMLDivElement>();
-  // rounded first, so the sum under the tubes always adds up to what it says
+  // rounded first, so the sum in the table always adds up to what it says
   const net = work(NET, t, off), tenth = (v: number) => Math.round(v * 10) / 10, start = tenth(net.start), adds = net.adds.map(tenth);
-  const c = w / 5, tw = Math.min(64, c - 14), X = (k: number) => c * (k + 0.5), Y = (v: number) => TUBE + TALL - IN - ((TALL - 2 * IN) * v) / FULL;
+  const phone = w < 420, L = phone ? 40 : 74, c = (w - L - 1) / 5, bw = Math.min(56, c * 0.64), X = (k: number) => L + c * (k + 0.5), Y = (v: number) => BASE - (TALL * v) / FULL;
   const after = each.map((k) => start + adds.slice(0, k + 1).reduce((a, b) => a + b, 0)), total = after[2];
   const wire = (a: number, b: number) => `M${X(a)} 30C${X(a)} 66 ${X(b)} 56 ${X(b)} 92`;
-  const setting = [`below ${fmt(net.comesOn[0], 1)}\u00a0°C`, `below ${fmt(net.comesOn[1], 1)}\u00a0°C`, "days off"];
+  const setting = [`below ${fmt(net.comesOn[0], 1)}\u00a0°C`, `below ${fmt(net.comesOn[1], 1)}\u00a0°C`, "days off"], day = off ? "day off" : "working day";
+  const rows = [["", "Start", "Switch 1", "Switch 2", "Switch 3", "Forecast"], [`At ${fmt(t, 1)}\u00a0°C`, ...[fmt(start, 1), ...adds.map((a) => signed(a)), fmt(total, 1)].map((v) => `${v}\u00a0GW`)],
+    ["Comes on", "always", ...setting, "–"], ["Per °C colder", "–", ...PER.map((p) => `${signed(p, 2)}\u00a0GW`), "–"]];
+  // the headings sit under their bars; six columns don't fit a phone, so there the table lies on its side and the bars are named on the axis
+  const [head, ...body] = phone ? rows[0].map((_, i) => rows.map((r) => r[i])) : rows;
+  const dots: QSeries[] = each.map((k) => ({ name: `now ${k}`, quiet: true, line: false, tone: k === 2 ? "mid" : "ink", mark: (["dot", "square", "diamond"] as const)[k], r: 5, pts: [[t, net.adds[k]]] }));
   return (
-    <Box title="A Network With Three Switches" sub="GW" className="nn">
+    <Box title="A Network With Three Switches" className="nn">
       <div className="mp-ctl">
         <Slider label="Temperature" min={-8} max={24} step={0.5} value={t} onChange={setT} digits={1} unit="°C" />
         <div className="mp-chips" role="group" aria-label="Type of day">
           {["Working day", "Day off"].map((n, i) => <button key={n} type="button" className={`chip${off === !!i ? " on" : ""}`} aria-pressed={off === !!i} onClick={() => setOff(!!i)}>{n}</button>)}
         </div>
       </div>
-      <figure className="nn-net">
-        <div ref={ref} className="nn-plot" style={{ height: TUBE + TALL }}>
-          {w > 0 && (
-            <svg width={w} height={TUBE + TALL} aria-hidden="true">
-              {[1, 3].flatMap((a) => [1, 2, 3].map((b) => <path key={`${a}${b}`} className="nn-wire" d={wire(a, b)} />))}
-              {each.map((k) => (
-                <g key={k} className={adds[k] ? "nn-on" : "nn-off"}>
-                  <path className="nn-out" d={`M${X(k + 1)} 120V${TUBE}`} />
-                  <g transform={`translate(${X(k + 1)} 106) scale(${Math.min(1, (c - 6) / 52)})`}><rect className="nn-switch" x={-26} y={-14} width={52} height={28} rx={14} /><circle className="nn-knob" cx={-12} r={9} /></g>
-                </g>
-              ))}
-              {[0, 1, 2, 3, 4].map((k) => (
-                <g key={k}>
-                  <clipPath id={`nn-t${k}`}><rect x={X(k) - tw / 2 + IN} y={TUBE + IN} width={tw - 2 * IN} height={TALL - 2 * IN} rx={tw / 2 - IN} /></clipPath>
-                  <rect className="nn-tube" x={X(k) - tw / 2} y={TUBE} width={tw} height={TALL} rx={tw / 2} />
-                </g>
-              ))}
-              <g clipPath="url(#nn-t0)"><rect className="nn-start" x={X(0) - tw / 2} y={Y(start)} width={tw} height={TALL} /></g>
-              {each.map((k) => {
-                const from = k ? after[k - 1] : start, hi = Math.max(from, after[k]);
-                return <g key={k} clipPath={`url(#nn-t${k + 1})`}><rect className={adds[k] < 0 ? "nn-takes" : "nn-adds"} x={X(k + 1) - tw / 2} width={tw} height={1} style={{ transform: `translateY(${Y(hi)}px) scaleY(${Math.abs(Y(from) - Y(after[k]))})` }} /></g>;
-              })}
-              <g clipPath="url(#nn-t4)"><rect className="nn-total" x={X(4) - tw / 2} width={tw} height={TALL} style={{ transform: `translateY(${Y(total)}px)` }} /></g>
-              {/* the level each column hands to the next, carried right across a switch */}
-              {[start, ...after].map((v, k) => <path key={k} className="nn-level" d={`M${X(k) + tw / 2 - IN} 0H${X(k + 1) + (k < 3 ? 1 : -1) * (tw / 2 - IN)}`} style={{ transform: `translateY(${Y(v)}px)` }} />)}
-            </svg>
-          )}
-          <span className="nn-in" aria-hidden="true" style={{ left: X(1) }}>{fmt(t, 1)} °C</span>
-          <span className="nn-in" aria-hidden="true" style={{ left: X(3) }}>{off ? "Day off" : "Working day"}</span>
-        </div>
-        <div className="nn-sum" aria-hidden="true">
-          <div><span>Start</span><b>{fmt(start, 1)}</b><span>always</span></div>
-          {each.map((k) => <div key={k}><span>Switch {k + 1}</span><b>{signed(adds[k])}</b><span>{setting[k]}</span></div>)}
-          <div><span>Forecast</span><b>= {fmt(total, 1)}</b></div>
-        </div>
-        <figcaption className="sr-only">Two facts, the temperature and the type of day, are wired to three switches. The forecast starts at 27.5 GW. On a working day the first switch comes on below 14.2 °C and adds just under 0.80 GW a degree, and the second comes on below 8.0 °C and takes back 0.17 GW a degree. The third comes on for days off and takes off 2.9 GW.</figcaption>
-      </figure>
-      <p className="sr-only" aria-live="polite">{`${fmt(t, 1)} °C, ${off ? "day off" : "working day"}. Start ${fmt(start, 1)}, ${adds.map((a, k) => `switch ${k + 1} ${a ? signed(a) : "off"}`).join(", ")}. Forecast ${fmt(total, 1)} GW.`}</p>
+      <div className="mp-pair nn-pair">
+        <figure className="qt nn-net">
+          <div ref={ref} className="nn-plot" style={{ height: BASE + (phone ? 24 : 8) }}>
+            {w > 0 && (
+              <svg width={w} height={BASE + (phone ? 24 : 8)} aria-hidden="true">
+                <Sheet l={L} r={w - 1} t={TOP} b={BASE} max={FULL} title="Demand, GW" />
+                <path className="qt-grid fine" d={[1, 2, 3, 4].map((k) => `M${L + c * k} ${TOP}V${BASE}`).join("")} />
+                {phone && ["Start", "1", "2", "3", "Forecast"].map((n, k) => <text key={n} x={X(k)} y={BASE + 18} textAnchor="middle">{n}</text>)}
+                {[1, 3].flatMap((a) => [1, 2, 3].map((b) => <path key={`${a}${b}`} className="nn-wire" d={wire(a, b)} />))}
+                <rect className="nn-start" x={X(0) - bw / 2} y={Y(start)} width={bw} height={BASE - Y(start)} />
+                <rect className="nn-total" x={X(4) - bw / 2} y={TOP} width={bw} height={TALL} style={{ transform: `translateY(${Y(total) - TOP}px) scaleY(${total / FULL})` }} />
+                {each.map((k) => {
+                  const from = k ? after[k - 1] : start, hi = Math.max(from, after[k]);
+                  return (
+                    <g key={k} className={adds[k] ? "nn-on" : "nn-off"}>
+                      <path className="nn-out" d={`M${X(k + 1)} 120V${Y(hi)}`} />
+                      <rect className={adds[k] < 0 ? "nn-takes" : "nn-adds"} x={X(k + 1) - bw / 2} width={bw} height={1} style={{ transform: `translateY(${Y(hi)}px) scaleY(${Math.abs(Y(from) - Y(after[k]))})` }} />
+                      <g transform={`translate(${X(k + 1)} 106) scale(${Math.min(1, (c - 6) / 52)})`}><rect className="nn-switch" x={-26} y={-14} width={52} height={28} rx={2} /><rect className="nn-knob" x={-21} y={-9} width={18} height={18} rx={1} /></g>
+                    </g>
+                  );
+                })}
+                {/* the level each column hands to the next, carried right across a switch */}
+                {[start, ...after].map((v, k) => <path key={k} className="nn-level" d={`M${X(k) + bw / 2} 0H${X(k + 1) + (k < 3 ? 1 : -1) * (bw / 2)}`} style={{ transform: `translateY(${Y(v)}px)` }} />)}
+              </svg>
+            )}
+            <span className="nn-in" aria-hidden="true" style={{ left: X(1) }}>{fmt(t, 1)} °C</span>
+            <span className="nn-in" aria-hidden="true" style={{ left: X(3) }}>{off ? "Day off" : "Working day"}</span>
+          </div>
+          <table className={`qt-table under${phone ? "" : " nn-table"}`}>
+            {!phone && <colgroup><col style={{ width: L }} /></colgroup>}
+            <thead><tr><td />{head.slice(1).map((n, k) => <th key={k} scope="col">{n}</th>)}</tr></thead>
+            <tbody>{body.map(([name, ...row], i) => <tr key={i}><th scope="row">{name}</th>{row.map((v, k) => <td key={k}>{v}</td>)}</tr>)}</tbody>
+          </table>
+          <figcaption className="sr-only">Two facts, the temperature and the type of day, are wired to three switches. The forecast starts at 27.5 GW. On a working day the first switch comes on below 14.2 °C and adds just under 0.80 GW a degree, and the second comes on below 8.0 °C and takes back 0.17 GW a degree. The third comes on for days off and takes off 2.9 GW.</figcaption>
+        </figure>
+        <Quant h={440} shade={UNSEEN} x={{ min: -9, max: 25, step: 4, minor: 4, title: "Average temperature, °C", unit: "°C", digits: 1 }}
+          alt={`The forecast at every temperature from minus 8 to 24 °C, and what each switch adds to it. On a working day it falls from ${fmt(work(NET, -8, false).total, 1)} GW at minus 8 °C to ${fmt(work(NET, 14.2, false).total, 1)} GW at 14.2 °C and then stays flat. A day off is ${fmt(-work(NET, 24, true).adds[2], 1)} GW lower once both temperature switches are off.`}
+          foot="The lower panel is for the type of day chosen, with a circle, a square and a diamond on switches 1, 2 and 3 at the temperature chosen. Switches 1 and 2 add nothing on the warm side of their settings, then the same amount for every degree past them. Switch 3 goes by the type of day alone. Shaded temperatures are colder or warmer than any day the network learned from."
+          panels={[
+            { y: { min: 20, max: 50, step: 10, minor: 5, title: "Forecast, GW", unit: "GW", digits: 1 }, rules: [0, 1].map((k) => ({ x: net.comesOn[k] })), draw: (X, Y) => <path className="qt-hair" d={`M${X(t)} ${Y(net.total)}V${Y(20)}`} />,
+              series: [
+                ...[false, true].map((o): QSeries => ({ name: o ? "Day off" : "Working day", tone: o === off ? "mark" : "mid", dash: o !== off, mark: "none", pts: xy(FIFTHS, (v) => work(NET, v, o).total) })),
+                { name: "now", quiet: true, line: false, tone: "mark", r: 6, pts: [[t, net.total]] },
+              ],
+              // a GW is 6.2px in this panel, so the label stays level with 46 GW, over both lines at every temperature
+              notes: [{ x: t, y: net.total, text: `${fmt(t, 1)} °C: ${fmt(total, 1)} GW`, dx: 0, dy: 6.2 * (net.total - 46) }] },
+            { y: { min: -10, max: 20, step: 5, minor: 5, title: "Added, GW", unit: "GW", digits: 2, fmt: (v) => signed(v, 0) }, rules: [{ y: 0, solid: true }, ...[0, 1].map((k) => ({ x: net.comesOn[k] }))],
+              draw: (X, Y) => <path className="qt-hair" d={`M${X(t)} ${Y(20)}V${Y(-10)}`} />, notes: [0, 1].map((k) => ({ x: net.comesOn[k], y: 0, text: `${fmt(net.comesOn[k], 1)} °C`, dx: 0, dy: k ? 22 : -26 })),
+              series: [...each.map((k): QSeries => ({ name: `Switch ${k + 1}`, tone: dots[k].tone, dash: k === 1, mark: "none", pts: xy(FIFTHS, (v) => +work(NET, v, off).adds[k].toFixed(2) || 0) })), dots[0], dots[2], dots[1]] },
+          ]} />
+      </div>
+      <p className="sr-only" aria-live="polite">{`${fmt(t, 1)} °C, ${day}. Start ${fmt(start, 1)} GW, ${adds.map((a, k) => `switch ${k + 1} ${a ? `${signed(a)} GW` : "off"}`).join(", ")}. Forecast ${fmt(total, 1)} GW.`}</p>
     </Box>
   );
 }
 
 const DESK: [string, (k: number) => number][] = [["Temperature", (k) => 2 * k], ["Day off", (k) => 2 * k + 1], ["Setting", (k) => 6 + k], ["Strength", (k) => 9 + k]];
-const Dial = ({ v }: { v: number }) => <svg className="nn-dial" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" /><path d="M22 22V9" style={{ transform: `rotate(${v * 108}deg)` }} /></svg>;
+const Dial = ({ v }: { v: number }) => <td><span><svg className="nn-dial" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" /><path d="M22 22V6" style={{ transform: `rotate(${v * 108}deg)` }} /></svg>{fmt(v, 2)}</span></td>;
+const LAST = curve.length - 1, lg = (r: number) => Math.log10(r + 1);   // most of the learning is in the first dozen adjustments, so they get most of the room
+const [SEEN, AFTER, GAP] = [([a]: number[]) => a, ([, b]: number[]) => b, ([a, b]: number[]) => b - a].map((f) => curve.map((c, r): [number, number] => [lg(r), f(c)]));
 
-/** Thirteen dials from random to trained, with the forecast they add up to. */
+/** Thirteen dials from random to trained, the forecast they add up to, and its average miss after every adjustment. */
 export function Training() {
   const [i, setI] = useState(0);
-  const s = steps[i];
+  const s = steps[i], now = lg(s.round), [r2After, rmseAfter, maeAfter, biasAfter] = s.next, count = `${s.round} adjustment${s.round === 1 ? "" : "s"}`;
+  const fitted = [WORK, OFF].map((set, k) => set.map((d) => work(s.numbers, d.temp, !!k).total));
+  const miss = [WORK, OFF].map((set, k) => set.map((d, n) => d.gw - fitted[k][n])), all = miss.flat(), gw = (v: number) => `${fmt(v, 2)} GW`;
   return (
-    <Box title="Thirteen Numbers in Training" sub="GW" className="nn">
+    <Box title="Thirteen Numbers in Training" className="nn">
       <Steps label="Adjustments" stops={steps.map((o) => o.round)} i={i} onChange={setI} />
-      <div className="mp-pair">
-        <DayCloud h={340} top={47} lines={[{ name: "Day off line", tone: "ink", values: GRID.map((t) => work(s.numbers, t, true).total) }, { name: "Working day line", values: GRID.map((t) => work(s.numbers, t, false).total) }]}
-          alt={`Every day of the year with two lines, the network's forecast for working days and for days off, after ${s.round} adjustment${s.round === 1 ? "" : "s"}. Its average miss is ${fmt(s.seen, 1)}% on the year it learned from and ${fmt(s.after, 1)}% on the year after.`} />
-        <div className="nn-desk" aria-hidden="true">
-          <span />{each.map((k) => <b key={k}>Switch {k + 1}</b>)}
-          {DESK.map(([name, at]) => [<span key={name}>{name}</span>, ...each.map((k) => <Dial key={name + k} v={s.numbers[at(k)]} />)])}
-          <span>Start</span><Dial v={s.numbers[12]} />
+      <div className="mp-pair nn-pair">
+        {/* the long row names keep this table under the plot, where the lines can't push it about as they move */}
+        <DayCloud h={600} top={47} lift={92} alt={`Every day of the year with two lines, the network's forecast for working days and for days off, after ${count}. Underneath, what each day missed by: ${gw(mae(miss[0]))} on an average working day and ${gw(mae(miss[1]))} on an average day off.`}
+          table={{ head: ["", "Year it learned from", "Year after"], rows: [
+            ["Days", fmt(all.length), "365"], ["R²", fmt(r2([...WORK, ...OFF].map((d) => d.gw), all), 2), fmt(r2After, 2)], ["RMSE", gw(rmse(all)), gw(rmseAfter)], ["MAE", gw(mae(all)), gw(maeAfter)],
+            ["MAPE", `${fmt(s.seen, 1)}%`, `${fmt(s.after, 1)}%`], ["Bias, the average miss with its sign", `${signed(mean(all), 2)} GW`, `${signed(biasAfter, 2)} GW`],
+          ] }}
+          foot={() => "MAE is the average size of a miss and MAPE the same as a share of demand; RMSE is a typical miss that counts big ones for more; R² is the share of demand's ups and downs the lines explain, and under 0 the year's average would have done better."}
+          lines={[{ name: "Working day line", values: GRID.map((t) => work(s.numbers, t, false).total), fits: "work", fitted: fitted[0] }, { name: "Day off line", tone: "ink", values: GRID.map((t) => work(s.numbers, t, true).total), fits: "off", fitted: fitted[1] }]} />
+        <div className="qt">
+          <table className="qt-table under nn-desk">
+            <thead><tr><td />{each.map((k) => <th key={k} scope="col">Switch {k + 1}</th>)}</tr></thead>
+            <tbody>
+              {DESK.map(([name, n]) => <tr key={name}><th scope="row">{name}</th>{each.map((k) => <Dial key={k} v={s.numbers[n(k)]} />)}</tr>)}
+              <tr><th scope="row">Start</th><Dial v={s.numbers[12]} /><td colSpan={2} /></tr>
+            </tbody>
+          </table>
+          <Quant h={480} x={{ min: lg(0) - 0.07, max: lg(90), step: 1, ticks: [0, 1, 2, 3, 5, 8, 12, 20, 40, 76].map((r) => [lg(r), String(r)]), title: "Adjustments, log(1 + n) scale" }} tip={(_, __, r) => `${r} adjustment${r === 1 ? "" : "s"}`}
+            alt={`The network's average miss after each of ${LAST} adjustments. It starts at ${fmt(SEEN[0][1], 1)}% of demand, reaches ${fmt(SEEN[12][1], 1)}% on the year it learned from and ${fmt(AFTER[12][1], 1)}% on the year after by the twelfth, and ends at ${fmt(SEEN[LAST][1], 1)}% and ${fmt(AFTER[LAST][1], 1)}%. A panel underneath shows the gap between the two years.`}
+            foot="Every day of both years counts, days off included. The gap is the year after minus the year it learned from, in percentage points. The 13 numbers work on temperature, type of day and demand, each measured in standard deviations from its average."
+            panels={[
+              { y: { min: 0, max: 25, step: 5, minor: 5, title: "Average miss, % of demand", unit: "%", digits: 1 }, rules: [{ x: now, solid: true }],
+                series: [{ name: "Year it learned from", tone: "mid", mark: "ring", r: 2.2, pts: SEEN }, { name: "Year after", mark: "dot", r: 2.2, pts: AFTER }, { name: "now", quiet: true, line: false, tone: "mark", r: 5, pts: [[now, s.seen], [now, s.after]] }],
+                notes: [{ x: lg(0), y: SEEN[0][1], text: `At random: ${fmt(SEEN[0][1], 1)}%`, dx: 16, dy: 0 }, { x: lg(12), y: SEEN[12][1], text: `At 12, year it learned from: ${fmt(SEEN[12][1], 1)}%`, dx: 0, dy: 13 }, { x: lg(LAST), y: AFTER[LAST][1], text: `At ${LAST}, year after: ${fmt(AFTER[LAST][1], 1)}%`, dx: 0, dy: -30 }] },
+              { share: 0.4, y: { min: -0.75, max: 1, step: 0.5, minor: 5, title: "Gap, points", unit: "points", digits: 2, fmt: (v) => signed(v) }, rules: [{ y: 0, solid: true }, { x: now, solid: true }],
+                series: [{ name: "Gap between the years", mark: "square", r: 2, pts: GAP }, { name: "now", quiet: true, line: false, tone: "mark", r: 5, pts: [GAP[s.round]] }] },
+            ]} />
         </div>
       </div>
-      <Scores seen={s.seen} after={s.after} top={25} />
+      <p className="sr-only" aria-live="polite">{`After ${count}: average miss ${fmt(s.seen, 1)}% of demand on the year it learned from, ${fmt(s.after, 1)}% on the year after`}</p>
     </Box>
   );
 }
 
-const L = 34, H = 420, X0 = -8, X1 = 24, LO = 19.5, HI = 50;
+const WHOLE = Array.from({ length: 33 }, (_, i) => i - 8);
+const says = (line: number[][], t: number) => readAt(line.map((p) => p[0]), line.map((p) => p[1]), t);
+const FAN = WHOLE.map((t) => runs.map((r) => says(r.line, t)));   // what all 150 say at every whole degree
+const BINS = Array.from({ length: 18 }, (_, i) => 36 + i), bin = (v: number) => Math.floor(v * 10);   // tenths of a point, from 3.6 to 5.3%
+const STRAIGHT = new Set(data.straight), KINDS = [false, true].map((s) => runs.flatMap((r, k) => (STRAIGHT.has(k + 1) === s ? [{ ...r, place: k + 1 }] : [])));
+const SCORES = runs.map((r) => r.after), OWN = runs.map((r) => r.seen), TOGETHER = corr(SCORES, OWN);
+const point = (v: number) => `${fmt(v, 1)}%`, corner = (f: (v: number[]) => number) => [-8, 5, 20].map((t) => `${fmt(f(FAN[t + 8]), 1)} GW`);
+const low = (v: number[]) => Math.min(...v), high = (v: number[]) => Math.max(...v), KIND = ["Run", "Nearly straight run"];
+const SPREAD = xy(WHOLE, (_, i) => high(FAN[i]) - low(FAN[i])), CLOSE = SPREAD.reduce((a, p, i) => (p[1] < SPREAD[a][1] ? i : a), 0);
+const both = (name: string, f: (v: number[]) => number) => [name, point(f(SCORES)), point(f(OWN))];
 
-/** Every run at once, with one picked out, best to worst on the year after. */
+/** Every run at once, with one picked out, best to worst on the year after: what they say on the left, how they scored on the right. */
 export function Runs() {
   const [place, setPlace] = useState(shown);
-  const [ref, { w }] = useSize<HTMLDivElement>();
-  const { path, all } = useMemo(() => {
-    const X = (t: number) => L + ((t - X0) / (X1 - X0)) * (w - L - 8), Y = (g: number) => 10 + ((HI - g) / (HI - LO)) * (H - 40);
-    const path = (pts: number[][]) => pts.map(([t, g], k) => `${k ? "L" : "M"}${X(t).toFixed(1)} ${Y(g).toFixed(1)}`).join("");
-    return { path, all: (
-      <>
-        {[20, 30, 40, 50].map((g) => <text key={g} x={L - 12} y={Y(g) + 4} textAnchor="end">{g}</text>)}
-        {[-8, 0, 8, 16, 24].map((t) => <text key={t} x={X(t)} y={H - 6} textAnchor={t === 24 ? "end" : "middle"}>{String(t).replace("-", "−")}{t === 24 ? " °C" : ""}</text>)}
-        {runs.map((r, k) => <path key={k} className="nn-run" d={path(r.line)} />)}
-        {DAYS.filter((d) => !d.off).map((d, k) => <circle key={k} className="cl-day" cx={X(d.temp)} cy={Y(d.gw)} r={3.2} />)}
-        <path className="nn-tree" d={path(tree)} />
-      </>
-    ) };
-  }, [w]);
-  const r = runs[place - 1];
+  const r = runs[place - 1], picked = `Run in place ${place}`;
   return (
-    <Box title="150 Runs of the Same Recipe" sub="GW" className="nn">
+    <Box title="150 Runs of the Same Recipe" className="nn">
       <Slider label="Place" min={1} max={runs.length} value={place} onChange={setPlace} unit={`of ${runs.length}`} />
-      <figure className="nn-fan">
-        <div ref={ref} style={{ height: H }}>
-          {w > 0 && <svg width={w} height={H} aria-hidden="true">{all}<path className="nn-pick" d={path(r.line)} /></svg>}
-        </div>
-        <ul className="lc-legend" aria-hidden="true"><li className="dot"><i />Working day</li><li className="mid"><i />Every run</li><li className="mark"><i />Run in place {place}</li><li className="ink"><i />Nine-question tree</li></ul>
-        <p className="nn-score" aria-live="polite">Average miss, year after <b>{fmt(r.after, 1)}</b>% of demand</p>
-        <figcaption className="sr-only">The working days with 150 networks drawn through them, from minus 8 to 24 °C. Where there are days they nearly all agree. Below the coldest day, at minus 2.4 °C, they fan out, and at minus 8 °C they say anything from 37.6 to 47.4 GW. The nine-question tree stays flat at 37.9 GW.</figcaption>
-      </figure>
+      <div className="mp-pair nn-pair">
+        <Quant h={760} near="point" shade={UNSEEN} x={{ min: -9, max: 25, step: 4, minor: 4, title: "Average temperature, °C", unit: "°C", digits: 1 }}
+          tip={(t, name, i) => (name === "Working day" ? `${WORK[i].date}, ${fmt(t, 1)} °C` : `${fmt(t, 1)} °C`)}
+          alt={`The ${WORK.length} working days with 150 networks drawn through them, from minus 8 to 24 °C. Where there are days they nearly all agree. Below the coldest day, at ${fmt(COLD, 1)} °C, they fan out, and at minus 8 °C they say anything from ${fmt(low(FAN[0]), 1)} to ${fmt(high(FAN[0]), 1)} GW. The nine-question tree stays flat at ${fmt(tree[0][1], 1)} GW. A panel underneath shows the spread between the runs at each degree, and another counts the working days at each degree.`}
+          foot={`Each marker is one of ${WORK.length} working days, 1 October 2023 to 30 September 2024, with demand from NESO and temperature from Open-Meteo. Shaded temperatures are colder or warmer than any day the networks learned from. The spread is the highest run minus the lowest, and the same for the middle 80% of runs.`}
+          panels={[
+            { y: { min: 20, max: 50, step: 5, minor: 5, title: "Demand on a working day, GW", unit: "GW", digits: 1 },
+              rules: [{ x: COLD, text: `Coldest day, ${fmt(COLD, 1)} °C` }, { x: WARM, text: `Warmest day, ${fmt(WARM, 1)} °C`, end: true, low: true, wide: true }],
+              series: [
+                ...runs.map((o, k): QSeries => ({ name: k ? `run ${k}` : "Every run", quiet: k > 0, tone: "pale", mark: "none", fade: 0.35, pts: o.line as [number, number][] })),
+                { name: "Working day", line: false, tone: "mid", fade: 0.6, r: 2.6, pts: WORK.map((d) => [d.temp, d.gw]) },
+                { name: "Nine-question tree", mark: "none", pts: tree as [number, number][] },
+                { name: "Median of the runs", dash: true, mark: "none", pts: xy(WHOLE, (_, i) => quantile(FAN[i], 0.5)) },
+                { name: picked, tone: "mark", mark: "diamond", r: 3.2, pts: r.line as [number, number][] },
+              ],
+              table: { at: "tr", head: ["", "−8 °C", "5 °C", "20 °C"], rows: [["Highest", ...corner(high)], ["Median", ...corner((v) => quantile(v, 0.5))], ["Lowest", ...corner(low)], [`Place ${place}`, ...[-8, 5, 20].map((t) => `${fmt(says(r.line, t), 1)} GW`)], ["Tree", ...[-8, 5, 20].map((t) => `${fmt(says(tree, t), 1)} GW`)]] } },
+            { share: 0.36, y: { min: 0, max: 10, step: 5, minor: 5, title: "Spread, GW", unit: "GW", digits: 2 }, notes: [{ x: WHOLE[CLOSE], y: SPREAD[CLOSE][1], text: `${WHOLE[CLOSE]} °C: ${fmt(SPREAD[CLOSE][1], 1)} GW`, dx: 0, dy: -26 }],
+              series: [{ name: "Highest minus lowest", mark: "dot", pts: SPREAD }, { name: "Middle 80%", tone: "mid", mark: "ring", pts: xy(WHOLE, (_, i) => quantile(FAN[i], 0.9) - quantile(FAN[i], 0.1)) }] },
+            { share: 0.3, y: { min: 0, max: 30, step: 10, minor: 2, title: "Days in each 1 °C", unit: "days", digits: 0 }, bars: [{ w: 0.86, tone: "mid", pts: WHOLE.map((t) => [t + 0.5, WORK.filter((d) => Math.floor(d.temp) === t).length]) }] },
+          ]} />
+        <Quant h={640} near="point" x={{ min: 3.5, max: 5.5, step: 0.5, minor: 5, title: "Average miss, year after, % of demand", unit: "%", digits: 2 }}
+          tip={(v, name, i) => `Place ${name === "now" ? place : KINDS[+name.endsWith("straight run")][i].place}, ${fmt(v, 2)}% on the year after`}
+          alt={`How the 150 runs scored. ${SCORES.filter((v) => v < 3.9).length} missed by less than 3.9% of demand on the year after and ${STRAIGHT.size} nearly straight ones by ${point(KINDS[1][0].after)} to ${point(KINDS[1][STRAIGHT.size - 1].after)}. The worst missed by ${point(SCORES[149])}. Runs that did badly on the year after had nearly all done badly on the year they learned from, with a correlation of ${fmt(TOGETHER, 2)}.`}
+          foot="One marker for each run, placed from the best on the year after to the worst, and hollow for a nearly straight one. Both years count every day, days off included. A point is one percentage point of demand. SD, the standard deviation, is the usual distance from the mean. A correlation of 1 would mean the two years' scores moved exactly together."
+          panels={[
+            { share: 0.8, y: { min: 0, max: 80, step: 20, minor: 4, title: "Runs in each 0.1 point", unit: "runs", digits: 0 },
+              bars: KINDS.map((set, k) => ({ name: KIND[k], w: 0.092, tone: k ? "pale" as const : "mid" as const, hot: (i: number) => BINS[i] === bin(r.after) && STRAIGHT.has(place) === !!k, pts: BINS.map((b): [number, number] => [b / 10 + 0.05, set.filter((o) => bin(o.after) === b).length]) })),
+              draw: (X, Y) => <><text className="qt-lab" x={X(3.94)} y={Y(56)}>{SCORES.filter((v) => v < 3.9).length} runs under 3.9%</text><text className="qt-lab" x={X(4.88)} y={Y(22)} textAnchor="middle">{STRAIGHT.size} nearly straight</text></> },
+            { y: { min: -6, max: 158, step: 50, minor: 5, title: "Place", unit: "of 150", digits: 0 }, rules: [{ x: r.after, solid: true }],
+              series: [...KINDS.map((set, k): QSeries => ({ name: KIND[k], line: false, tone: "mid", mark: k ? "ring" : "dot", r: 2.2, pts: set.map((o) => [o.after, o.place]) })), { name: "now", quiet: true, line: false, tone: "mark", r: 5, pts: [[r.after, place]] }],
+              table: { at: "br", head: ["", "Year after", "Learned from"], rows: [[`Place ${place}`, point(r.after), point(r.seen)], both("Best", low), both("Median", (v) => quantile(v, 0.5)), both("Mean", mean), both("Worst", high), ["SD", ...[SCORES, OWN].map((v) => `${fmt(sd(v), 2)} points`)]] } },
+            { y: { min: 3, max: 4.4, step: 0.5, minor: 5, title: "Miss, year learned from, % of demand", unit: "%", digits: 2 },
+              series: [...KINDS.map((set, k): QSeries => ({ name: `Year learned from${k ? ", nearly straight run" : ""}`, quiet: true, line: false, tone: "mid", mark: k ? "ring" : "dot", r: 2.2, pts: set.map((o) => [o.after, o.seen]) })), { name: "now", quiet: true, line: false, tone: "mark", r: 5, pts: [[r.after, r.seen]] }],
+              draw: (X, Y) => <><path className="qt-hair" d={`M${X(r.after)} ${Y(r.seen)}V${Y(3)}`} /><text className="qt-lab" x={X(3.5) + 12} y={Y(4.4) + 22}>Correlation {fmt(TOGETHER, 2)}</text></> },
+          ]} />
+      </div>
+      <p className="sr-only" aria-live="polite">{`${picked}: average miss ${point(r.after)} of demand on the year after, ${point(r.seen)} on the year it learned from`}</p>
     </Box>
   );
 }

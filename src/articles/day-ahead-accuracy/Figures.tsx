@@ -1,50 +1,42 @@
 import Box from "../../components/Box";
-import { useSeen } from "../../components/Liquid";
+import Quant from "../../components/charts/Quant";
 import { fmt } from "../../lib/format";
-import { useSize } from "../../lib/useSize";
 import data from "./data.json";
-import "./day-ahead-accuracy.css";
 
-const now = data.y2026, then = data.y2022;
+// each UK half hour of the day, 1 January to 18 December of both years, in GW: `size` averages the misses, `lean` keeps their sign
+const { size, lean, half, luck, year } = data, then = size["2022"], now = size["2026"], y22 = year["2022"], y26 = year["2026"];
+const change = now.map((v, i) => v - then[i]), tilt = lean["2026"], chance = change.filter((v, i) => Math.abs(v) < luck[i]).length;
+const clock = (i: number) => `${String((i >> 1) % 24).padStart(2, "0")}:${i % 2 ? "30" : "00"}`;
+const gw = (v: number) => `${fmt(v, 2)} GW`, signed = (v: number, d = 2) => (+v.toFixed(d) > 0 ? "+" : "") + fmt(+v.toFixed(d) || 0, d);
+const pts = (v: number[]) => v.map((y, i): [number, number] => [i, y]);
+const top = (v: number[]) => v.indexOf(Math.max(...v)), low = (v: number[]) => v.indexOf(Math.min(...v));
+const from13 = (v: number[]) => (v[26] + v[27]) / 2;   // the hour the text quotes
+const note = (v: number[], i: number, dy: number, text = `${clock(i)}: ${signed(v[i])} GW`) => ({ x: i, y: v[i], text, dx: 0, dy });
+const SIGNED = { min: -0.4, max: 0.4, step: 0.2, minor: 2, unit: "GW", digits: 2, fmt: (v: number) => signed(v, 1) };
 
-/** The average miss in each hour on a 24-hour clock, midday at the top: this year as a pool of liquid, 2022 in grey on top of it. */
+/** How big the miss is in each half hour, how much of the change since 2022 luck could explain, and which way the miss leans. One scale in all three. */
 export default function MissClock() {
-  const seen = useSeen<HTMLDivElement>();
-  const [ref, { w }] = useSize<HTMLDivElement>();
-  const S = Math.min(w, 500), c = S / 2, R = c - 46;   // R is 1 GW
-  const at = (h: number, gw: number): [number, number] => {
-    const a = ((h + 0.5) / 24) * 2 * Math.PI;
-    const r = R * Math.sqrt(gw);   // so the area carries the miss
-    return [c - r * Math.sin(a), c + r * Math.cos(a)];
-  };
-  // a closed smooth line through the 24 hours
-  const ring = (v: number[]) => {
-    const p = v.map((g, h) => at(h, g)), n = p.length, f = (x: number) => x.toFixed(1);
-    return `M${p[0].map(f)}${p.map((b, i) => {
-      const a = p[(i + n - 1) % n], d = p[(i + 1) % n], e = p[(i + 2) % n];
-      return `C${[b[0] + (d[0] - a[0]) / 6, b[1] + (d[1] - a[1]) / 6, d[0] - (e[0] - b[0]) / 6, d[1] - (e[1] - b[1]) / 6, d[0], d[1]].map(f)}`;
-    }).join("")}Z`;
-  };
   return (
-    <Box title="Average Forecast Miss by Time of Day" sub="GW">
-      <div ref={seen} className="da">
-        <div ref={ref}>
-          {w > 0 && (
-            <svg width={S} height={S} aria-hidden="true">
-              <path className="da-now" d={ring(now)} /><path className="da-then" d={ring(then)} /><path className="da-edge" d={ring(now)} />
-              <circle className="da-ring" cx={c} cy={c} r={R} /><circle className="da-ring" cx={c} cy={c} r={R * Math.SQRT1_2} />
-              {now.map((_, h) => h % 6 > 0 && <path key={h} className="da-tick" d={`M${at(h - 0.5, 1)}L${at(h - 0.5, 0.95)}`} />)}
-              <g textAnchor="middle">
-                <text className="da-b" x={c} y={c - R - 22}>Midday</text><text className="da-b" x={c} y={c + R + 20}>Midnight</text>
-                <text x={c - R * 0.71 - 6} y={c + R * 0.71 + 14}>1</text><text x={c - R * 0.5 - 6} y={c + R * 0.5 + 14}>0.5</text>
-              </g>
-              <text className="da-b" x={c - R - 8} y={c + 4} textAnchor="end">06:00</text><text className="da-b" x={c + R + 8} y={c + 4}>18:00</text>
-            </svg>
-          )}
-        </div>
-      </div>
-      <div className="legend"><span><i className="da-key" />2026</span><span><i className="da-key old" />2022</span></div>
-      <p className="sr-only">The average size of the forecast's miss in each hour of the day, on a 24-hour clock with midday at the top. In 2026 it is {fmt(now[13], 2)} GW in the hour from 13:00 and {fmt(now[18], 2)} GW in the hour from 18:00. In 2022 it was {fmt(then[13], 2)} GW and {fmt(then[18], 2)} GW.</p>
+    <Box title="Average Forecast Miss by Time of Day">
+      <Quant h={620} tip={(i) => `${clock(i)} to ${clock(i + 1)}`} x={{ min: -0.5, max: 47.5, step: 6, minor: 3, title: "Start of the half hour, UK time", fmt: clock }}
+        foot={`Forecasts as they stood at 12:00 GMT the day before, against Elexon's first count of demand, on ${y22.days} days of 2022 and ${y26.days} of 2026, 1 January to 18 December with every month covered. A miss is demand minus forecast: the top panel averages its size, and bias keeps its sign. Nine misses in ten were smaller than the 90th percentile. Luck alone would keep 19 in 20 changes inside the grey band, allowing for misses that run on from day to day.`}
+        alt={`Three panels by half hour of the day. The average miss in 2026 is smallest at ${clock(low(now))}, ${gw(now[low(now)])}, and largest at ${clock(top(now))}, ${gw(now[top(now)])}. In 2022 it ran from ${gw(then[low(then)])} at ${clock(low(then))} to ${gw(then[top(then)])} at ${clock(top(then))}. The change is largest at ${clock(top(change))}, ${signed(change[top(change)])} GW, and lowest at ${clock(low(change))}, ${signed(change[low(change)])} GW, and in ${chance} of the 48 half hours it is no more than luck could explain. Demand in 2026 came in above the forecast by ${gw(tilt[top(tilt)])} on average at ${clock(top(tilt))} and below it by ${gw(-tilt[low(tilt)])} at ${clock(low(tilt))}.`}
+        panels={[
+          { y: { min: 0, max: 1.6, step: 0.4, minor: 4, title: "Average miss, GW", unit: "GW", digits: 2 },
+            bands: [{ name: "Middle half of 2026's misses", pts: now.map((_, i): [number, number, number] => [i, half[0][i], half[1][i]]), fade: 0.16 }],
+            series: [{ name: "2022", tone: "ink", mark: "ring", pts: pts(then) }, { name: "2026", tone: "mark", mark: "dot", pts: pts(now) }],
+            notes: [note(now, top(now), -24, `${clock(top(now))}: ${gw(now[top(now)])}`), note(then, top(then), 46, `${clock(top(then))}: ${gw(then[top(then)])}`),
+              note(now, low(now), 0, ""), note(then, low(then), 26, `${clock(low(then))}: ${fmt(now[low(then)], 2)} and ${gw(then[low(then)])}`)],
+            table: { at: "br", head: ["", "2022", "2026"], rows: [
+              ["Average miss", gw(y22.size), gw(y26.size)], ["Share of demand, average", `${fmt(y22.share, 2)}%`, `${fmt(y26.share, 2)}%`], ["90th percentile", gw(y22.p90), gw(y26.p90)],
+              ["Worst time of day", gw(then[top(then)]), gw(now[top(now)])], ["Best time of day", gw(then[low(then)]), gw(now[low(now)])], ["13:00 to 14:00", gw(from13(then)), gw(from13(now))],
+              ["Bias", `${signed(y22.lean)} GW`, `${signed(y26.lean)} GW`],
+            ] } },
+          { share: 0.5, y: { ...SIGNED, title: "Change, GW" }, rules: [{ y: 0, solid: true }], bands: [{ name: "Luck alone", pts: luck.map((v, i): [number, number, number] => [i, -v, v]), tone: "mid", fade: 0.25 }],
+            bars: [{ name: "Change since 2022", pts: pts(change), w: 0.7, tone: "mark" }], notes: [{ ...note(change, top(change), -9), dx: 22 }, note(change, low(change), 8)] },
+          { share: 0.5, y: { ...SIGNED, title: "Bias, GW" }, rules: [{ y: 0, solid: true }], notes: [{ ...note(tilt, top(tilt), -3), dx: -22 }, note(tilt, low(tilt), 8)],
+            series: [{ name: "2022 bias", tone: "ink", mark: "box", r: 2, pts: pts(lean["2022"]) }, { name: "2026 bias", tone: "mark", mark: "square", r: 2, pts: pts(tilt) }] },
+        ]} />
     </Box>
   );
 }

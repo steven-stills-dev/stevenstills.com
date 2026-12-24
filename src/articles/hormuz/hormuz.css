@@ -1,7 +1,6 @@
 /* Hormuz Tracker page. Shared article, panel and chart styles live in styles.css. */
 
 /* Tracker link sits directly under the lede; the article gap already separates them. */
-.hz-links { margin-top: 0; }
 
 /* App-view screenshot fills the map panel. */
 .hz-shot { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -9,3 +8,7 @@
 /* Live/app toggle above the map, which takes the rest of the panel. */
 .hz-chips { display: flex; gap: 8px; margin-bottom: 12px; }
 .hz-box .mapwrap { flex: 1; min-height: 0; height: auto; }
+.hz-box .legend i { border-radius: 50%; vertical-align: 0; } .hz-hot { background: var(--ste-secondary); box-shadow: 0 0 0 1px var(--ink); } .hz-other { background: var(--ste-dusk); }
+
+/* Four columns of statistics fit a phone. */
+@media (max-width: 600px) { .hz-moves .qt-table :is(th, td) { padding-inline: 6px; } }

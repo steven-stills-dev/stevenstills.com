@@ -1,37 +1,9 @@
 import { useState } from "react";
 import { Article, Prose, Section, Wide, Fn, Footnotes } from "../../components/Article";
 import Box from "../../components/Box";
-import AreaChart from "../../components/charts/AreaChart";
-import LineChart from "../../components/charts/LineChart";
 import HormuzMap from "../../components/maps/HormuzMap";
-import { dlabel, MON } from "../../lib/format";
-import data from "./data.json";
+import { GasPrice, MoveSizes, Transits } from "./Figures";
 import "./hormuz.css";
-
-/* Both series run daily from 1 February 2026 (index 0) to 16 April 2026 (index 74). */
-const DAYS = 75;
-const START = Date.UTC(2026, 1, 1);
-
-/** System Average Price of gas ("SAP actual day"), p/kWh as published by the ONS from National Gas Transmission data (5 November 2026 edition). */
-const SAP = [3.3955,3.1028,2.8423,2.8317,2.9212,3.0336,2.877,2.8932,2.8459,2.6904,2.6789,2.7115,2.6612,2.6756,2.6381,2.5539,2.5354,2.5855,2.7669,2.6659,2.5649,2.4871,2.5822,2.4846,2.4991,2.5134,2.614,2.8851,3.1029,3.4678,4.5306,4.4927,4.3405,4.5348,4.7677,5.2041,5.1262,4.0523,4.1209,4.315,4.3319,4.5031,4.3597,4.3166,4.2409,4.5783,5.1269,5.1308,4.7953,4.9384,4.8884,4.5683,4.43,4.5581,4.6529,4.6187,4.7248,4.6808,4.2318,4.1805,4.2659,4.3471,4.2993,4.2553,4.2257,4.3281,3.9704,3.8694,3.8142,3.9088,4.2603,4.1467,3.7549,3.6079,3.5848];
-const KWH_PER_THERM = 29.3071;
-
-/** Daily tanker transits through the Strait of Hormuz (IMF PortWatch, n_tanker). */
-const TRANSITS = [19,41,33,20,36,34,40,32,33,39,49,32,54,53,42,35,40,54,63,55,53,69,65,49,59,45,37,36,5,1,1,0,1,0,1,0,1,1,0,0,0,0,2,0,1,0,0,2,0,0,2,1,2,0,0,1,2,3,2,1,0,2,3,4,0,2,0,5,0,3,3,4,3,4,1];
-
-const ISO = Array.from({ length: DAYS }, (_, i) => new Date(START + i * 86_400_000).toISOString().slice(0, 10));
-const LABELS = ISO.map(dlabel);
-const TICKS = ISO.reduce<{ i: number; label: string }[]>((acc, d, i) => {
-  const m = d.slice(5, 7);
-  if (i === 0 || m !== ISO[i - 1].slice(5, 7)) acc.push({ i, label: MON[parseInt(m, 10) - 1] });
-  return acc;
-}, []);
-const GAS = SAP.map((v) => v * KWH_PER_THERM);
-
-/* Share of days with an absolute daily change in the System Average Price at or below each size (scripts/hormuz/build.py). */
-const MOVE_LABELS = data.grid.map((g) => `More than ${g.toFixed(1)} p/therm`);
-const MOVE_TICKS = [{ i: 0, label: "0" }, { i: 10, label: "5" }, { i: 20, label: "10" }, { i: 40, label: "20" }, { i: 60, label: "30 p/therm" }];
-const NIGHT = "var(--ste-night)", SECONDARY = "var(--ste-secondary)";
 
 export default function Hormuz() {
   const [view, setView] = useState<"live" | "app">("live");
@@ -48,61 +20,44 @@ export default function Hormuz() {
       <Section title="Why the strait mattered to UK gas buyers" />
       <Prose>
         <p>Around a fifth of the world's trade in liquefied natural gas (LNG) went through the strait in 2024, most of it from Qatar,<Fn n={1} /> and Britain buys its LNG in the same world market.</p>
-        <p>On 13 April 2026, the front-month UK wholesale gas contract (the contract for delivery in the following month) rose about 10% in morning trading, to around 120p a therm, the unit gas is traded in, after the United States announced a naval blockade of Iranian ports.<Fn n={2} /></p>
+        <p>On 13 April 2026, the front-month UK wholesale gas contract (the contract for delivery in the following month) rose about 10% in morning trading, to around 120p a therm (the unit gas is traded in, about 29 kWh), after the United States announced a naval blockade of Iranian ports.<Fn n={2} /></p>
         <p>Six weeks earlier, on 28 February, the United States and Israel had begun strikes on Iran, and within days Iran declared the strait closed to shipping.<Fn n={3} /></p>
       </Prose>
 
       <Section title="How the gas price moved" />
       <Prose>
-        <p>The System Average Price of gas is the average price of the gas traded each day on Great Britain's on-the-day market.<Fn n={4} /> It fell from 99.5p on 1 February to 76.6p on 27 February, and then roughly doubled in nine days, to 152.5p on 8 March.</p>
+        <p>The System Average Price of gas is the average price of the gas traded each day on Great Britain's on-the-day market.<Fn n={4} /> It fell from 99.5p a therm on 1 February to 76.6p on 27 February, and then roughly doubled in nine days, to 152.5p on 8 March.</p>
       </Prose>
 
-      <Wide>
-        <Box title="System Average Price of Gas" alt="From 99.5p a therm on 1 February 2026 it fell to 72.8p on 24 February, reached 152.5p on 8 March and was back to 105.1p on 16 April." sub="p/therm" h={380}>
-          <AreaChart points={GAS} labels={LABELS} ticks={TICKS} unit="p/therm" digits={1} />
-        </Box>
-      </Wide>
+      <Wide><GasPrice /></Wide>
 
       <Prose>
-        <p>On 13 April it was 121.5p, but the rise of about 10% that day was in the front-month contract, which is a different price from the daily average.<Fn n={2} k="b" /> On 17 June, the day a US-Iran agreement to reopen the strait was signed, the System Average Price was 102.7p, and on 20 June Iran said it had closed the strait again.<Fn n={5} /></p>
-        <p>The chart shows the share of days on which the System Average Price moved by more than each amount, for the 26 days before 28 February and the 48 days from it. The median move (the middle one by size) rose only from 2.4p to 3.5p, but moves above 5p went from 3 days in 26 to 18 in 48.<Fn n={6} /></p>
+        <p>On 13 April it was 121.5p a therm, but the rise of about 10% that day was in the front-month contract, which is a different price from the daily average.<Fn n={2} k="b" /> On 17 June, the day a US-Iran agreement to reopen the strait was signed, the System Average Price was 102.7p a therm, and on 20 June Iran said it had closed the strait again.<Fn n={5} /></p>
+        <p>The chart shows the share of days on which the System Average Price moved by at least each amount, for the 26 days before 28 February and the 48 days from it. The median move (the middle one by size) rose only from 2.4p to 3.5p a therm, but moves above 5p a therm went from 3 days in 26 to 18 in 48.<Fn n={6} /></p>
       </Prose>
 
-      <Wide>
-        <Box title="Size of Daily Gas Price Moves" alt="Before 28 February, 3 days in 26 moved by more than 5p a therm, and the largest move was 8.6p. From 28 February, 18 days in 48 did, and the largest was 31.5p." sub="% of days" h={380}>
-          <LineChart labels={MOVE_LABELS} ticks={MOVE_TICKS} unit="%" digits={0} yMax={100} yTicks={[0, 25, 50, 75, 100]}
-            series={[{ name: "From 28 February", values: data.after.map((v) => 100 - v) }, { name: "Before 28 February", values: data.before.map((v) => 100 - v), color: NIGHT }]} />
-          <div className="legend">
-            <span><i style={{ background: SECONDARY }} />From 28 February</span>
-            <span><i style={{ background: NIGHT }} />Before 28 February</span>
-          </div>
-        </Box>
-      </Wide>
+      <Wide><MoveSizes /></Wide>
 
       <Prose>
-        <p>I only have one event, which gives one before and one after, so the comparison shows large daily moves becoming about three times as common and cannot show the cause. The only 48-day windows since January 2018 with at least as large a share of moves above 5p ended in 2021, 2022 or 2023.<Fn n={6} k="b" /></p>
+        <p>I only have one event, which gives one before and one after, so the comparison shows moves above 5p a therm becoming about three times as common and cannot show the cause. As a share of the price, which had itself gone up, moves above 5% went from 19% of days to 31%. The only 48-day windows since January 2018 with at least as large a share of moves above 5p a therm ended in 2021, 2022 or 2023.<Fn n={6} k="b" /></p>
       </Prose>
 
       <Section title="What the tanker transit counts show" />
       <Prose>
-        <p>IMF PortWatch counts the tankers passing through the strait each day from AIS data (the signal each ship broadcasts with its identity and location).<Fn n={7} /> The count ran at between 19 and 69 a day through February, fell to 5 on 1 March, and stayed at 5 or fewer for the seven weeks to mid-April. After rising to 12 on 18 April and 23 on 29 April, it was back between 0 and 4 a day in the second half of May.</p>
+        <p>IMF PortWatch counts the tankers passing through the strait each day from AIS data (the signal each ship broadcasts with its identity and location).<Fn n={7} /> The count ran at between 19 and 69 tankers a day through February, fell to 5 on 1 March, and stayed at 5 a day or fewer for the seven weeks to mid-April. After rising to 12 on 18 April and 23 on 29 April, it was back between 0 and 4 a day in the second half of May.</p>
       </Prose>
 
-      <Wide>
-        <Box title="Daily Tanker Transits" alt="Between 19 and 69 tankers a day in February 2026, 5 on 1 March, and between 0 and 5 a day until 16 April." sub="transits" h={380}>
-          <AreaChart points={TRANSITS} labels={LABELS} ticks={TICKS} unit="transits" />
-        </Box>
-      </Wide>
+      <Wide><Transits /></Wide>
 
       <Prose>
-        <p>The tanker count fell from 36 on 28 February to 5 on 1 March, and the System Average Price rose from 76.6p on 27 February to 132.8p on 3 March. I can't show from two charts that the fall in traffic caused the rise in price, but the timing is what I would expect if the market was pricing the ships. By 13 April the tanker count had been at 5 a day or fewer for six weeks.</p>
+        <p>The tanker count fell from 36 on 28 February to 5 on 1 March, and the System Average Price rose from 76.6p a therm on 27 February to 132.8p on 3 March. I can't show from two charts that the fall in traffic caused the rise in price, but the timing is what I would expect if the market was pricing the ships. By 13 April the tanker count had been at 5 a day or fewer for six weeks.</p>
         <p>I read any count built on AIS as approximate. Ships that switch off their transponders drop out of the data, and jamming can add crossings that never happened.<Fn n={8} /></p>
       </Prose>
 
       <Section title="Which tankers are in and around the strait" />
       <Prose>
         <p>I have the tracker read AIS positions every 15 minutes and keep three kinds of ship: LNG carriers, oil tankers, and chemical and other tankers, which start switched off so the oil and gas trade leads. Every other vessel type is dropped.<Fn n={9} /></p>
-        <p>The status under the title is my own signal. It compares the tankers and LNG carriers seen in the strait over the last 24 hours with the median of the previous 14 days, reading below 60% as disrupted and below 25% as interrupted. It also reads interrupted whenever no LNG carrier is in the strait or on course for it.</p>
+        <p>The status under the title is my own signal. It compares the tankers and LNG carriers seen in the strait over the last 24 hours with the median of the previous 14 days, reading below 60% of that median as disrupted and below 25% of it as interrupted. It also reads interrupted whenever no LNG carrier is in the strait or on course for it.</p>
       </Prose>
 
       <Wide>
@@ -113,7 +68,7 @@ export default function Hormuz() {
             ))}
           </div>
           {view === "live"
-            ? <HormuzMap />
+            ? <><HormuzMap /><div className="legend" aria-hidden="true">{([["LNG carrier", 12, true], ["Oil tanker", 9, true], ["Chemical or other tanker", 5, false]] as const).map(([name, size, hot]) => <span key={name}><i className={hot ? "hz-hot" : "hz-other"} style={{ width: size, height: size }} />{name}</span>)}</div></>
             : <div className="mapwrap"><img className="hz-shot" src="/img/hormuz-app.webp" alt="Hormuz Tracker app on a satellite basemap" /></div>}
         </Box>
       </Wide>
@@ -173,18 +128,18 @@ export default function Hormuz() {
 
       <Section title="What the tracker can and cannot tell you" />
       <Prose>
-        <p>I built the tracker because a statement about the strait said little about what the ships were doing. On that it gave a plain answer: tanker transits fell from dozens a day to 5 the day after the strikes began, and in the second half of May they were still between 0 and 4.<Fn n={7} k="b" /></p>
+        <p>I built the tracker because a statement about the strait said little about what the ships were doing. On that it gave a plain answer: tanker transits fell from dozens a day to 5 the day after the strikes began, and in the second half of May they were still between 0 and 4 a day.<Fn n={7} k="b" /></p>
         <p>What it cannot tell me is why, and even the where has limits: the map shows where a ship is, or where its transponder says it is, and jamming and ships going dark both bend that picture.<Fn n={8} k="b" /> Who attacked a ship is a question UKMTO's reports leave open, and my apparent aggressor label stays a rule of thumb.</p>
-        <p>If you watch the gas price, I would size day-to-day risk from the weeks after an event like this one, when 38% of days moved by more than 5p, and not from the month before, when 12% did. In the second half of May 2026 the System Average Price was still above 110p.<Fn n={4} k="b" /> When the next headline about the strait breaks, open the tracker before the price screen and look at the crossings in the last 24 hours, the newest diamonds near the narrows and whether the jamming hexagons have turned red over the shipping lanes. It is live at <a href="https://hormuz.stevenstills.com" target="_blank" rel="noopener">hormuz.stevenstills.com</a> and it refreshes every 15 minutes.</p>
+        <p>If you watch the gas price, I would size day-to-day risk from the weeks after an event like this one, when 38% of days moved by more than 5p a therm, and not from the month before, when 12% did. In the second half of May 2026 the System Average Price was still above 110p a therm.<Fn n={4} k="b" /> When the next headline about the strait breaks, open the tracker before the price screen and look at the crossings in the last 24 hours, the newest diamonds near the narrows and whether the jamming hexagons have turned red over the shipping lanes. It is live at <a href="https://hormuz.stevenstills.com" target="_blank" rel="noopener">hormuz.stevenstills.com</a> and it refreshes every 15 minutes.</p>
       </Prose>
 
       <Footnotes notes={[
         <>US Energy Information Administration, <a href="https://www.eia.gov/todayinenergy/detail.php?id=65504" target="_blank" rel="noopener">Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint</a>, 16 June 2025.</>,
-        <>The front-month (May) UK NBP gas contract rose about 10% in morning trading on 13 April 2026. Trading Economics reported a 10% rise to 120.7p per therm, <a href="https://tradingeconomics.com/commodity/uk-natural-gas/news/541273" target="_blank" rel="noopener">Trading Economics, 13 April 2026</a>, and a broker's market report put offers for the May contract at around 120p against a settlement of 109.69p on Friday 10 April, <a href="https://www.prestigebusiness.energy/marketreports/energy-market-update13april2026" target="_blank" rel="noopener">Prestige Business Solutions, 13 April 2026</a>. I have not found the contract's closing price for the day. On 12 April the talks between the United States and Iran ended without agreement and US Central Command said it would blockade all Iranian ports from 10:00 Eastern time (14:00 GMT) on 13 April. <a href="https://www.pbs.org/newshour/world/trump-says-u-s-navy-will-blockade-strait-of-hormuz-after-ceasefire-talks-end-without-agreement" target="_blank" rel="noopener">Associated Press via PBS NewsHour, 12 April 2026</a>.</>,
+        <>The front-month (May) UK NBP gas contract rose about 10% in morning trading on 13 April 2026. Trading Economics reported a 10% rise to 120.7p per therm, <a href="https://tradingeconomics.com/commodity/uk-natural-gas/news/541273" target="_blank" rel="noopener">Trading Economics, 13 April 2026</a>, and a broker's market report put offers for the May contract at around 120p a therm against a settlement of 109.69p on Friday 10 April, <a href="https://www.prestigebusiness.energy/marketreports/energy-market-update13april2026" target="_blank" rel="noopener">Prestige Business Solutions, 13 April 2026</a>. I have not found the contract's closing price for the day. On 12 April the talks between the United States and Iran ended without agreement and US Central Command said it would blockade all Iranian ports from 10:00 Eastern time (14:00 GMT) on 13 April. <a href="https://www.pbs.org/newshour/world/trump-says-u-s-navy-will-blockade-strait-of-hormuz-after-ceasefire-talks-end-without-agreement" target="_blank" rel="noopener">Associated Press via PBS NewsHour, 12 April 2026</a>.</>,
         <>The 2026 Iran-US confrontation over the strait. <a href="https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis" target="_blank" rel="noopener">2026 Strait of Hormuz crisis, overview</a>; <a href="https://researchbriefings.files.parliament.uk/documents/CBP-10636/CBP-10636.pdf" target="_blank" rel="noopener">UK Parliament research briefing CBP-10636</a>.</>,
         <>Daily gas prices are the <a href="https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/systemaveragepricesapofgas" target="_blank" rel="noopener">System Average Price (SAP) of gas</a>, series "SAP actual day", the average price of gas traded on Great Britain's On-the-Day Commodity Market, published by the Office for National Statistics from National Gas Transmission data. Edition of 5 November 2026, covering January 2018 to November 2026, retrieved 11 November 2026; the chart shows 1 February to 16 April 2026. Published in pence per kilowatt hour and converted to pence per therm at 29.3071 kWh a therm.</>,
         <>A US-Iran agreement to reopen the strait was announced on 14 June 2026 and signed electronically on 17 June; on 20 June Iran said it had closed the strait again. <a href="https://worldoil.com/news/2026/6/14/u-s-iran-strike-deal-to-reopen-strait-of-hormuz-sending-oil-lower/" target="_blank" rel="noopener">World Oil, 14 June 2026</a>; <a href="https://gcaptain.com/trump-signs-interim-iran-deal-as-focus-shifts-to-hormuz/" target="_blank" rel="noopener">gCaptain (Bloomberg), 17 June 2026</a>; <a href="https://worldoil.com/news/2026/6/20/iran-closes-strait-of-hormuz-again-citing-lebanon-ceasefire-violations/" target="_blank" rel="noopener">World Oil, 20 June 2026</a>.</>,
-        <>Daily moves are the change in the System Average Price (note 4) from one day to the next, in pence per therm: 26 changes from 2 to 27 February 2026 and 48 from 28 February to 16 April. The largest were a rise of 31.1p on 3 March and a fall of 31.5p on 10 March. The share of moves above 5p rose by 26 percentage points; resampling the days 10,000 times puts that rise between 7 and 44 points, and the ratio of the two medians between 1.0 and 3.7. Resampling treats the days as independent, which prices in a volatile spell are not, so the true ranges are wider. Of the 2,932 windows of 48 days in the same series between January 2018 and 27 February 2026, 18.5% had at least as large a share of moves above 5p, and every one of those windows ended in 2021, 2022 or 2023.</>,
+        <>Daily moves are the change in the System Average Price (note 4) from one day to the next, in pence per therm: 26 changes from 2 to 27 February 2026 and 48 from 28 February to 16 April. The largest were a rise of 31.1p on 3 March and a fall of 31.5p on 10 March. The share of moves above 5p rose by 26 percentage points; when I resampled the days 10,000 times, that rise came out between 7 and 44 points in 19 of every 20 goes, and the ratio of the two medians between 1.0 and 3.7. Resampling treats the days as independent, which prices in a volatile spell are not, so the true ranges are wider. Of the 2,932 windows of 48 days in the same series between January 2018 and 27 February 2026, 18.5% had at least as large a share of moves above 5p, and every one of those windows ended in 2021, 2022 or 2023.</>,
         <>Daily tanker-transit counts are from <a href="https://portwatch.imf.org/" target="_blank" rel="noopener">IMF PortWatch</a>, "Daily Chokepoints Data" for the Strait of Hormuz (field <em>n_tanker</em>), built on AIS data from the UN Global Platform. Static snapshot, 1 February to 30 June 2026, retrieved 11 November 2026; the chart shows 1 February to 16 April 2026. AIS coverage in the region was degraded during the crisis by GPS jamming and vessels going dark, so the counts are approximate (note 8).</>,
         <>Windward, a maritime analytics firm, found that jamming added false crossings to its own AIS record of the strait: 393 of the 642 transits logged in August 2026 were false. That is a finding about Windward's record, and I have not found an equivalent check of the PortWatch counts. <a href="https://windward.ai/knowledge-base/gps-jamming-and-false-transits-in-the-strait-of-hormuz/" target="_blank" rel="noopener">Windward, GPS Jamming and False Transits in the Strait of Hormuz</a>.</>,
         <>Vessel positions are AIS reports from the key-free feed at <a href="https://hormuz.data-tracking.net" target="_blank" rel="noopener">data-tracking.net</a>, read every 15 minutes and kept for 72 hours. The tracker keeps LNG carriers, oil tankers (crude, oil products and bunkering tankers) and chemical and other tankers, and drops every other vessel type at intake. Tankers and LNG carriers last seen in the region within 45 days, or bound for a port inside it, are followed beyond it from the same feed's worldwide ship directory, read every six hours; a fix older than 14 days is dropped.</>,

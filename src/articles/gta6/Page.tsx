@@ -1,61 +1,104 @@
 import { useState } from "react";
 import { Article, Prose, Section, Wide, Fn, Footnotes } from "../../components/Article";
 import Box from "../../components/Box";
-import LineChart from "../../components/charts/LineChart";
 import DataTable from "../../components/charts/DataTable";
+import Quant, { type QSeries } from "../../components/charts/Quant";
 import UKMap from "../../components/maps/UKMap";
 import { fmt } from "../../lib/format";
+import { mean, sum } from "../../lib/stats";
 import { GSP_GEO } from "./gsp-geo";
 import data from "./data.json";
 import "./gta6.css";
 
-const NIGHT = "var(--ste-night)", SECONDARY = "var(--ste-secondary)";
 const HH = Array.from({ length: 48 }, (_, k) => `${String(Math.floor(k / 2)).padStart(2, "0")}:${k % 2 ? "30" : "00"}`);
-const HH_TICKS = [{ i: 0, label: "00:00" }, { i: 12, label: "06:00" }, { i: 24, label: "12:00" }, { i: 36, label: "18:00" }, { i: 47, label: "23:30" }];
 const f = data.facts;
-const MAPS = { "Players per 1,000 residents": "per1000", "Evening load": "mw" } as const;
+const MAPS = { "Players per 1,000 residents": "per1000", "Extra evening load": "mw" } as const;
 const ext = { target: "_blank", rel: "noopener" };
 type MapKey = keyof typeof MAPS;
 
-function Legend({ items }: { items: [string, string][] }) {
-  return <div className="legend">{items.map(([n, c]) => <span key={n}><i style={{ background: c }} />{n}</span>)}</div>;
-}
+const DAY = { min: -0.5, max: 47.5, step: 6, minor: 3, title: "Start of the half hour, UK time", fmt: (t: number) => HH[t] };
+const slot = (t: number) => `${HH[t]} to ${HH[(t + 1) % 48]}`;
+const pts = (v: number[]) => v.map((y, t): [number, number] => [t, y]);
+const top = (v: number[]) => v.indexOf(Math.max(...v)), low = (v: number[]) => v.indexOf(Math.min(...v));
+const pair = (ordinary: number[], launch: number[]): QSeries[] => [{ name: "Launch day", tone: "mark", pts: pts(launch) }, { name: "Ordinary Thursday", tone: "ink", mark: "ring", pts: pts(ordinary) }];
 
-/** One home's half-hourly use with and without a day of play. */
-function HomeChart({ h }: { h?: number }) {
+const { home, home_after: play, before, after, added } = data;
+const kwh = (v: number, d = 1) => `${fmt(v, d)} kWh`, gw = (v: number, d = 1) => `${fmt(v, d)} GW`, pounds = (v: number) => `£${fmt((v * f.unit_p) / 100, 2)}`;
+const used = sum(home), usedOnLaunch = sum(play), LOOPS = home.flatMap((v, t) => (play[t] > v && !(play[t - 1] > home[t - 1]) ? [t] : []));   // the half hour each loop of play starts in
+const running = (v: number[]) => v.map((_, t) => sum(v.slice(0, t + 1))), past = running(play).findIndex((v) => v >= used);
+
+/** One home's half-hourly use with and without a day of play, what the play adds, and how the day's total builds. */
+function HomeChart() {
   return (
-    <Box title="Household Electricity Use on Launch Day" alt="One home through the day. An ordinary Thursday peaks at 0.37 kWh a half hour at 18:00. Launch day peaks at 0.50 at 19:00 and runs 0.15 above the ordinary day for three stretches of three hours, from 09:00, 13:00 and 19:00." sub="kWh per half hour" h={h}>
-      <LineChart labels={HH} ticks={HH_TICKS} unit="kWh" digits={2} yMin={0} yMax={0.6} yTicks={[0, 0.2, 0.4, 0.6]}
-        series={[{ name: "Launch day", values: data.home_after, color: SECONDARY }, { name: "Ordinary Thursday", values: data.home, color: NIGHT }]} />
-      <Legend items={[["Launch day", SECONDARY], ["Ordinary Thursday", NIGHT]]} />
+    <Box title="Household Electricity Use on Launch Day">
+      <Quant h={660} x={DAY} tip={slot} foot={`Both days are simulated. The ordinary one spreads Ofgem's typical ${fmt(f.tdcv_kwh)} kWh a year over an illustrative shape, and launch day adds ${f.watts} W of console and TV for three loops of three hours. Cost is the electricity alone, at ${f.unit_p}p a kWh.`}
+        alt={`One simulated home, half hour by half hour. An ordinary Thursday peaks at ${kwh(home[top(home)], 2)} in the half hour from ${HH[top(home)]}, and launch day at ${kwh(play[top(play)], 2)} in the half hour from ${HH[top(play)]}. From ${HH[LOOPS[0]]}, ${HH[LOOPS[1]]} and ${HH[LOOPS[2]]} it runs ${kwh(f.slot_kwh, 2)} a half hour above the ordinary day for three hours at a time. It has used an ordinary day's ${kwh(used, 2)} by the half hour from ${HH[past]} and ends on ${kwh(usedOnLaunch, 2)}.`}
+        panels={[
+          { y: { min: 0, max: 0.6, step: 0.1, minor: 2, title: "Use, kWh per half hour", unit: "kWh", digits: 2 }, series: pair(home, play),
+            bands: [{ pts: home.map((v, t): [number, number, number] => [t, v, play[t]]) }],
+            notes: [{ x: top(play), y: play[top(play)], text: `${HH[top(play)]}: ${kwh(play[top(play)], 2)}`, dx: 24, dy: -8 }, { x: top(home), y: home[top(home)], text: `${HH[top(home)]}: ${kwh(home[top(home)], 2)}`, dx: -24, dy: -14 }],
+            table: { at: "tl", head: ["", "Ordinary", "Launch", "Extra"], rows: [
+              ["All day", kwh(used, 2), kwh(usedOnLaunch, 2), `+${kwh(usedOnLaunch - used)}`], ["Average draw", `${fmt((1000 * used) / 24)} W`, `${fmt((1000 * usedOnLaunch) / 24)} W`, `+${fmt(100 * (usedOnLaunch / used - 1))}%`],
+              ["Largest draw", `${fmt(2000 * Math.max(...home))} W`, `${fmt(2000 * Math.max(...play))} W`, `+${fmt(2000 * (Math.max(...play) - Math.max(...home)))} W`], ["Largest at", HH[top(home)], HH[top(play)], `+${(top(play) - top(home)) / 2} hour`], ["Cost", pounds(used), pounds(usedOnLaunch), `+${f.cost_p}p`],
+            ] } },
+          { share: 0.3, y: { min: 0, max: 0.3, step: 0.1, minor: 2, title: "Extra, kWh", unit: "kWh", digits: 2 }, bars: [{ name: "Extra", pts: home.map((v, t): [number, number] => [t, play[t] - v]), w: 0.7, tone: "mark" }],
+            series: [{ name: "Ordinary average", tone: "ink", dash: true, mark: "none", pts: pts(home.map(() => mean(home))) }],
+            draw: (X, Y) => {
+              const room = X(LOOPS[1]) - X(LOOPS[0]), one = room < 50;   // on a phone, one label over the first two loops
+              return (one ? [(LOOPS[0] + LOOPS[1]) / 2] : LOOPS).map((t) => <text key={t} className="qt-lab" x={X(t + 2.5)} y={Y(f.slot_kwh) - 7} textAnchor="middle">{kwh(f.loop_kwh)}{one ? " each" : room > 110 ? " in 3 hours" : ""}</text>);
+            } },
+          { share: 0.6, y: { min: 0, max: 12, step: 4, minor: 4, title: "Running total, kWh", unit: "kWh", digits: 1 }, rules: [{ y: used, text: `Ordinary day, ${kwh(used, 2)}` }],
+            series: [{ name: "Launch day total", tone: "mark", mark: "square", r: 2, pts: pts(running(play)) }, { name: "Ordinary total", tone: "ink", mark: "box", r: 2, pts: pts(running(home)) }],
+            notes: [{ x: past, y: running(play)[past], text: `${HH[past]}: past an ordinary day`, dx: -24, dy: -12, wide: true }, { x: 47, y: usedOnLaunch, text: kwh(usedOnLaunch, 2), dx: -14, dy: -13 }] },
+        ]} />
     </Box>
   );
 }
 
+const MISS = 2.42;   // the day-ahead forecast's average miss as a share of demand, from the text
+const E = top(added), N = top(added.slice(0, 34)), plus = (v: number, d = 0) => (v > 0 ? "+" : "") + fmt(v, d);   // the evening's largest extra, and the largest before 17:00
+const row = (t: number, name = "") => [HH[t] + name, gw(before[t], 2), `${plus(added[t])} MW`, `${plus(added[t] / before[t] / 10, 1)}%`];
+
+/** National demand with and without the launch, and the difference on a scale of its own beside the average forecast miss. */
 function NationalChart() {
+  const day = sum(before) / 2, extra = sum(added) / 2000;
   return (
-    <Box title="National Demand on Launch Day" alt="Both days follow almost the same line, lowest at 24.4 GW at 03:30 and highest at 41.1 GW at 17:00. The widest gap is 0.8 GW, first reached at 20:30." sub="GW" h={380}>
-      <LineChart labels={HH} ticks={HH_TICKS} unit="GW" digits={1} yMin={20} yMax={45} yTicks={[20, 25, 30, 35, 40, 45]}
-        series={[{ name: "Launch day", values: data.after, color: SECONDARY }, { name: "Ordinary Thursday", values: data.before, color: NIGHT }]} />
-      <Legend items={[["Launch day", SECONDARY], ["Ordinary Thursday", NIGHT]]} />
+    <Box title="National Demand on Launch Day">
+      <Quant h={600} x={DAY} tip={slot} foot={`The ordinary day is Elexon's first count of national demand for Thursday 12 November 2026. Launch day is simulated: that line plus ${f.watts} W for each of the ${fmt(f.gb_players / 1e6, 2)} million players in Great Britain, at the hours the text assumes. The average miss is the day-ahead forecast's over 2024 and 2025, all hours together, as a share of demand.`}
+        alt={`Both days follow almost the same line, lowest at ${gw(before[low(before)])} at ${HH[low(before)]} and highest at ${gw(before[top(before)])} at ${HH[top(before)]}. The simulated launch adds ${fmt(added[N])} MW at most during the working day and ${fmt(added[E])} MW from ${HH[E]} to ${HH[added.lastIndexOf(added[E]) + 1]}, where the forecast's average miss of ${MISS}% would be ${fmt(before[E] * 10 * MISS)} MW at ${HH[E]}.`}
+        panels={[
+          { y: { min: 20, max: 45, step: 5, minor: 5, title: "National demand, GW", unit: "GW", digits: 2 }, series: pair(before, after),
+            notes: [{ x: top(before), y: after[top(before)], text: `${HH[top(before)]}: ${gw(before[top(before)])}`, dx: 0, dy: -18 }, { x: low(before), y: before[low(before)], text: `${HH[low(before)]}: ${gw(before[low(before)])}`, dx: 24, dy: 14 }],
+            table: { at: "tl", head: ["", "Ordinary", "Extra", "Rise"], rows: [
+              ["All day", `${fmt(day, 1)} GWh`, `+${fmt(extra, 1)} GWh`, `+${fmt((100 * extra) / day, 1)}%`], row(low(before), ", low"), row(N), row(top(before), ", peak"), row(E),
+            ] } },
+          { share: 0.5, y: { min: 0, max: 1200, step: 400, minor: 4, title: "Extra, MW", unit: "MW", digits: 0 }, bars: [{ name: "Extra", pts: pts(added), w: 0.7, tone: "mark" }],
+            series: [{ name: `Average forecast miss, ${MISS}%`, tone: "ink", dash: true, mark: "none", pts: pts(before.map((v) => v * 10 * MISS)) }],
+            notes: [{ x: E, y: added[E], text: `${HH[E]}: ${fmt(added[E])} MW`, dx: 0, dy: -22 }, { x: N, y: added[N], text: `${HH[N]}: ${fmt(added[N])} MW`, dx: 0, dy: -18 }] },
+        ]} />
     </Box>
   );
 }
 
-/** Launch-day players by GSP group, as a rate or as evening load. */
+/** A place inside each group that comes first or last on the map. */
+const MIDDLE: Record<string, [lat: number, lon: number]> = { _C: [51.51, -0.12], _M: [53.9, -1.2], _A: [52.4, 0.9], _P: [57.3, -4.4] };
+
+/** Launch-day players by GSP group, as a rate or as evening load, with the highest and the lowest named. */
 function PlayersMap({ h }: { h?: number }) {
   const [m, setM] = useState<MapKey>("Players per 1,000 residents");
   const key = MAPS[m];
   const vals = data.table.map((r) => r[key]);
-  const domain: [number, number] = [Math.floor((Math.min(...vals) * 0.7) / 5) * 5, Math.ceil(Math.max(...vals) / 5) * 5];
+  const domain: [number, number] = [Math.floor(Math.min(...vals) / 5) * 5 - 5, Math.ceil(Math.max(...vals) / 5) * 5];
+  const ends = [Math.max, Math.min].map((f) => data.table.find((r) => r[key] === f(...vals))!);
   return (
-      <Box title={key === "mw" ? "Evening Load by GSP Group" : "Launch-day Players by GSP Group"} sub={key === "mw" ? "MW" : "per 1,000"} h={h}>
+      <Box title={key === "mw" ? "Extra Evening Load by GSP Group" : "Launch-day Players by GSP Group"} sub={key === "mw" ? "MW" : "per 1,000 residents"} h={h}>
         <div className="gta6-chips" role="group" aria-label="Measure">
           {(Object.keys(MAPS) as MapKey[]).map((o) => (
             <button key={o} aria-pressed={m === o} className={"chip" + (m === o ? " on" : "")} onClick={() => setM(o)}>{o}</button>
           ))}
         </div>
         <UKMap geo={GSP_GEO} values={Object.fromEntries(data.table.map((r) => [r.key, r[key]]))} domain={domain}
+          points={ends.map((r) => ({ lat: MIDDLE[r.key][0], lon: MIDDLE[r.key][1], r: 3, tone: "night", label: `${r.name}, ${fmt(r[key])}` }))}
           format={(v) => fmt(v, 0)} />
       </Box>
   );
@@ -64,10 +107,10 @@ function PlayersMap({ h }: { h?: number }) {
 function GroupTable() {
   return (
     <Box title="Launch Day by GSP Group">
-      <DataTable sortBy="per1000" caption="Estimated launch-day players and evening load by GSP group"
+      <DataTable sortBy="per1000" caption="Estimated launch-day players and extra evening load by GSP group"
         columns={[{ key: "name", label: "GSP group" }, { key: "young", label: "Aged 18 to 34", unit: "%", digits: 1 },
           { key: "players", label: "Players", unit: "thousand", digits: 0 }, { key: "per1000", label: "Per 1,000 residents", digits: 0, tint: true },
-          { key: "mw", label: "Evening load", unit: "MW", digits: 0 }]}
+          { key: "mw", label: "Extra evening load", unit: "MW", digits: 0 }]}
         rows={data.table} />
     </Box>
   );
@@ -103,20 +146,20 @@ export default function Gta6() {
         <p>Bad news for the PC crowd: there is no PC version at launch.<Fn n={1} k="b" /> So this is a console story.</p>
         <p>Sony's own numbers put a PlayStation 5 at 197 to 219 watts (W) while you play.<Fn n={5} /> An Xbox Series X is 154 W.<Fn n={6} /> I've called it {f.console_w} W for the console and thrown in {f.tv_w} W for the screen, so {f.watts} W a player.</p>
         <p>That looked like a lot to me, so I checked it twice. It is right, and the reason is that homes use less than you'd think. A typical household gets through {fmt(f.tdcv_kwh)} kilowatt hours (kWh) a year, which works out at about {f.home_avg_w} W on average across the day and night.<Fn n={7} /> So a console and a TV really do about double what the house is drawing while they are on.</p>
-        <p>I've assumed play comes in three-hour loops, which is about the stretch between snacks and life I can just about handle. One loop is {fmt(f.loop_kwh, 1)} kWh. Take the day off, fit in three, and you add {fmt(f.day_kwh, 1)} kWh to a home that normally uses {fmt(f.home_kwh, 1)} kWh a day, so {f.home_uplift_pct}% more. OK, on average that's only {f.cost_p}p per day, so maybe this isn't the whale at the domestic level.<Fn n={8} /></p>
+        <p>I've assumed play comes in three-hour loops, which is about the stretch between snacks and life I can just about handle. One loop is {fmt(f.loop_kwh, 1)} kWh. Take the day off, fit in three, and you add {fmt(f.day_kwh, 1)} kWh to a home that normally uses {fmt(f.home_kwh, 2)} kWh a day, so {f.home_uplift_pct}% more. OK, on average that's only {f.cost_p}p per day, so maybe this isn't the whale at the domestic level.<Fn n={8} /></p>
       </Prose>
-      <Wide><HomeChart h={360} /></Wide>
+      <Wide><HomeChart /></Wide>
 
       <Section title={`Launch night adds ${fmt(f.added_peak_mw)} MW to the grid`} />
       <Prose>
         <p>However, what if we scale this up! I've assumed the {f.leave_pct}% with leave, about {fmt(f.leave_players)} people, play three loops from 09:00. Everyone else gets one in after work, starting somewhere between 19:00 and 20:30.</p>
-        <p>By {f.added_peak_time} all {fmt(f.players / 1e6, 1)} million are on, and at {f.watts} W each that is {fmt(f.added_peak_mw)} megawatts (MW). National demand at {f.added_peak_time} last Thursday, 12 November, was {fmt(f.eve_gw, 1)} gigawatts (GW), so the launch adds {fmt(f.added_peak_pct, 1)}%.<Fn n={9} /> During the working day the people on leave add {fmt(f.added_day_mw)} MW, or {fmt(f.added_day_pct, 1)}%.</p>
+        <p>By {f.added_peak_time} all {fmt(f.players / 1e6, 1)} million are on, {fmt(f.gb_players / 1e6, 2)} million of them in Great Britain (Northern Ireland has its own grid), and at {f.watts} W each those add {fmt(f.added_peak_mw)} megawatts (MW). National demand at {f.added_peak_time} last Thursday, 12 November, was {fmt(f.eve_gw, 1)} gigawatts (GW), so the launch adds {fmt(f.added_peak_pct, 1)}%.<Fn n={9} /> During the working day the people on leave add {fmt(f.added_day_mw)} MW, or {fmt(f.added_day_pct, 1)}% of demand.</p>
       </Prose>
       <Wide><NationalChart /></Wide>
       <Prose>
         <p>If you are squinting at that chart trying to find the difference, that is the answer.</p>
         <p>Television has had bigger days of impact on the grid. The biggest TV pickup on NESO's list is 2,800 MW, after a missed penalty in England's 1990 World Cup semi-final. Half-time in the Euro 2024 final was 1,300 MW and the 1966 final 600 MW.<Fn n={10} /> The thing with a TV pickup is that it all lands at once, when everyone gets up at half-time to put the kettle on. My GTA crowd drifts in over an hour and a half as people get home from work, which I'd guess makes for a much calmer evening in the control room.</p>
-        <p>If all {fmt(f.plan_to_play / 1e6, 1)} million played at the same moment it would be {fmt(f.all_mw)} MW, which would beat the 1990 record. Luckily some of them have work in the morning.</p>
+        <p>If all {fmt(f.plan_to_play / 1e6, 1)} million played at the same moment it would be {fmt(f.all_mw)} MW across the UK, which would beat the 1990 record. Luckily some of them have work in the morning.</p>
       </Prose>
 
       <Section title="London has the most players for its size" />
@@ -131,7 +174,7 @@ export default function Gta6() {
 
       <Section title="Nobody has missed the whale" />
       <Prose>
-        <p>Sadly there is no game-changing impact on the grid, because at national level the {fmt(f.added_peak_pct, 1)}% the launch adds at {f.added_peak_time} is about the size of the error the published day-ahead forecast makes in any normal half hour, which I measured at 2.42%. The whale is in there, but so is everything else.</p>
+        <p>Sadly there is no game-changing impact on the grid, because at national level the {fmt(f.added_peak_pct, 1)}% the launch adds at {f.added_peak_time} is about the size of the error the published day-ahead forecast makes on average, which I measured at 2.42% of demand. The whale is in there, but so is everything else.</p>
         <p>But someone who takes the day off, and has a shrewd eye for domestic demand, could see something like three spiking periods on their own meter, if their gaming stamina is anything like mine and three hours is an absolute cap on game-time attention.</p>
         <p>I'll find out on the night, when Elexon publishes its first estimate of demand as each half hour ends, which means the {f.added_peak_time} number will be out at 21:00 on Thursday.<Fn n={9} k="b" /></p>
         <p>So my gaming calls are no better than they were. I picked Final Fantasy over the series that went on to change the world, and this year I went looking for a whale and found a minnow. Group correction factors, the weather and electric cars can have my attention back. If, like me, you have Thursday booked off, enjoy it: nine hours of play will cost you about {f.cost_p}p in electricity, and the grid will barely know you were there.</p>
@@ -146,7 +189,7 @@ export default function Gta6() {
         <>Microsoft, <a href="https://learn.microsoft.com/en-us/gaming/sustainability/lab-platform-baselines" {...ext}>Gaming Sustainability Lab platform baselines</a>: active gameplay averaged across more than 200 titles, 154 W on the Xbox Series X and 74 W on the Series S. The {f.tv_w} W for the television is my allowance, not a measurement.</>,
         <>Ofgem's typical household uses {fmt(f.tdcv_kwh)} kWh of electricity a year from 1 July 2026: Energy UK, <a href="https://www.energy-uk.org.uk/publications/energy-uk-explains-typical-domestic-consumption-values-2/" {...ext}>Typical Domestic Consumption Values</a>, 1 July 2026. Spread over the 8,760 hours in a year that is {f.home_avg_w} W. The ordinary day's shape is illustrative.</>,
         <>Ofgem, <a href="https://www.ofgem.gov.uk/information-consumers/energy-advice-households/standing-charge-electricity-and-gas" {...ext}>Energy price cap unit rates and standing charges</a>: {f.unit_p}p a kWh for electricity paid by direct debit, 1 October to 31 December 2026.</>,
-        <>Elexon, <a href="https://bmrs.elexon.co.uk/api-documentation/endpoint/demand/outturn" {...ext}>initial national demand outturn</a> for 12 November 2026, each half hour published as it ends. The launch-day line adds {f.watts} W for every player: three loops starting between 09:00 and 10:30 for players on leave, one loop starting between 19:00 and 20:30 for the rest. Televisions that would have been on anyway are not taken off.</>,
+        <>Elexon, <a href="https://bmrs.elexon.co.uk/api-documentation/endpoint/demand/outturn" {...ext}>initial national demand outturn</a> for 12 November 2026, each half hour published as it ends. The launch-day line adds {f.watts} W for every player in Great Britain: three loops starting between 09:00 and 10:30 for players on leave, one loop starting between 19:00 and 20:30 for the rest. Televisions that would have been on anyway are not taken off.</>,
         <>NESO, <a href="https://www.neso.energy/news/neso-ready-record-electricity-demand-during-biggest-ever-fifa-world-cup" {...ext}>NESO ready for record electricity demand during biggest ever FIFA World Cup</a>, 8 June 2026.</>,
         <>Boundaries are NESO's <a href="https://www.neso.energy/data-portal/gis-boundaries-gb-dno-license-areas" {...ext}>GIS Boundaries for GB DNO Licence Areas</a>, 3 May 2024. Population is the ONS mid-{f.pop_year} estimate for each local authority, from <a href="https://www.nomisweb.co.uk/datasets/pestsyoala" {...ext}>Nomis</a>, with each authority placed in the group that contains its centre point. Northern Ireland is outside the GB market, which leaves {fmt(f.gb_players / 1e6, 2)} million players on the map.</>,
         <>Ofcom, <a href="https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/data/statistics/2026/technology-tracker/technology-tracker-2026---data-tables-core.xlsx?v=423917" {...ext}>Technology Tracker 2026</a>, table 42: adults with a games console at home, by nation and English region, from a survey of 4,033 UK adults.</>,

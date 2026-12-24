@@ -83,10 +83,19 @@ signal, charcoal (#4D5854 to #2B3330) as the one dark accent, Geist type.
 - **Colour is a hierarchy.** Surface, white and Ink do most of the work and orange marks the one thing to look at. Never give
   cards, sections or series a colour each. No warm beige. Thin orange lines use #D2491C to stay readable; orange is never
   used for small text. Small orange dots and link underlines use the same #D2491C (`--ste-secondary`).
-- **Figures**: mostly ink, white and grey, one orange mark, every line the same weight, a subject-noun title and nothing
-  else: no subtitles, data labels, reference lines or notes. The y unit goes in the title row (`sub` on `Box`), the x unit on
-  the last tick only. Two charts in one panel keep their units over the axes (`paired` on `DayCloud`). Buttons and sliders sit
-  inside the figure; on phones a slider stays in view under the header while its chart scrolls.
+- **Line and scatter charts look like an analyst made them** (Steven, 24 December 2026: "packed, with gridlines, labels, data
+  markers and anything else an expert quant would say a chart needs"). Draw them with `src/components/charts/Quant.tsx`: a
+  closed frame, two grids, axis titles with units, a marker on every reading, the extremes labelled, a table of statistics,
+  and a panel of misses wherever a line has something to miss. `src/lib/stats.ts` does the sums (`node scripts/stats.ts` is its
+  check). A statistic on a chart must agree with the text and the published score.
+- **Picture figures** (coins, glasses, siphons): one idea, a subject-noun title, the unit in the title row (`sub` on `Box`).
+- **Every figure**: mostly ink, white and grey, one orange mark, every line the same weight. Buttons and sliders sit inside it
+  (every slider is `Range` or `Slider` from `src/components/charts/Slider.tsx`); on phones a slider stays in view under the
+  header while its chart scrolls. No label touches another, covers a line or leaves its frame at any width from 320px up.
+- **Corners inside pictures are firm**: bars and cells square or 2px at most, bigger shapes 4px at most, no capsules, no round
+  ends on thick strokes. Circles and ellipses are fine.
+- **Every number says its unit and what it is per** ("1.1p a kWh", never "1.1p"), in the text, the figure and the words a screen
+  reader gets.
 - Every figure tells a screen reader what it shows: `alt` on `Box`, or a `figcaption className="sr-only"`. Check its numbers
   against the data like any other claim.
 - **Cards** show the picture, the title and the date. No summary line, no number.

@@ -21,7 +21,7 @@ export function Planner() {
   const [ref, { w }] = useSize<HTMLDivElement>();
   const small = w < 420, L = small ? 46 : 74, R = small ? 50 : 66, H = small ? 19 : 29, step = (w - L - R) / 31, gap = small ? 1.2 : 2.5;
   return (
-    <Box title="Five Bills for One Day of Electricity">
+    <Box title="Five Bills for One Day of Electricity" sub="one day a square">
       <figure className="hs-plan" ref={fig}>
         <div ref={ref}>
           <svg width={w} height={H * ROWS.length} aria-hidden="true">
@@ -30,7 +30,7 @@ export function Planner() {
               return (
                 <g key={i} transform={`translate(0 ${i * H})`} style={{ "--i": i } as CSSProperties}>
                   <text x={0} y={H / 2 + 4}>{r.name}{r.year > 0 && (small ? ` ’${r.year % 100}` : ` ${r.year}`)}</text>
-                  {w > 0 && r.days.map((d, j) => <rect key={d} className={tone(d)} x={L + j * step} y={gap} width={step - gap} height={H - 2 * gap} rx={small ? 1.5 : 3} />)}
+                  {w > 0 && r.days.map((d, j) => <rect key={d} className={tone(d)} x={L + j * step} y={gap} width={step - gap} height={H - 2 * gap} rx={small ? 0.5 : 1} />)}
                   <text className="mark" x={w - R + 8} y={H / 2 + 4}>{mark}</text>
                 </g>
               );

@@ -202,7 +202,7 @@ export function useSeen<T extends Element>() {
       if (!panel) { go(); return; }
       mo = new MutationObserver(() => { if (panel.classList.contains("poured")) { mo!.disconnect(); go(); } });
       mo.observe(panel, { attributes: true, attributeFilter: ["class"] });
-    }, { threshold: 0.3 });
+    }, { rootMargin: "0px 0px -30% 0px" });   // a share of the window, because a tall chart on a short one never shows a share of itself
     io.observe(el); window.addEventListener("beforeprint", go);
     return () => { io.disconnect(); mo?.disconnect(); window.removeEventListener("beforeprint", go); };
   }, []);

@@ -8,7 +8,7 @@ export default function SeasonalNormal() {
     <Art>
       {TUBES.map(([x, y], i) => (
         <g key={x}>
-          <path className="a-fill" d={`M${x + 12} 190V52a18 18 0 0 1 36 0V190a32 32 0 1 1 -36 0Z`} />
+          <path className="a-fill" d={`M${x + 12} 190V38a4 4 0 0 1 4 -4h28a4 4 0 0 1 4 4V190a32 32 0 1 1 -36 0Z`} />
           <path className={i === 2 ? "a-liq-v" : "a-mid"} d={`M${x + 21} ${y}h18V196a23 23 0 1 1 -18 0Z`} />
         </g>
       ))}

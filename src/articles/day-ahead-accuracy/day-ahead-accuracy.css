@@ -1,9 +1,0 @@
-.da svg { display: block; margin: 0 auto; overflow: visible; }
-.da text { font-size: 13px; fill: var(--mute); }
-.da .da-b { fill: var(--ink); font-weight: 600; }
-.da-ring { fill: none; stroke: var(--ink); stroke-opacity: .28; stroke-width: var(--lw, 1.5px); }
-.da-tick { stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
-.da-now { fill: url(#liq-v); } .da-then { fill: #CBD2CD; } .da-edge { fill: none; stroke: var(--ste-secondary); stroke-width: var(--lw, 1.5px); }
-.da-now, .da-then, .da-edge { transform-box: fill-box; transform-origin: center; transform: scale(.3); opacity: 0; transition: transform .8s var(--out), opacity .2s; }
-.seen :is(.da-now, .da-then, .da-edge) { transform: none; opacity: 1; }
-.legend .da-key { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(180deg, var(--or-1), var(--or-3)); } .legend .da-key.old { background: #CBD2CD; }

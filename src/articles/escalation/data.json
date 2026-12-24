@@ -30,7 +30,7 @@
   },
   {
    "name": "Links",
-   "adds": "One shape, one turn, up to 2.5 times the power",
+   "adds": "One shape, one turn, each up to 2.5 times its usual power",
    "lost": 24,
    "quiet": 27,
    "random": 35,

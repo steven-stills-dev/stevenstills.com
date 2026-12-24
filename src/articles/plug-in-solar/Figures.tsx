@@ -1,50 +1,42 @@
 import Box from "../../components/Box";
-import { useSeen } from "../../components/Liquid";
+import Quant from "../../components/charts/Quant";
 import { fmt } from "../../lib/format";
-import { useSize } from "../../lib/useSize";
+import { sum } from "../../lib/stats";
 import data from "./data.json";
-import "./plug-in-solar.css";
 
-type Pt = [number, number];
-const { used, meter, kwh } = data, N = used.length, TOP = 0.46;   // kW at the top of each picture
-const HOURS = [0, 9, 17, 24];
+// average power in each half hour, kW: `made` is the panel on 8 July 2025, the best solar day of the year, `dull` on 18 August, the summer's worst
+const { used, meter, made, dull } = data;
+const covered = used.map((u, t) => u - meter[t]), dullMeter = used.map((u, t) => Math.max(0, u - dull[t]));
+const clock = (t: number) => `${String((t >> 1) % 24).padStart(2, "0")}:${t % 2 ? "30" : "00"}`;
+const pts = (v: number[]) => v.map((y, t): [number, number] => [t, y]);
+const top = (v: number[]) => v.indexOf(Math.max(...v)), kw = (v: number) => `${fmt(v, 2)} kW`, peak = (v: number[]) => `${clock(top(v))}: ${kw(v[top(v)])}`;
+const energy = (v: number[]) => sum(v) / 2, kwh = (v: number[]) => `${fmt(energy(v), 1)} kWh`, share = (bought: number[]) => `${fmt(100 * (1 - energy(bought) / energy(used)))}%`;
 
-/** A smooth curve on through the points, never dipping below the base line. */
-const curve = (p: Pt[], base: number) => p.slice(1).map(([x, y], i) => {
-  const a = p[Math.max(0, i - 1)], b = p[i], d = p[Math.min(p.length - 1, i + 2)];
-  return `C${b[0] + (x - a[0]) / 6} ${Math.min(base, b[1] + (y - a[1]) / 6)} ${x - (d[0] - b[0]) / 6} ${Math.min(base, y - (d[1] - b[1]) / 6)} ${x} ${y}`;
-}).join("");
-
-/** One home's day twice over: what it used, with the panel's share in orange, then what is left for the meter to see. */
+/** What the home drew and the panel made on the sunny day, then what was left for the meter to see, with the dullest day for scale. */
 export function SunnyDay() {
-  const fig = useSeen<HTMLElement>();
-  const [ref, { w }] = useSize<HTMLDivElement>();
-  const h = w < 420 ? 124 : 200, Y = (kw: number) => h - (kw / TOP) * h;
-  const line = (v: number[]): Pt[] => [[0, Y(v[0])], ...v.map((kw, i): Pt => [((i + 0.5) / N) * w, Y(kw)]), [w, Y(v[N - 1])]];
-  const U = line(used), M = line(meter), under = (p: Pt[]) => `M0 ${h}L${p[0]}${curve(p, h)}L${w} ${h}Z`;
-  const top = `M${U[0]}${curve(U, h)}`, bite = `${top}L${M[M.length - 1]}${curve([...M].reverse(), h)}Z`;
+  const spare = made.map((m, t) => m - covered[t]);
   return (
     <Box title="The Average Home on a Sunny Day">
-      <figure className="ps-day" ref={fig}>
-        <div ref={ref}>
-          <p className="ps-row">Home used <b>{fmt(kwh.used, 1)} kWh</b></p>
-          <svg width={w} height={h} aria-hidden="true">
-            <path className="ps-meter" d={under(M)} />
-            <g className="ps-panel"><path d={bite} /><text x={(13 / 24) * w} y={h * 0.62} textAnchor="middle">Panel<tspan x={(13 / 24) * w} dy="1.3em">{fmt(kwh.panel, 1)} kWh</tspan></text></g>
-            <path className="ps-line" d={`${top}M0 ${h - 0.5}H${w}`} />
-          </svg>
-          <p className="ps-row">Meter saw <b>{fmt(kwh.meter, 1)} kWh</b></p>
-          <svg width={w} height={h} aria-hidden="true">
-            <path className="ps-line gone" d={top} /><path className="ps-meter" d={under(M)} />
-            <path className="ps-line" d={`M0 ${h - 0.5}H${w}`} />
-          </svg>
-          <p className="ps-axis" aria-hidden="true">{HOURS.map((t) => <span key={t} style={{ left: `${(t / 24) * 100}%` }}>{String(t).padStart(2, "0")}:00</span>)}</p>
-        </div>
-        <figcaption className="sr-only">
-          Two pictures of the same day in the average gas-heated home. In the first it uses {fmt(kwh.used, 1)} kilowatt hours, from about 0.2 kilowatts overnight to 0.43 in the early evening, and an 800-watt panel supplies {fmt(kwh.panel, 1)} of them.
-          In the second, what the meter saw, only {fmt(kwh.meter, 1)} kilowatt hours are left and there is nothing at all between 09:00 and 17:00. The use is an average of about 7,080 homes on days between 15 and 20 °C in 2023. The panel is Britain's average solar output on 8 July 2025, scaled to 800 watts.
-        </figcaption>
-      </figure>
+      <Quant h={620} x={{ min: -0.5, max: 47.5, step: 6, minor: 3, title: "Start of the half hour, UK time", fmt: clock }} tip={(t) => `${clock(t)} to ${clock(t + 1)}`}
+        foot="The home is University College London's average of about 7,080 gas-heated homes on days of 15 to 20 °C in 2023, so it is the same on both dates. The panel is Britain's solar output on each date in 2025, from Sheffield Solar, scaled to 800 watts. Rounding can leave a sum 0.1 kWh out."
+        alt={`The average gas-heated home on 8 July. It uses ${kwh(used)}, from about 0.2 kilowatts overnight to ${kw(used[top(used)])} at ${clock(top(used))}. An 800-watt panel makes ${kwh(made)}, reaching ${kw(made[top(made)])} at ${clock(top(made))}, and covers ${kwh(covered)} of the home's use. The meter sees the other ${kwh(meter)}, and nothing at all between ${clock(meter.indexOf(0))} and ${clock(meter.lastIndexOf(0) + 1)}. On 18 August, the dullest day of that summer, the panel makes ${kwh(dull)} and the meter sees ${kwh(dullMeter)}.`}
+        panels={[
+          { y: { min: 0, max: 0.7, step: 0.1, minor: 2, title: "Power, kW", unit: "kW", digits: 2 },
+            bands: [{ pts: covered.map((v, t): [number, number, number] => [t, 0, v]), fade: 0.24 }, { pts: made.map((v, t): [number, number, number] => [t, covered[t], v]), tone: "mid", fade: 0.2 }],
+            series: [{ name: "Home used", tone: "ink", mark: "dot", pts: pts(used) }, { name: "Panel made", tone: "mark", mark: "diamond", pts: pts(made) }],
+            notes: [{ x: top(made), y: made[top(made)], text: peak(made), dx: 0, dy: -32 }, { x: top(used), y: used[top(used)], text: peak(used), dx: 0, dy: -56 }],
+            draw: (X, Y) => [[0.385, kwh(spare), "left over"], [0.13, kwh(covered), "used at home"]].map(([y, energy, what]) => <text key={what} className="qt-lab" y={Y(+y)} textAnchor="middle"><tspan x={X(25.5)}>{energy}</tspan><tspan x={X(25.5)} dy={15}>{what}</tspan></text>),
+            table: { at: "tl", head: ["", "8 July", "18 August"], rows: [
+              ["Home used", kwh(used), kwh(used)], ["Panel made", kwh(made), kwh(dull)], ["Used at home", kwh(covered), kwh(dull)], ["Meter saw", kwh(meter), kwh(dullMeter)],
+              ["Share of use covered", share(meter), share(dullMeter)], ["Meter's peak", kw(meter[top(meter)]), kw(dullMeter[top(dullMeter)])], ["Peak at", clock(top(meter)), clock(top(dullMeter))],
+            ] } },
+          { share: 0.72, y: { min: 0, max: 0.5, step: 0.1, minor: 2, title: "Through the meter, kW", unit: "kW", digits: 2 },
+            bands: [{ pts: meter.map((v, t): [number, number, number] => [t, 0, v]), tone: "ink", fade: 0.14 }],
+            series: [{ name: "Home used, no panel", quiet: true, tone: "ink", dash: true, mark: "none", pts: pts(used) }, { name: "Meter, 18 August", tone: "mid", mark: "tri", pts: pts(dullMeter) }, { name: "Meter, 8 July", tone: "ink", mark: "square", pts: pts(meter) }],
+            notes: [{ x: top(meter), y: meter[top(meter)], text: peak(meter), dx: 0, dy: -33 }],
+            draw: (X, Y) => <g textAnchor="middle"><text className="qt-lab" x={X(19)} y={Y(0.34)}>No panel: {kwh(used)}</text>
+              {X(47) - X(0) > 400 && <><text className="qt-lab" x={X(25.5)} y={Y(0.065)}>18 August: {kwh(dullMeter)}</text><text className="qt-lab" x={X(25.5)} y={Y(0.02)}>8 July: {kwh(meter)}</text></>}</g> },
+        ]} />
     </Box>
   );
 }

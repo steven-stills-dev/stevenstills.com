@@ -2,7 +2,13 @@ export const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep
 
 export function fmt(n: number | null | undefined, d = 0): string {
   if (n == null || isNaN(n)) return "–";
-  return n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+  return n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0.]+$)/, "").replace("-", "−");   // never "−0.0"
+}
+
+/** A gap or a miss: "+1.2", "−0.4", and a plain "0.0" when it rounds to nothing. */
+export function signed(v: number, d = 1): string {
+  const s = fmt(v, d);
+  return v > 0 && /[1-9]/.test(s) ? "+" + s : s;
 }
 
 /** ISO date "2026-08-21" -> "21 Aug" */

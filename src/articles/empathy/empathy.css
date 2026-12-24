@@ -18,7 +18,6 @@
 .em-mark { margin-right: 8px; vertical-align: 0; }
 
 .em-pairs svg, .em-tally svg { display: block; overflow: visible; }
-.em-pairs path { stroke-linecap: round; }
 .em-pairs text { font-size: 13px; fill: var(--mute); }
 .em-row { opacity: 0; transition: opacity .5s; }
 .seen .em-row { opacity: 1; }

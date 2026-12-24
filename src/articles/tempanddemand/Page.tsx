@@ -1,88 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { Article, Prose, Section, Wide, Fn, Footnotes } from "../../components/Article";
 import Box from "../../components/Box";
-import LineChart from "../../components/charts/LineChart";
-import BellCurve, { CATS, data, type Mode } from "./BellCurve";
-import { GAS_DAYS, GAS_TICKS, YearLines, YearScatter } from "./Charts";
+import BellFigure from "./BellCurve";
+import { DemandCloud, ForecastYear, ShortfallYear, WeatherYears } from "./Figures";
 import "./bell-curve.css";
-
-const RATE = 1;  // years per second
-const HOLD = 3;  // seconds on the latest year before the preview loops
-const MODES: { key: Mode; label: string }[] = [
-  { key: "mean", label: "Mean" }, { key: "max", label: "Max" }, { key: "min", label: "Min" },
-];
-
-/** Animated distribution of daily temperature, 1878 to date; also the home preview. */
-export function BellFigure({ h, preview = false, mode = "mean", onMode }: {
-  h?: number; preview?: boolean; mode?: Mode; onMode?: (m: Mode) => void;
-}) {
-  const n = data.years.length;
-  const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const tRef = useRef(0);
-  const legend = useRef<HTMLDivElement>(null);
-  const seek = (v: number) => { tRef.current = v; setT(v); };
-
-  useEffect(() => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    seek(still ? n - 1 : 0);
-    if (still) return;
-    // it starts when half the figure is on screen, so it hasn't finished before anyone scrolls to it
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setPlaying(true); io.disconnect(); } }, { threshold: 0.5 });
-    io.observe(legend.current!.closest(".box")!);
-    return () => io.disconnect();
-  }, [n]);
-
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0, prev: number | null = null, hold = 0;
-    const step = (ts: number) => {
-      const dt = prev == null ? 0 : (ts - prev) / 1000;
-      prev = ts;
-      if (tRef.current >= n - 1) {
-        if (!preview) { setPlaying(false); return; }
-        hold += dt;
-        if (hold >= HOLD) { hold = 0; seek(0); }
-      } else seek(Math.min(n - 1, tRef.current + dt * RATE));
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, n, preview]);
-
-  const toggle = () => {
-    if (!playing && tRef.current >= n - 1) seek(0);
-    setPlaying(!playing);
-  };
-
-  return (
-    <Box title="Distribution of Daily Temperature" sub="σ" h={h}>
-      <BellCurve data={data} mode={mode} t={t} />
-      <div className="legend" ref={legend}>
-        {CATS.map((c, k) => <span key={c.name}><i className={k === 3 ? "bc-ring" : undefined} style={{ background: c.color }} />{c.name}</span>)}
-        <span><i className="bc-dash" />{data.years[0]}</span>
-      </div>
-      {!preview && (
-        <div className="bc-controls">
-          <button type="button" className="bc-play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
-            {playing ? <Pause strokeWidth={1.5} /> : <Play strokeWidth={1.5} />}
-          </button>
-          <input type="range" min={0} max={n - 1} step={1} value={Math.round(t)} aria-label="Year" aria-valuetext={String(data.years[Math.round(t)])}
-            onChange={(e) => { setPlaying(false); seek(+e.target.value); }} />
-          {onMode && (
-            <div className="bc-modes" role="group" aria-label="Daily temperature">
-              {MODES.map((m) => (
-                <button key={m.key} type="button" className={"chip" + (mode === m.key ? " on" : "")}
-                  aria-pressed={mode === m.key} onClick={() => onMode(m.key)}>{m.label}</button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </Box>
-  );
-}
 
 /** The settlement and national forecasting formulas, with every seasonal normal term picked out. */
 function FormulaPanel() {
@@ -112,8 +32,6 @@ function FormulaPanel() {
 }
 
 export default function BellCurvePage() {
-  const [mode, setMode] = useState<Mode>("mean");
-
   return (
     <Article slug="tempanddemand">
       <Prose>
@@ -139,7 +57,7 @@ export default function BellCurvePage() {
         <p>I started with the Met Office's Central England temperature series,<Fn n={4} /> where 26 June and 13 August 2026 came in as the second and third hottest days since 2015, behind 19 July 2022.<Fn n={5} /></p>
       </Prose>
       <Wide>
-        <BellFigure h={500} mode={mode} onMode={setMode} />
+        <BellFigure />
       </Wide>
       <Prose>
         <p>The chart sorts each year's days since 2015 by how far they sat from the 1961 to 1990 average for that date.<Fn n={6} /> In 2015, 42% of days ran warmer than normal. The share was 53% in 2020 and 60% in 2025, and so far in 2026 it is 69%.<Fn n={5} k="b" /></p>
@@ -148,13 +66,11 @@ export default function BellCurvePage() {
 
       <Section title="How gas demand responds to temperature" />
       <Prose>
-        <p>For most of the year gas lives up to its easy reputation. As the days warm up, gas demand falls by about 146 gigawatt hours (GWh) a day for every degree of daily mean temperature, until that mean passes about 19 °C. There it levels off near 500 GWh a day, the gas for hot water, cooking and industry that no weather switches off.<Fn n={5} k="c" /></p>
+        <p>For most of the year gas lives up to its easy reputation. As the days warm up, gas demand falls by about 146 gigawatt hours (GWh) a day for every degree of daily mean temperature up to about 14 °C, then more slowly until that mean passes about 19 °C. There it levels off near 500 GWh a day, the gas for hot water, cooking and industry that no weather switches off.<Fn n={5} k="c" /></p>
         <p>From 2015 to 2021 the networks carried an average of between 1,410 and 1,490 GWh a day. In 2022 the average fell to 1,270 GWh a day, and it has stayed between 1,210 and 1,230 GWh a day in each full year since.<Fn n={8} /> The drop holds at the same temperature, too: on days with a mean temperature of 4 to 6 °C the networks took an average of 2,240 GWh a day in 2015 to 2017 and 2,060 GWh a day in 2022 to 2025.<Fn n={8} k="b" /></p>
       </Prose>
       <Wide>
-        <Box title="Gas Demand Against Temperature" alt="A dot for each day since 2015. Demand averages about 2,850 GWh on days near 0 °C, 1,400 near 10 °C and 510 above 20 °C, and at the same temperature the recent years sit below the early ones." sub="GWh" h={440}>
-          <YearScatter groups={data.scatter} years={data.years} xUnit="°C" yUnit="GWh" />
-        </Box>
+        <DemandCloud />
       </Wide>
       <Prose>
         <p>When Ofgem cut its typical household gas figure from 11,500 to 9,500 kWh a year in May 2026, climate was one of four reasons it gave.<Fn n={9} /> Climate is the one the industry writes down in advance, as the seasonal normal.</p>
@@ -162,18 +78,12 @@ export default function BellCurvePage() {
 
       <Section title="The seasonal normal against recent weather" />
       <Prose>
-        <p>In Birmingham, which I took as a sample, the years 2021 to 2025 ran about 0.7 °C warmer than 1991 to 2020. Over the last 12 months, 10 came in above the 1991 to 2020 average, July by 3.9 °C.<Fn n={10} /></p>
-        <p>National Gas publishes the national composite weather variable every day next to its own seasonal normal for that variable, which last changed in October 2022 and did not change when DESC's new basis took effect on 1 October 2025. The actual composite weather variable came in warmer than that normal on about two days in three in each of the three gas years to September 2025 (a gas year runs from October to September), and on 76% of days in the 2025/26 gas year so far.<Fn n={11} /> I'm less sure of that last figure, because the formula behind the composite weather variable was revised from 1 October 2025 and the published normal was not. The composite weather variable also stops rising at about 15, so a hot day in the chart looks the same as a warm one.</p>
+        <p>In Birmingham, which I took as a sample, the years 2021 to 2025 ran about 0.8 °C warmer than 1991 to 2020. Over the last 12 months, 10 came in above the 1991 to 2020 average, July by 3.3 °C.<Fn n={10} /></p>
+        <p>National Gas publishes the national composite weather variable every day next to its own seasonal normal for that variable, which last changed in October 2022 and did not change when DESC's new basis took effect on 1 October 2025. The actual composite weather variable came in warmer than that normal on about two days in three in each of the three gas years to September 2025 (a gas year runs from October to September), and on 76% of days in the 2025/26 gas year so far.<Fn n={11} /> I'm less sure of that last figure, because the formula behind the composite weather variable was revised from 1 October 2025 and the published normal was not. The composite weather variable also stops rising at about 15 degrees, so a hot day in the chart looks the same as a warm one.</p>
         <p>DESC's own review of the formula in June 2026 reported that the seasonal normal "was approximately 0.25 degrees cooler than expected" across the five gas years to 2024/25, and that "all Springs since 2022 have stood out as warmer than normal". Its verdict, all the same, was that the algorithm "remains fit for purpose".<Fn n={12} /></p>
       </Prose>
       <Wide>
-        <Box title="Composite Weather Against the Seasonal Normal" alt="Four gas years, each smoothed over 31 days, against the seasonal normal, which runs from under 4 in January to 15 in August. The smoothed lines sit above the normal for most of every year, from 64% of 2023/24 to 87% of 2025/26." sub="degrees" h={400}>
-          <YearLines unit="degrees" digits={1}
-            lines={[
-              { name: "Seasonal normal", values: data.cwvYears.normal, color: "var(--ste-night)", dash: "4 4" },
-              ...data.cwvYears.years.map((y, i) => ({ name: y.name, values: y.values, color: ["#A3ADA7", "#6F7974", "var(--ste-secondary)", "var(--ste-night)"][i] })),
-            ]} />
-        </Box>
+        <WeatherYears />
       </Wide>
       <Prose>
         <p>On National Gas's figures, spring (March to May) came in above the seasonal normal in every gas year since October 2022, by 0.4 to 1.4 degrees on average.<Fn n={11} k="b" /></p>
@@ -181,32 +91,22 @@ export default function BellCurvePage() {
 
       <Section title="What the gap was worth in the 2024/25 gas year" />
       <Prose>
-        <p>I set 2024/25, the last full gas year, against National Gas's seasonal normal forecast, and the local networks carried 12.7% less gas than it expected, a shortfall of about 64 terawatt hours (TWh, a thousand GWh each).<Fn n={13} /> By my estimate some 19 TWh of the shortfall came from the weather running warmer than the seasonal normal. The other 45 TWh is demand below the forecast in the same weather, and that part keeps turning up: I found 32 to 45 TWh of it in each gas year from 2021/22 to 2024/25.</p>
-        <p>For scale, 19 TWh is a year's gas for about two million homes at Ofgem's typical 9,500 kWh, and about £630m at 3.32p a kWh, the average of the daily System Average Price of gas over the 2024/25 gas year.<Fn n={9} k="b" /><Fn n={14} /> A supplier that bought gas for 1% of the market against that seasonal normal would be holding about £6m of gas bought for weather that did not arrive.</p>
+        <p>I set 2024/25, the last full gas year, against National Gas's seasonal normal forecast, and the local networks carried 12.7% less gas than it expected, a shortfall of about 64 terawatt hours (TWh, a thousand GWh each).<Fn n={13} /> By my estimate some 24 TWh of the shortfall came from the weather running warmer than the seasonal normal. The other 40 TWh or so is demand below the forecast in the same weather, and that part keeps turning up: I found 37 TWh of it in 2022/23 and 32 TWh in 2023/24.</p>
+        <p>For scale, 24 TWh is a year's gas for about two and a half million homes at Ofgem's typical 9,500 kWh each, and about £800m at 3.32p a kWh, the average of the daily System Average Price of gas over the 2024/25 gas year.<Fn n={9} k="b" /><Fn n={14} /> A supplier that bought gas for 1% of the market against that seasonal normal would be holding about £8m of gas bought for weather that did not arrive.</p>
       </Prose>
       <Wide>
-        <Box title="Gas Demand Against the Seasonal Normal Forecast" alt="The 2024/25 gas year, both lines smoothed over seven days. Demand runs below the forecast for 317 of the 365 days. The forecast peaks at 2,388 GWh on 18 January and demand at 2,705 GWh on 10 January." sub="GWh" h={400}>
-          <YearLines unit="GWh" digits={0}
-            lines={[
-              { name: "Seasonal normal forecast", values: data.sndYear.forecast, color: "var(--ste-night)", dash: "4 4" },
-              { name: "Actual", values: data.sndYear.actual, color: "var(--ste-secondary)" },
-            ]} />
-        </Box>
+        <ForecastYear />
       </Wide>
       <Prose>
-        <p>I'm less sure of the 19 TWh than of the 64 TWh, so I tested it two ways. Refitting the weather response on resampled months (a bootstrap, which shows how far an estimate moves when the sample changes) gave 18.8 to 20.1 TWh. Moving the point where demand stops responding to weather one degree either side of a composite weather variable of 14 gave 17.2 to 22.5 TWh, so that choice moves the estimate further than the sample does.<Fn n={15} /> The chart shows the weather shortfall building through the gas year, with a band covering both tests at once, 16.5 to 23.1 TWh by the end. By the end of February the total was just under 2 TWh, because a colder January handed back most of a mild December's 4.8 TWh. March to May added 18.9 TWh, and cooler days in June and September took a little back, which left 19.4.</p>
+        <p>I'm less sure of the 24 TWh than of the 64 TWh, so I tested it two ways. Refitting the weather response on resampled months (a bootstrap, which shows how far an estimate moves when the sample changes) gave 23.3 to 24.6 TWh in 95% of 2,000 refits. Ignoring any warmth above 14 degrees on the composite weather variable, as if the heating were off by then, gave 19.4 TWh, so that choice moves the estimate further than the sample does. I've kept the 24 TWh, because daily demand goes on falling in the same straight line right to the top of the variable.<Fn n={15} /> The chart shows the weather shortfall building through the gas year, with a band covering both tests at once, 18.8 to 24.6 TWh by the end. By the end of February the total was just under 2 TWh, because a colder January handed back most of a mild December's 4.7 TWh. March to May added 19.6 TWh and June to September another 2.5 TWh, which left 23.9 TWh.</p>
       </Prose>
       <Wide>
-        <Box title="Weather Shortfall Through the Gas Year" alt="The running total stays under 6 TWh until late March, climbs to 21 TWh by early June and ends the year at 19.4, within a range of 16.5 to 23.1." sub="TWh" h={400}>
-          <LineChart labels={GAS_DAYS} ticks={GAS_TICKS} unit="TWh" digits={1} yTicks={[-5, 0, 5, 10, 15, 20, 25]}
-            series={[{ name: "Estimate", values: data.weatherCum.central }]}
-            band={{ top: data.weatherCum.hi, bottom: data.weatherCum.lo }} />
-        </Box>
+        <ShortfallYear />
       </Wide>
 
       <Section title="Tracking the gap between weather and the seasonal normal" />
       <Prose>
-        <p>So gas is still the easier forecast, with one catch I can now put a number on, which for 2024/25 was some 19 TWh, or about £630m of gas. I would correct the other 45 TWh separately, as an error in the forecast's level.</p>
+        <p>So gas is still the easier forecast, with one catch I can now put a number on, which for 2024/25 was some 24 TWh, or about £800m of gas. I would correct the other 40 TWh separately, as an error in the forecast's level.</p>
         <p>The normal has sat on the cool side of the weather since 2022, so if you buy gas against it, start with March to May: spring has come in warmer than the seasonal normal in every gas year since, and the normal is only reviewed once every five years.</p>
         <p>The fix is as simple as it seems: track the gap between actual and seasonal normal every month and trim the gas forecasts to match that demand ‘miss’. A solution that will save any gas supplier a lot of wasted cash forecasting gas inaccurately, though this only works if you have a decent meter read performance to support it and aren't beholden to the gas allocation algorithms in the first place. But the heat is coming either way, and five years is a long time to plan for a winter that feels like it's never coming back.</p>
       </Prose>
@@ -221,12 +121,12 @@ export default function BellCurvePage() {
         <>Hansen, J., Sato, M. and Ruedy, R. (2012), Perception of climate change, PNAS 109, E2415, which scored summers against 1951 to 1980. <a href="https://doi.org/10.1073/pnas.1205276109" target="_blank" rel="noopener">PNAS</a>. The animated form follows the global version at <a href="https://celsius.earth/motion/bell-curve" target="_blank" rel="noopener">celsius.earth</a>.</>,
         <>My calculations from National Gas Transmission's NTS Energy Offtaken, LDZ Offtake Total. 2015 to 2019 is from Grant Wilson and Noah Godfrey's extract of National Grid's MIPI data on <a href="https://zenodo.org/records/4913872" target="_blank" rel="noopener">Zenodo</a> (CC BY-NC 4.0). 19 January 2020 to 26 September 2021 is from an archived portal export in the <a href="https://github.com/benmcwilliams/gas-demand" target="_blank" rel="noopener">gas-demand repository</a> on GitHub. From 27 September 2021 it is from the <a href="https://data.nationalgas.com/find-gas-data" target="_blank" rel="noopener">National Gas data portal</a>, which keeps five rolling years. 1 to 18 January 2020 is converted from the LDZ volumes in National Gas's <a href="https://www.nationalgas.com/our-businesses/operational-data/our-data" target="_blank" rel="noopener">Gas Winter Review and Consultation 2020</a> datasheet at 10.96 kWh per cubic metre. Periods use complete calendar years.</>,
         <>"Long-term trends in energy efficiency, evolving patterns of energy use within the home, climatic changes and more recent behavioural responses to affordability pressures have likely all contributed to sustained reductions in typical household demand." Medium gas use falls from 11,500 to 9,500 kWh a year. <a href="https://www.ofgem.gov.uk/sites/default/files/2026-05/Review%20of%20typical%20domestic%20consumption%20values%20decision.pdf" target="_blank" rel="noopener">Ofgem, Review of typical domestic consumption values: decision, 27 May 2026</a>.</>,
-        <>ECMWF ERA5 reanalysis, daily mean 2 m temperature at Birmingham (52.48°N, 1.89°W), 1991 to 27 August 2026, from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo historical weather API</a>. My calculations: normals are monthly means over 1991 to 2020 and 2021 to 2025, the 0.7 °C is the average of the twelve monthly gaps between 2021 to 2025 and 1991 to 2020, and the last 12 months run from 27 August 2025. Contains modified Copernicus Climate Change Service information.</>,
+        <>ECMWF ERA5 reanalysis, daily mean 2 m temperature at Birmingham (52.48°N, 1.89°W), 1991 to 27 August 2026, from the <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo historical weather API</a>. My calculations: normals are monthly means over 1991 to 2020 and 2021 to 2025, the 0.8 °C is the average of the twelve monthly gaps between 2021 to 2025 and 1991 to 2020, and the last 12 months run from 27 August 2025. Contains modified Copernicus Climate Change Service information.</>,
         <>My calculations from National Gas's daily Composite Weather Variable, Actual and Normal, on the <a href="https://data.nationalgas.com/find-gas-data" target="_blank" rel="noopener">National Gas data portal</a>, gas years October to September, 2025/26 to 27 August 2026. In the chart each gas year is smoothed over 31 days, and spring is March to May. The industry's CWV formula parameters were revised from 1 October 2025 while the published normal was not, so the latest year may not compare exactly like for like.</>,
         <>"The most frequent WCF was between +0.1 and +0.3 CWV degrees, with an average of 0.246 … This indicates that overall, the SNCWV was approximately 0.25 degrees cooler than expected." GB level, gas years 2020/21 to 2024/25. <a href="https://www.gasgovernance.co.uk/sites/default/files/related-files/2026-07/NDM%20Algorithm%20Review%202026%20-%20Approved_0.pdf" target="_blank" rel="noopener">DESC, NDM Algorithm Review 2026, v2.0, 30 June 2026</a>.</>,
-        <>My estimate. Seasonal normal LDZ demand from National Gas's <a href="https://www.nationalgas.com/our-businesses/operational-data/our-data" target="_blank" rel="noopener">CWV and Seasonal Normal Demands, rolling 5 years (October 2025)</a> workbook against actual LDZ offtake. The workbook defines LDZ as "Total of NDM and daily metered (DM) demand plus shrinkage in the distribution networks" and says the 2024/25 forecasts "were produced in June 2024". The weather share applies a fit of daily LDZ demand on the actual CWV (−154 GWh a day per degree below a CWV of 14, R² 0.96, on days from October 2021) to the gap between actual and seasonal normal CWV, capped at 14, on the 349 days of 2024/25 that have both CWV values. By the same method the shortfall and its weather share were 59 and 15 TWh in 2021/22, 59 and 18 TWh in 2022/23, and 58 and 26 TWh in 2023/24. In the chart both lines are smoothed over 7 days.</>,
-        <>The System Average Price of gas averaged 3.32p/kWh, about 97p a therm, over the 365 days from 1 October 2024 to 30 September 2025. My calculation from the <a href="https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/systemaveragepricesapofgas" target="_blank" rel="noopener">ONS System Average Price (SAP) of gas dataset</a>, edition of 5 November 2026, which republishes National Gas Transmission data. 19 TWh is about 650 million therms.</>,
-        <>My calculations. The bootstrap draws the calendar months of October 2021 to August 2026 with replacement 2,000 times and refits the line of demand on the composite weather variable from note 13 each time. Whole months are drawn because that line's daily errors run in spells: each day's error has a correlation of 0.67 with the day before. The 95% range for the slope is −160 to −149 GWh a day per degree, and fitted on one gas year at a time it runs from −169 to −148. Fitted without 2024/25 and tested on it, the line misses daily demand by 5.7% on average. The band runs from the lower end of the bootstrap range with the cap at 13 to the upper end with the cap at 15. A positive figure is demand lost to weather warmer than the seasonal normal.</>,
+        <>My estimate. Seasonal normal LDZ demand from National Gas's <a href="https://www.nationalgas.com/our-businesses/operational-data/our-data" target="_blank" rel="noopener">CWV and Seasonal Normal Demands, rolling 5 years (October 2025)</a> workbook against actual LDZ offtake. The workbook defines LDZ as "Total of NDM and daily metered (DM) demand plus shrinkage in the distribution networks" and says the 2024/25 forecasts "were produced in June 2024". The weather share applies a fit of daily LDZ demand on the actual CWV (−152 GWh a day per degree, R² 0.98, on days from October 2021) to the gap between actual and seasonal normal CWV on the 349 days of 2024/25 that have both CWV values. The line stays straight because the CWV itself climbs more slowly once days pass about 14 °C. By the same method the shortfall and its weather share were 58.6 and 21.6 TWh in 2022/23, and 58.3 and 26.2 TWh in 2023/24. I left out 2021/22 because it was measured against the normal replaced in October 2022. In the chart both lines are smoothed over 7 days.</>,
+        <>The System Average Price of gas averaged 3.32p/kWh, about 97p a therm, over the 365 days from 1 October 2024 to 30 September 2025. My calculation from the <a href="https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/systemaveragepricesapofgas" target="_blank" rel="noopener">ONS System Average Price (SAP) of gas dataset</a>, edition of 5 November 2026, which republishes National Gas Transmission data. 24 TWh is about 820 million therms.</>,
+        <>My calculations. The bootstrap draws the calendar months of October 2021 to August 2026 with replacement 2,000 times and refits the line of demand on the composite weather variable from note 13 each time. Whole months are drawn because that line's daily errors run in spells: each day's error has a correlation of 0.67 with the day before. The 95% range for the slope is −156 to −148 GWh a day per degree, and fitted on one gas year at a time it runs from −166 to −146. Four days, 6 to 9 September 2023, read 16.5 degrees, above the variable's usual top of about 15.3, and leaving them out moves the 24 TWh by less than 0.1 TWh. Fitted without 2024/25 and tested on it, the line misses daily demand by 6.0% on average. The band runs from the lower end of the bootstrap range with no warmth above 14 degrees counted to the upper end with all of it counted. A positive figure is demand lost to weather warmer than the seasonal normal.</>,
       ]} />
     </Article>
   );

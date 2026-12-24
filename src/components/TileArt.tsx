@@ -44,7 +44,7 @@ export function Watch({ n, unit }: { n: number; unit: string }) {
   return (
     <svg className="ta" viewBox="0 0 132 144" role="img" aria-label={`${n} ${unit}`}>
       <path className="ta-strap" d="M44 0H88L92 30H40Z M40 114H92L88 144H44Z" />
-      <rect className="ta-line ta-bg" x="118" y="64" width="10" height="16" rx="3" />
+      <rect className="ta-line ta-bg" x="118" y="64" width="10" height="16" rx="1" />
       <circle className="ta-line ta-bg" cx="66" cy="72" r="54" />
       <circle className="ta-line ta-bg" cx="66" cy="72" r="47" />
       <circle className="ta-quarter" cx="66" cy="72" r="19" pathLength={1} stroke="url(#liq)" transform="rotate(-90 66 72)" />
@@ -59,25 +59,25 @@ export function Watch({ n, unit }: { n: number; unit: string }) {
 
 /** Three page thumbnails being written: lines of text run on and a chart pours into the front one. */
 export function Pages() {
-  const text = (x: number, y: number, ws: number[]) => ws.map((w, k) => <rect key={k} className={`ta-text l${k}`} x={x} y={y + k * 8} width={w} height="3" rx="1.5" />);
+  const text = (x: number, y: number, ws: number[]) => ws.map((w, k) => <rect key={k} className={`ta-text l${k}`} x={x} y={y + k * 8} width={w} height="3" />);
   return (
     <svg className="ta ta-pages" viewBox="0 0 230 128" aria-hidden="true">
       <g className="ta-back" transform="rotate(-9 60 76)">
-        <rect className="ta-sheet" x="18" y="22" width="82" height="104" rx="7" />
+        <rect className="ta-sheet" x="18" y="22" width="82" height="104" rx="2" />
         {text(28, 34, [46, 60, 52])}
         <path className="ta-plot" pathLength={1} d="M28 100C38 100 40 78 50 80S62 96 70 84S82 66 90 70" />
       </g>
       <g className="ta-back" transform="rotate(8 172 76)">
-        <rect className="ta-sheet" x="130" y="22" width="82" height="104" rx="7" />
+        <rect className="ta-sheet" x="130" y="22" width="82" height="104" rx="2" />
         {text(140, 34, [40, 60])}
         <circle className="ta-dough" cx="171" cy="88" r="17" pathLength={1} stroke="url(#liq)" />
         <circle className="ta-dough-rest" cx="171" cy="88" r="17" />
       </g>
       <g className="ta-front">
-        <rect className="ta-sheet" x="67" y="8" width="96" height="122" rx="8" />
-        <rect className="ta-title" x="79" y="20" width="54" height="6" rx="3" />
+        <rect className="ta-sheet" x="67" y="8" width="96" height="122" rx="2" />
+        <rect className="ta-title" x="79" y="20" width="54" height="6" />
         {text(79, 34, [70, 64, 72, 40])}
-        {[20, 32, 26, 46].map((h, k) => <rect key={k} className={k === 3 ? "ta-bar on" : "ta-bar"} x={80 + k * 19} y={118 - h} width="12" height={h} rx="4" style={i(k)} />)}
+        {[20, 32, 26, 46].map((h, k) => <rect key={k} className={k === 3 ? "ta-bar on" : "ta-bar"} x={80 + k * 19} y={118 - h} width="12" height={h} style={i(k)} />)}
         <circle className="ta-nib" cx="124" cy="59.5" r="4.5" fill="url(#liq)" />
       </g>
     </svg>
@@ -90,7 +90,7 @@ const Mini = ({ c, r, x0, on, k = 0 }: { c: number; r: number; x0: number; on?: 
   const x = x0 + c * S + 1.5, y = 21 + r * S + 1.5, w = S - 3;
   return (
     <g className={on ? "ta-unit on" : "ta-unit"} style={i(k)}>
-      <rect x={x} y={y} width={w} height={w} rx="3.5" />
+      <rect x={x} y={y} width={w} height={w} rx="1" />
       <circle cx={x + 4.8} cy={y + 6} r="1.4" /><circle cx={x + 9.2} cy={y + 6} r="1.4" />
     </g>
   );
@@ -98,12 +98,12 @@ const Mini = ({ c, r, x0, on, k = 0 }: { c: number; r: number; x0: number; on?: 
 
 /** A SQUAD fight in play: three in a row fuse into a liquid attack that crosses the middle and hits the far board. */
 export function Fight() {
-  const cells = (x0: number) => Array.from({ length: 24 }, (_, k) => <rect key={k} className="ta-cell" x={x0 + (k % 6) * S + 1} y={21 + Math.floor(k / 6) * S + 1} width={S - 2} height={S - 2} rx="3" />);
+  const cells = (x0: number) => Array.from({ length: 24 }, (_, k) => <rect key={k} className="ta-cell" x={x0 + (k % 6) * S + 1} y={21 + Math.floor(k / 6) * S + 1} width={S - 2} height={S - 2} rx="1" />);
   return (
     <svg className="ta ta-fight" viewBox="0 0 256 102" aria-hidden="true">
-      <rect className="ta-line ta-bg" x="1" y="1" width="254" height="100" rx="9" />
-      <rect className="ta-hp" x="14" y="10" width="102" height="5" rx="2.5" /><rect className="ta-hp" x="140" y="10" width="102" height="5" rx="2.5" />
-      <rect className="ta-hp-near" x="14" y="10" width="102" height="5" rx="2.5" /><rect className="ta-hp-far" x="140" y="10" width="102" height="5" rx="2.5" />
+      <rect className="ta-line ta-bg" x="1" y="1" width="254" height="100" rx="2" />
+      <rect className="ta-hp" x="14" y="10" width="102" height="5" /><rect className="ta-hp" x="140" y="10" width="102" height="5" />
+      <rect className="ta-hp-near" x="14" y="10" width="102" height="5" /><rect className="ta-hp-far" x="140" y="10" width="102" height="5" />
       {cells(14)}{cells(140)}
       <path className="ta-mid" d="M128 22V89" />
       <Mini x0={14} c={5} r={0} /><Mini x0={14} c={4} r={2} /><Mini x0={14} c={5} r={2} /><Mini x0={14} c={5} r={3} /><Mini x0={14} c={3} r={3} />

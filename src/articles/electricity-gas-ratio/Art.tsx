@@ -7,8 +7,8 @@ const BLADES = [0, 120, 240];
 export default function ElectricityGasRatio() {
   return (
     <Art>
-      {[120, 200, 280].map((x) => <path key={x} className="a-stroke" strokeWidth="12" d={`M${x} 82c-16 -15 16 -29 0 -44`} />)}
-      <rect className="a-fill" x="56" y="108" width="288" height="150" rx="16" />
+      {[120, 200, 280].map((x) => <path key={x} className="a-stroke" strokeWidth="11" d={`M${x - 9} 88C${x - 9} 62 ${x + 9} 66 ${x + 9} 40`} />)}
+      <rect className="a-fill" x="56" y="108" width="288" height="150" rx="4" />
       <path className="a-line" d="M92 258V274M308 258V274M36 274H364M266 146H314M266 170H314M266 194H314M266 218H314" />
       <circle className="a-line" cx="162" cy="183" r="60" />
       <g className="egr-m-fan">

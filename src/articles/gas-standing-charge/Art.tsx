@@ -10,11 +10,11 @@ export default function GasStandingCharge() {
       <rect className="a-fill" x="70" y="92" width="280" height="16" /><rect className="a-fill" x="70" y="204" width="280" height="16" />
       {LEVELS.map((y, i) => (
         <g key={i} transform={`translate(${74 + i * 48} 0)`}>
-          <rect className="a-fill" y="62" width="40" height="176" rx="20" />
-          <path className="a-liq-v" d={y > 84 ? `M9 ${y}H31V218a11 11 0 0 1 -22 0Z` : "M9 82a11 11 0 0 1 22 0V218a11 11 0 0 1 -22 0Z"} />
+          <rect className="a-fill" y="62" width="40" height="176" rx="3" />
+          <path className="a-liq-v" d={`M7 ${y > 84 ? y : 69}H33V231H7Z`} />
         </g>
       ))}
-      <rect className="a-solid" x="27" y="184" width="26" height="40" rx="8" />
+      <rect className="a-solid" x="27" y="184" width="26" height="40" rx="2" />
     </Art>
   );
 }

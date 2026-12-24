@@ -4,6 +4,9 @@
 # ///
 """Build src/articles/plug-in-solar/data.json: the average home's sunny day, with and without an 800 W kit.
 
+Every series is the average power in kW over each half hour, UK time: what the home used, what its meter saw, what the kit
+made that day, and what the kit made on the dullest day of the same summer.
+
 Run: uv run scripts/plug-in-solar/build.py [--bursts]
 
 Home:   SERL volume 2 (UCL, March 2024, CC BY 4.0), Figure 26: mean electricity imports by half hour in 2023 for
@@ -135,7 +138,8 @@ def main():
     dull = min((d for d in summer), key=lambda d: sum(kits[d]))
     assert (round(used, 1), round(made, 1), round(used - seen, 1), dull, round(summer[dull], 2)) == (6.9, 4.8, 3.4, date(2025, 8, 18), 0.21)
     assert all(meter[k] == 0 for k in range(18, 34))            # nothing on the meter from 09:00 to 17:00
-    OUT.write_text(json.dumps({"used": [round(u, 3) for u in use], "meter": [round(m, 3) for m in meter],
+    r3 = lambda v: [round(x, 3) for x in v]
+    OUT.write_text(json.dumps({"used": r3(use), "meter": r3(meter), "made": r3(kits[SUNNY]), "dull": r3(kits[dull]),
                                "kwh": {"used": round(used, 1), "panel": round(used - seen, 1), "meter": round(seen, 1), "made": round(made, 1)}}))
     if "--bursts" in sys.argv:
         bursts(kits[SUNNY])

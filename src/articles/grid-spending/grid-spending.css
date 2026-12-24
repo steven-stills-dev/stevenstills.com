@@ -1,7 +1,9 @@
-.gs-fig svg { display: block; overflow: visible; }
-.gs-fig text { font-size: 15px; fill: var(--ink); }
-.gs-fig .b { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
-.gs-line { stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-linejoin: round; stroke-linecap: round; fill: none; }
-.gs-soil { fill: #CFD6D1; }
-.gs-pipe { fill: #F1F4F2; }
-@media (max-width: 600px) { .gs-fig text { font-size: 14px; } .gs-fig .b { font-size: 18px; } }
+.gs-sky { position: relative; background: #F1F4F2; border-bottom: var(--lw, 1.5px) solid var(--ink); }
+.gs-sky svg { display: block; } .gs-sky path { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-linejoin: round; stroke-linecap: round; }
+.gs-soil { padding: 12px 12px 14px 16px; background: #CFD6D1; --mute: #3F4844; } .gs-soil > div { position: relative; }
+.gs-fig p[aria-hidden], .gs-sky p { margin: 0; font-size: .9375rem; line-height: 1.3; color: var(--ink); white-space: nowrap; } .gs-sky p { position: absolute; left: 16px; bottom: 7px; } .gs-soil > p { margin-bottom: 6px !important; }
+.gs-fig b { font-size: 1.3125rem; font-weight: 600; letter-spacing: -.02em; }
+/* how tall the pylon is and how deep the pipe, in money */
+.gs-fig i { position: absolute; left: 5px; bottom: 0; width: 7px; border-block: var(--lw, 1.5px) solid var(--ink); background: linear-gradient(var(--ink) 0 0) 50% / var(--lw, 1.5px) 100% no-repeat; }
+.gs-soil i { left: -11px; bottom: auto; top: 8px; }
+@media (max-width: 359px) { .gs-fig p[aria-hidden], .gs-sky p { font-size: .8125rem; } .gs-fig b { font-size: 1.125rem; } }   /* clear of the pylon */

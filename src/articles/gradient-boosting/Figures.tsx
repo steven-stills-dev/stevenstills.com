@@ -2,67 +2,79 @@ import { useState } from "react";
 import Box from "../../components/Box";
 import DayCloud from "../../components/DayCloud";
 import LiquidChart from "../../components/LiquidChart";
-import { fmt } from "../../lib/format";
+import Quant, { Table, type Mark, type Tone } from "../../components/charts/Quant";
+import { fmt, signed } from "../../lib/format";
+import { mae } from "../../lib/stats";
 import { useSize } from "../../lib/useSize";
-import { Steps } from "../trees-and-forests/parts";
+import { Curve, SCORED, Sheet, Steps, plural, scoreTable } from "../trees-and-forests/parts";
 import data from "./data.json";
 
-const TOP = 46, TALL = 216, FULL = 42, IN = 5;
-const signed = (v: number) => (v < 0 ? "−" : v > 0 ? "+" : "") + fmt(Math.abs(v), 2);
+const TOP = 46, BASE = 392, FULL = 40, HIGH = 500, Y = (v: number) => BASE - ((BASE - TOP) * v) / FULL;
+/** A miss in GW to one decimal, never "−0.0". */
+const gap = (v: number) => signed(+v.toFixed(1) + 0);
+const MISS = data.paths.map((p, k) => p.map((f, n): [number, number] => [n, data.days[k].gw - f]));
+const LOOK: [Tone, Mark][] = [["ink", "dot"], ["ink", "box"], ["mid", "diamond"], ["mid", "ring"], ["pale", "square"], ["pale", "tri"]];
 
-/** Six tubes to fill to six marks. Each new tree moves neighbouring days together, by a tenth of what they are still missing. */
+/** Six columns to bring to six marks. Each new tree moves neighbouring days together, by a tenth of what they are still missing. */
 export function SixDays() {
   const [i, setI] = useState(1);
   const [ref, { w }] = useSize<HTMLDivElement>();
-  const r = data.early[i], G = 26, tw = Math.min(64, (w - G) / 6 - 8), h = TOP + TALL, two = w < 290 ? 14 : 0;   // on a narrow phone the month takes a line of its own
-  const X = (k: number) => G + ((w - G) * (k + 0.5)) / 6, Y = (v: number) => h - IN - ((TALL - 2 * IN) * v) / FULL;
+  const r = data.early[i], small = w < 520, L = small ? 54 : 58, R = small ? 1 : 18, c = (w - L - R) / 6, bw = Math.min(56, c - 8), two = small ? 14 : 0;   // on a phone the month takes a line of its own
+  const X = (k: number) => L + c * (k + 0.5), now = MISS.map((m) => m[r.rounds][1]);
   // neighbours the newest tree moved by the same amount shared one of its answers
   const groups: { a: number; b: number; v: number }[] = [];
   r.step?.forEach((v, k) => { const g = groups[groups.length - 1]; if (g && g.v === v) g.b = k; else groups.push({ a: k, b: k, v }); });
+  const gw = small ? "" : " GW", rows: [string, (k: number) => string][] = [[small ? "°C" : "Temperature", (k) => fmt(data.days[k].temp, 1) + (small ? "" : " °C")], ["Demand", (k) => fmt(data.days[k].gw, 1) + gw], ["Forecast", (k) => fmt(r.forecast[k], 1) + gw], ["Miss", (k) => gap(now[k]) + gw]];
   return (
-    <Box title="Six Working Days, Corrected" sub="GW" className="gb">
+    <Box title="Six Working Days, Corrected" className="gb">
       <Steps label="Trees" stops={data.early.map((e) => e.rounds)} i={i} onChange={setI} />
-      <figure>
-        <div ref={ref} style={{ height: h + 44 + two }}>
-          {w > 0 && (
-            <svg width={w} height={h + 44 + two} aria-hidden="true">
-              {groups.map((g) => { const x0 = X(g.a) - tw / 2, x1 = X(g.b) + tw / 2; return <g key={g.a}><path className="gb-hold" d={`M${x0} ${TOP - 8}v-9H${x1}v9`} /><text className="on" x={(x0 + x1) / 2} y={TOP - 24} textAnchor="middle">{signed(g.v)}</text></g>; })}
-              {[0, 20, 40].map((g) => <text key={g} x={0} y={Y(g) + 4}>{g}</text>)}
-              {data.days.map((d, k) => {
-                const f = r.forecast[k], hi = Math.max(f, d.gw), lo = Math.min(f, d.gw), x = X(k) - tw / 2;
-                return (
-                  <g key={d.day}>
-                    <clipPath id={`gb-t${k}`}><rect x={x + IN} y={TOP + IN} width={tw - 2 * IN} height={TALL - 2 * IN} rx={tw / 2 - IN} /></clipPath>
-                    <rect className="gb-tube" x={x} y={TOP} width={tw} height={TALL} rx={tw / 2} />
-                    <g clipPath={`url(#gb-t${k})`}>
-                      <rect className="gb-so-far" x={x} width={tw} height={TALL} style={{ transform: `translateY(${Y(lo)}px)` }} />
-                      <rect className="gb-miss" x={x} width={tw} height={1} style={{ transform: `translateY(${Y(hi)}px) scaleY(${Y(lo) - Y(hi)})` }} />
+      <div className="mp-pair top">
+        <figure className="qt mp-sheet">
+          <ul className="qt-key" aria-hidden="true"><li><i className="gb-k-far" />Forecast so far</li><li><i className="gb-k-miss" />Miss</li><li><i className="gb-k-real" />What happened</li><li><i className="gb-k-new" />Newest tree</li></ul>
+          <div ref={ref} style={{ height: HIGH }}>
+            {w > 0 && (
+              <svg width={w} height={HIGH} aria-hidden="true">
+                <Sheet l={L} r={w - R} t={TOP} b={BASE} max={FULL} title="Average demand, GW" />
+                {groups.map((g) => { const x0 = X(g.a) - bw / 2, x1 = X(g.b) + bw / 2; return <g key={g.a}><path className="gb-hold" d={`M${x0} ${TOP - 8}v-9H${x1}v9`} /><text className="on" x={(x0 + x1) / 2} y={TOP - 24} textAnchor="middle">{signed(g.v, 2)}{gw}</text></g>; })}
+                {data.days.map((d, k) => {
+                  const f = r.forecast[k], hi = Math.max(f, d.gw), lo = Math.min(f, d.gw), x = X(k) - bw / 2;
+                  return (
+                    <g key={d.day}>
+                      <rect className="gb-so-far" x={x} width={bw} height={1} style={{ transform: `translateY(${Y(lo)}px) scaleY(${BASE - Y(lo)})` }} />
+                      <rect className="gb-miss" x={x} width={bw} height={1} style={{ transform: `translateY(${Y(hi)}px) scaleY(${Y(lo) - Y(hi)})` }} />
+                      <path className="gb-mark" d={`M${x - 3} ${Y(d.gw)}h${bw + 6}`} />
+                      <text className="on" x={X(k)} y={BASE + 20} textAnchor="middle">{two ? d.day.split(" ").map((s, n) => <tspan key={s} x={X(k)} dy={n * two}>{s}</tspan>) : d.day}</text>
+                      {rows.map(([name, v], n) => <text key={name} className={n === 3 ? "on now" : undefined} x={X(k)} y={BASE + 38 + two + n * 18} textAnchor="middle">{v(k)}</text>)}
                     </g>
-                    <path className="gb-mark" d={`M${x - 4} ${Y(d.gw)}h${tw + 8}`} />
-                    <text className="on" x={X(k)} y={h + 20} textAnchor="middle">{two ? d.day.split(" ").map((s, n) => <tspan key={s} x={X(k)} dy={n * two}>{s}</tspan>) : d.day}</text>
-                    <text x={X(k)} y={h + 38 + two} textAnchor="middle">{fmt(d.temp, 1)}{k === data.days.length - 1 ? " °C" : ""}</text>
-                  </g>
-                );
-              })}
-            </svg>
-          )}
-        </div>
-        <ul className="lc-legend" aria-hidden="true"><li className="mid"><i />Forecast so far</li><li className="mark"><i />Miss</li><li className="ink"><i />What happened</li><li className="gb-key"><i />Newest tree</li></ul>
-        <figcaption className="sr-only">{`Six tubes, one for each day, after ${r.rounds} tree${r.rounds === 1 ? "" : "s"}. `}{data.days.map((d, k) => `${d.day}, ${fmt(d.temp, 1)} °C: used ${fmt(d.gw, 1)} GW, forecast ${fmt(r.forecast[k], 1)} GW.`).join(" ")}</figcaption>
-      </figure>
+                  );
+                })}
+                {rows.map(([name], n) => <text key={name} x={0} y={BASE + 38 + two + n * 18}>{name}</text>)}
+              </svg>
+            )}
+          </div>
+          <p className="qt-foot">Six days the model learned from, coldest first, with demand and forecasts in GW averaged over the day. A bracket joins the days the newest tree gave the same answer to, under the tenth of it that the model keeps.</p>
+          <figcaption className="sr-only">{`Six columns, one for each day, after ${plural(r.rounds, "tree")}. `}{data.days.map((d, k) => `${d.day}, ${fmt(d.temp, 1)} °C: used ${fmt(d.gw, 1)} GW, forecast ${fmt(r.forecast[k], 1)} GW.`).join(" ")}</figcaption>
+        </figure>
+        <Quant h={HIGH} tip={(n) => plural(n, "tree")} foot="Miss is demand minus forecast, so above nought the forecast is still too low. A marker every fifth tree. MAE is the average size of the six misses."
+          alt={`The miss on each of the six days as trees are added, from none to ${MISS[0].length - 1}. ${data.days.map((d, k) => `${d.day}: from ${gap(MISS[k][0][1])} to ${gap(MISS[k][MISS[k].length - 1][1])} GW.`).join(" ")}`}
+          x={{ min: -2, max: 62, step: 10, minor: 5, title: "Trees" }}
+          panels={[{
+            y: { min: -4, max: 10, step: 2, minor: 4, title: "Miss, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, 0) },
+            series: [...data.days.map((d, k) => ({ name: d.day, tone: LOOK[k][0], mark: LOOK[k][1], every: 5, pts: MISS[k] })), { name: "Now", quiet: true, line: false, tone: "mark" as const, r: 4, pts: MISS.map((m) => m[r.rounds]) }],
+            rules: [{ y: 0, solid: true }, { x: r.rounds, text: `${plural(r.rounds, "tree")}: MAE ${fmt(mae(now), 1)} GW`, low: true, end: r.rounds > 30 }],
+            notes: [[0, 0, 26, 0], [1, 60, -20, -30], [0, 60, -20, 66]].map(([k, n, dx, dy]) => ({ x: n, y: MISS[k][n][1], text: `${data.days[k].day}: ${gap(MISS[k][n][1])} GW`, dx, dy })),
+          }]} />
+      </div>
     </Box>
   );
 }
 
-const L = 30, H = 300;
+const byName = (name: string) => data.against.find((m) => m.name === name)!;
 
 /** How many trees, and how much of each: the forecast on the left, its misses on both years on the right. */
 export function Rounds() {
   const [i, setI] = useState(6), [all, setAll] = useState(false);
-  const [ref, { w }] = useSize<HTMLDivElement>();
-  const runs = all ? data.all : data.tenth, r = runs[i];
-  const X = (k: number) => L + (k / (runs.length - 1)) * (w - L - 16), Y = (v: number) => 268 - (v / 10) * 240;
-  const line = (key: "seen" | "after") => runs.map((o, k) => `${k ? "L" : "M"}${X(k).toFixed(1)} ${Y(o[key]).toFixed(1)}`).join("");
+  const runs = all ? data.all : data.tenth, r = runs[i], curve = data.curves[all ? "all" : "tenth"], best = curve.reduce((a, o) => (o.after < a.after ? o : a)), line = byName("Regression, two facts").mape;
   return (
     <Box title="More and More Trees" className="gb">
       <div className="mp-ctl">
@@ -71,34 +83,31 @@ export function Rounds() {
           {["Keep a tenth", "Keep it all"].map((n, k) => <button key={n} type="button" className={`chip${all === !!k ? " on" : ""}`} aria-pressed={all === !!k} onClick={() => setAll(!!k)}>{n}</button>)}
         </div>
       </div>
-      <div className="mp-pair">
-        <DayCloud paired h={340} days="working" lines={[{ name: "Forecast", values: r.values, at: r.at }]} alt={`The working days with the forecast after ${fmt(r.rounds)} tree${r.rounds === 1 ? "" : "s"}.`} />
-        <figure className="gb-fork">
-          <div ref={ref}>
-            {w > 0 && (
-              <svg width={w} height={H} aria-hidden="true">
-                <text x={0} y={12} className="on">%</text>
-                {[0, 2, 4, 6, 8, 10].map((t) => <text key={t} x={18} y={Y(t) + 4} textAnchor="end">{t}</text>)}
-                {runs.map((o, k) => k % 2 === 0 && <text key={k} x={X(k)} y={H - 6} textAnchor={k === runs.length - 1 ? "end" : "middle"} dx={k === runs.length - 1 ? 16 : 0}>{fmt(o.rounds)}{k === runs.length - 1 && w > 250 ? " trees" : ""}</text>)}
-                <path className="gb-seen" d={line("seen")} /><path className="gb-after" d={line("after")} />
-                <circle className="gb-ball" style={{ transform: `translate(${X(i)}px, ${Y(r.after)}px)` }} r={9} />
-              </svg>
-            )}
-          </div>
-          <ul className="lc-legend" aria-hidden="true"><li className="mute"><i />Year it learned from</li><li className="ink"><i />Year after</li></ul>
-          <p className="gb-score" aria-live="polite">Average miss, year after <b>{fmt(r.after, 1)}</b>% of demand</p>
-          <figcaption className="sr-only">{`Average miss against the number of trees, keeping ${all ? "all" : "a tenth"} of each. ${runs.map((o) => `${fmt(o.rounds)} tree${o.rounds === 1 ? "" : "s"}: ${fmt(o.seen, 1)}% on the year it learned from, ${fmt(o.after, 1)}% on the year after.`).join(" ")}`}</figcaption>
-        </figure>
+      <div className="mp-pair top">
+        <DayCloud days="working" top={46} table={scoreTable(r)} foot={SCORED} lines={[{ name: "Forecast", values: r.values, at: r.at, fits: "work", fitted: r.fitted }]}
+          alt={`The working days with the forecast after ${plural(r.rounds, "tree")}, and the miss on each day underneath. Its average miss is ${fmt(r.seen, 1)}% of demand on the year it learned from and ${fmt(r.after, 1)}% on the year after.`} />
+        <Curve runs={curve} now={r.rounds} noun="tree" label={[best.n, 0, -90]} y={{ min: 0, max: 12, step: 2, minor: 4 }} gap={6} rules={[{ y: line, text: `Bent line, ${fmt(line, 1)}%`, end: true, low: true }]}
+          foot={`A log scale has no nought, so the flat ${fmt(data.early[0].forecast[0], 1)} GW the model starts from sits apart in the shaded strip. Hidden days are scored by models grown without them, about two months hidden at a time. The gap is the year after minus the year learned from, in percentage points. The bent line is the regression given the same two facts, scored on the year after.`}
+          alt={`Average miss against the number of trees, as a share of demand, keeping ${all ? "all" : "a tenth"} of each. ${runs.map((o) => `${plural(o.rounds, "tree")}: ${fmt(o.seen, 1)}% on the year learned from, ${fmt(o.hidden, 1)}% on hidden days, ${fmt(o.after, 1)}% on the year after.`).join(" ")}`} />
       </div>
     </Box>
   );
 }
 
+/** Five scores on the same year, then boosting less the regression, marked on the same weeks each time. */
 export function Against() {
+  const rows = [
+    ...data.against.map((m) => [m.name, `${fmt(m.mape, 2)}%`, `${fmt(m.low, 2)} to ${fmt(m.high, 2)}%`, `${fmt(m.mae, 2)} GW`]),
+    ...data.duel.map((d) => [`Difference, ${d.facts}`, `${signed(d.points, 2)} points`, `${signed(d.low, 2)} to ${signed(d.high, 2)} points`, ""]),
+  ];
   return (
     <Box title="Average Miss by Model" sub="% of demand" className="gb">
-      <LiquidChart alt="Average miss on the following year. With two facts about each day, the regression missed by 3.83% of demand and boosting by 3.97%. With seven facts and three years of days, the regression missed by 2.22% and boosting by 1.94%."
-        chart={{ kind: "hbars", unit: "% of demand", mark: 3, items: [{ label: "Regression, two facts", value: 3.83 }, { label: "Boosting, two facts", value: 3.97 }, { label: "Regression, seven facts", value: 2.22 }, { label: "Boosting, seven facts", value: 1.94 }] }} />
+      <LiquidChart alt={`Average miss on the following year, as a share of demand. ${data.against.map((m) => `${m.name}: ${fmt(m.mape, 2)}%.`).join(" ")}`}
+        chart={{ kind: "hbars", unit: "% of demand", mark: data.against.length - 1, items: data.against.map((m) => ({ label: m.name, value: m.mape })) }} />
+      <div className="qt">
+        <Table t={{ head: ["", "MAPE", "95% range", "MAE"], rows }} className="under gb-table" />
+        <p className="qt-foot">{`Every score is over the 365 days from 1 October 2024, after learning from ${fmt(byName("Boosting, two facts").learned)} days with two facts or ${fmt(byName("Boosting, seven facts").learned)} with seven. MAE is the average size of a miss, MAPE the same as a share of demand, and the range holds 19 in 20 of 4,000 scores on weeks picked at random. A difference is boosting less the regression, before rounding, and could be luck where its range crosses nought.`}</p>
+      </div>
     </Box>
   );
 }

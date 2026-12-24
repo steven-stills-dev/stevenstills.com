@@ -1,4 +1,10 @@
+import type { CSSProperties, InputHTMLAttributes } from "react";
 import { fmt } from "../../lib/format";
+
+/** A range input on a square-ended track, orange as far as its thumb. */
+export function Range({ min = 0, max, value, onChange, ...rest }: { min?: number; max: number; value: number; onChange: (v: number) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, "min" | "max" | "value" | "onChange">) {
+  return <input type="range" className="range" min={min} max={max} value={value} style={{ "--at": (value - min) / (max - min) } as CSSProperties} onChange={(e) => onChange(Number(e.target.value))} {...rest} />;
+}
 
 /** Labelled range input for what-if controls. */
 export default function Slider({ label, min, max, step = 1, value, onChange, unit = "", digits = 0 }: {
@@ -7,7 +13,7 @@ export default function Slider({ label, min, max, step = 1, value, onChange, uni
   return (
     <label className="slider">
       <span>{label}</span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+      <Range min={min} max={max} step={step} value={value} onChange={onChange} />
       <b>{fmt(value, digits)}{unit && (unit === "%" ? unit : " " + unit)}</b>
     </label>
   );
