@@ -1,0 +1,7 @@
+.sa-fig { --sa-paper: #F1F4F2; }
+.sa-fig svg { display: block; overflow: visible; }
+.sa-fig text { font-size: 15px; fill: var(--ink); }
+.sa-fig .b { font-weight: 600; }
+.sa-fig .q { font-size: 14px; fill: var(--mute); }
+.sa-line { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+@media (max-width: 600px) { .sa-fig text { font-size: 14px; } .sa-fig .q { font-size: 13px; } }

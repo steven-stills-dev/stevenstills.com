@@ -1,0 +1,10 @@
+.sn svg { display: block; overflow: visible; }
+.sn text { font-size: 13px; fill: var(--mute); }
+.sn .sn-v { fill: var(--ink); font-weight: 600; }
+.sn .sn-now text { fill: var(--ink); font-weight: 600; }
+.sn-line { stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.sn-tube { fill: #C3CBC6; stroke: var(--ink); stroke-width: var(--lw, 1.5px); transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform .8s var(--out); }
+.sn-now .sn-tube { fill: url(#liq-v); }
+.seen .sn-tube { transform: none; }
+.sn-old { stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-dasharray: 3 5; }
+.legend .sn-key { width: 24px; height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--ink); vertical-align: 4px; }

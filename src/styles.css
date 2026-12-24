@@ -26,13 +26,10 @@
   --heading: 'Geist', 'Inter', system-ui, sans-serif;
   --sans: 'Geist', 'Inter', system-ui, sans-serif;
   /* older chart and game tokens, pointed at this palette */
-  --ste-primary: #FFD5BE; --ste-secondary: var(--orange); --ste-tertiary: var(--or-1);
+  --ste-primary: #F3CDB8; --ste-secondary: #D2491C; --ste-tertiary: var(--or-1);
   --ste-midday: var(--bg); --ste-day: #D7DCD8; --ste-dusk: var(--mute); --ste-night: var(--ink); --ste-midnight: var(--ink);
   --ste-alert: #C4372B; --hairline: var(--line); --track: rgba(29, 36, 33, .07); --band: rgba(29, 36, 33, .04);
   --panel: var(--bg); --radius: var(--r-m); --ease: var(--out); --back: var(--spring);
-  --b-ink: var(--ink); --b-paper: #FFFFFF;
-  --sq-paper: #FFFFFF; --sq-ink: #1C1C1C; --sq-muted: #5F5B54; --sq-orange: #DD6428; --sq-red: #A3201C;
-  --sq-amber: #EBAE2A; --sq-teal: #4FCBB8; --sq-blue: #3F8FE0; --sq-indigo: #3A2C8C;
   --t-kpilabel-size: 0.8125rem; --t-kpilabel-weight: 500;
 }
 @supports (animation-timing-function: linear(0, 1)) {
@@ -53,11 +50,16 @@ img { max-width: 100%; display: block; }
 .wrap { width: 100%; max-width: 90rem; margin: 0 auto; padding: 0 48px; position: relative; }
 
 /* ── maps ────────────────────────────────────────────────── */
-.mapwrap { position: relative; width: 100%; height: 100%; border-radius: var(--radius); overflow: hidden; background: var(--ste-day); }
-.mapwrap .maplibregl-ctrl-group { border-radius: var(--radius); overflow: hidden; box-shadow: none; border: 1px solid var(--hairline); }
+.mapwrap { position: relative; width: 100%; height: 100%; border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+.mapwrap .maplibregl-canvas { mix-blend-mode: multiply; }   /* the map takes the colour of the page */
+.mapwrap .maplibregl-ctrl-group:not(:empty) { border-radius: var(--radius); overflow: hidden; box-shadow: none; background: var(--bg); border: 1px solid var(--ink); }
 .mapwrap .maplibregl-ctrl-group button { width: 32px; height: 32px; }
+/* the map's own edges would clip an outline drawn outside them */
+.mapwrap .maplibregl-canvas:focus-visible { outline-offset: -3px; } .mapwrap .maplibregl-ctrl :is(button, summary):focus:focus-visible { box-shadow: inset 0 0 0 3px var(--ink); }
+.mapwrap .maplibregl-cooperative-gesture-screen { background: rgba(29, 36, 33, .72); font-size: 1rem; font-weight: 500; }   /* "Use ⌘ + scroll to zoom the map" */
 .map-link { position: absolute; left: 12px; bottom: 12px; z-index: 12; font-size: .8125rem; font-weight: 500; text-decoration: none;
-  color: var(--ste-midnight); background: var(--ste-midday); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 8px 12px; }
+  color: var(--ste-midnight); background: var(--ste-midday); border: 1px solid var(--ink); border-radius: var(--radius); padding: 8px 12px; }
+.map-down { position: absolute; left: 76px; right: 12px; top: 12px; z-index: 12; width: fit-content; margin: 0; padding: 8px 12px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--bg); font-size: .8125rem; }
 .map-link:hover { background: var(--ste-day); }
 .map-popup .maplibregl-popup-content { font-family: var(--sans); background: var(--ste-midday); border-radius: var(--radius); padding: 12px 16px; box-shadow: 0 8px 24px rgba(10, 14, 26, 0.10); }
 .map-popup .maplibregl-popup-tip { border-top-color: var(--ste-midday); border-bottom-color: var(--ste-midday); }
@@ -78,10 +80,10 @@ img { max-width: 100%; display: block; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
 
 /* ── controls ────────────────────────────────────────────── */
-.chip { font-family: inherit; font-size: .8125rem; font-weight: 500; color: var(--ste-night); height: 32px; padding: 0 12px; display: inline-flex; align-items: center;
-  border-radius: var(--radius); background: var(--ste-midday); border: 1px solid var(--hairline); cursor: pointer;
+.chip { font-family: inherit; font-size: .8125rem; font-weight: 500; color: var(--ste-night); height: 44px; padding: 0 18px; display: inline-flex; align-items: center;
+  border-radius: var(--radius); background: var(--ste-midday); border: 1px solid var(--ink); cursor: pointer;
   transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease); }
-.chip:hover { border-color: var(--ste-dusk); }
+.chip:hover { background: var(--band); }
 .chip.on { background: var(--ste-midnight); border-color: var(--ste-midnight); color: var(--ste-midday); }
 .loading { color: var(--ste-dusk); font-size: .875rem; padding: 40px 0; text-align: center; }
 
@@ -96,8 +98,15 @@ img { max-width: 100%; display: block; }
 .dtable { width: 100%; border-collapse: collapse; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .dtable th, .dtable td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
 .dtable .num { text-align: right; }
-.dtable th button { font: inherit; font-weight: 600; color: var(--ste-midnight); background: none; border: 0; padding: 0; cursor: pointer; }
+.dtable th { white-space: normal; vertical-align: bottom; }
+.dtable th button { font: inherit; font-weight: 600; color: var(--ste-midnight); background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
 .dtable th .u { font-weight: 400; color: var(--ste-dusk); }
+.dtable, .ukmap { --ste-secondary: var(--or-2); }   /* tints of the darker line orange turn pink */
+@media (max-width: 760px) {
+  .dtable { font-size: .75rem; }
+  .dtable th, .dtable td { white-space: normal; padding: 8px 5px; vertical-align: bottom; }
+  .dtable tr > :first-child { padding-left: 0; }
+}
 .slider { display: flex; align-items: center; gap: 12px; font-size: .8125rem; color: var(--ste-night); margin-bottom: 12px; }
 .slider input { flex: 1; min-width: 80px; accent-color: var(--ste-secondary); }
 .slider b { min-width: 5.5rem; text-align: right; font-weight: 600; color: var(--ste-midnight); font-variant-numeric: tabular-nums; }
@@ -109,3 +118,9 @@ img { max-width: 100%; display: block; }
 .amap-stills figure { margin: 0; display: flex; flex-direction: column; min-height: 220px; }
 .amap-stills figcaption { text-align: center; font-size: .75rem; color: var(--ste-dusk); }
 @media print { .amap-bar { display: none; } }
+
+/* phones: the slider keeps its own line and stays in view while the charts under it move */
+@media (max-width: 760px) {
+  .slider { flex-wrap: wrap; justify-content: space-between; position: sticky; top: 75px; z-index: 2; padding: 8px 0; background: var(--bg); }
+  .slider input { order: 1; flex: 1 0 100%; }
+}

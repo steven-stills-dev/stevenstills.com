@@ -1,0 +1,25 @@
+.mac-acts { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.mac-acts .slider { flex: 1; margin: 0; } .mac-acts .chip { height: 44px; padding: 0 18px; justify-content: center; white-space: nowrap; }
+.mac-acts .chip[aria-disabled="true"] { opacity: .45; cursor: default; }
+.mac-rule svg { display: block; overflow: visible; }
+.mac-rule text, .mac-pair text, .mac-cal text { font-size: 12px; fill: var(--mute); } .mac-pair .u { font-weight: 600; }
+.mac-house { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .mac-house.on { fill: var(--ink); } .mac-house.next { stroke: #6F7974; stroke-dasharray: 2.5 2.5; }
+.mac-tube { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.mac-warm { fill: #A3ADA7; } .mac-gap { fill: url(#liq); } .mac-warm, .mac-gap { transition: x .7s var(--out), width .7s var(--out); }
+.legend .mac-k-on, .legend .mac-k-off { background: var(--ink); clip-path: polygon(0 100%, 0 42%, 50% 0, 100% 42%, 100% 100%); width: 14px; height: 14px; border-radius: 0; }
+.legend .mac-k-off { background: linear-gradient(var(--bg), var(--bg)) center 60% / 9px 7px no-repeat, var(--ink); }
+.legend .mac-k-gap { background: linear-gradient(90deg, var(--or-1), var(--or-3)); border-radius: 6px; width: 20px; }
+.mac-score { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 24px; margin-top: 12px; text-align: center; font-size: .875rem; color: var(--mute); } .mac-score b { margin-left: 6px; color: var(--ink); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.mac-pair { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; align-items: start; } .mac-pair svg { display: block; overflow: visible; }
+.mac-later { fill: #8E9993; } .mac-seen { fill: #4D5854; }
+.lc-legend .mac-l-seen i { background: #4D5854; } .lc-legend .mac-l-later i { background: #8E9993; }
+.mac-curve { fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; } .mac-ball { fill: url(#liq); transition: cx .3s var(--out), cy .3s var(--out); }
+.mac-years { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 44px; }
+.mac-year { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: .875rem; color: var(--mute); } .mac-year b { color: var(--ink); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.mac-cal { position: relative; } .mac-cal svg { display: block; overflow: visible; }
+.mac-miss, .mac-worst { fill: #6F7974; stroke: var(--bg); stroke-width: 1; paint-order: stroke; } .mac-worst { fill: var(--ste-secondary); }
+@media (max-width: 900px) { .mac-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .mac-years { grid-template-columns: minmax(0, 1fr); }
+  .mac-acts { flex-wrap: wrap; } .mac-acts .slider { flex-basis: 100%; } .mac-acts .chip { flex: 1; }
+}

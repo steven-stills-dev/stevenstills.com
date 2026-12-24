@@ -1,0 +1,6 @@
+.lr-pair { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; align-items: center; }
+.lr-pair text { font-size: 12px; fill: var(--mute); } .lr-pair .u { font-weight: 600; }
+.lr-pair .bowl { fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linecap: round; }
+.lr-pair .ball { fill: url(#liq); }
+.lr-score { text-align: center; font-size: .875rem; color: var(--mute); } .lr-score b { color: var(--ink); font-size: 1.125rem; }
+@media (max-width: 900px) { .lr-pair { grid-template-columns: minmax(0, 1fr); } }

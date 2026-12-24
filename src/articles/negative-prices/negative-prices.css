@@ -1,0 +1,9 @@
+.np svg { display: block; overflow: visible; }
+.np text { font-size: 12px; fill: var(--mute); }
+.np .np-year { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.np .np-now .np-year { fill: var(--ink); }
+.np-night { fill: rgba(29, 36, 33, .07); }
+.np-zero { stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.np-drops { fill: none; stroke: #6F7974; stroke-linecap: round; opacity: 0; transform: translateY(-14px); transition: opacity .35s, transform .7s var(--spring); }
+.np-now .np-drops { stroke: var(--ste-secondary); }
+.seen .np-drops { opacity: 1; transform: none; }

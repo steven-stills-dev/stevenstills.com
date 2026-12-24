@@ -37,13 +37,13 @@ export default function StackedBars({
     <div ref={ref} className="chart-fill">
       {W > 0 && H > 0 && n > 0 && (
         <>
-          <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none"
+          <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none"
             onMouseMove={onMove} onMouseLeave={() => setHi(null)} style={{ display: "block", cursor: "crosshair" }}>
             <line x1={padL} y1={Y(top)} x2={padL} y2={Y(bot)} stroke="var(--hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             {yt.map((t, k) => (
               <g key={k}>
                 <line x1={padL - 3} y1={Y(t)} x2={padL} y2={Y(t)} stroke="var(--hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <text x={padL - 6} y={Y(t) + 3} textAnchor="end" fontSize="10.5" fill="var(--ste-dusk)">{fmt(t, ydig)}</text>
+                <text x={padL - 6} y={Y(t) + 3} textAnchor="end" fontSize="12" fill="var(--ste-dusk)">{fmt(t, ydig)}</text>
               </g>
             ))}
             <line x1={padL} y1={Y(0)} x2={W - padR} y2={Y(0)} stroke="var(--hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
@@ -61,7 +61,7 @@ export default function StackedBars({
               );
             })}
             {ticks.map((t) => (
-              <text key={t.i} x={X(t.i) + bw / 2} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--ste-dusk)">{t.label}</text>
+              <text key={t.i} x={X(t.i) + bw / 2} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--ste-dusk)">{t.label}</text>
             ))}
           </svg>
           {hi != null && (

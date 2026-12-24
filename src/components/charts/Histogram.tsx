@@ -39,7 +39,7 @@ export default function Histogram({
             onMouseMove={onMove} onMouseLeave={() => setHi(null)} style={{ display: "block" }}>
             <line x1={PAD_L} y1={Y(top)} x2={PAD_L} y2={Y(0)} stroke="var(--hairline)" />
             {yt.map((t) => (
-              <text key={t} x={PAD_L - 6} y={Y(t) + 3} textAnchor="end" fontSize="10.5" fill="var(--ste-dusk)">{fmt(t, ydig)}</text>
+              <text key={t} x={PAD_L - 6} y={Y(t) + 3} textAnchor="end" fontSize="12" fill="var(--ste-dusk)">{fmt(t, ydig)}</text>
             ))}
             {bins.map((bn, i) => (
               <rect key={i} x={X(bn.x0) + 0.5} y={Y(bn.n)} width={Math.max(0, X(bn.x1) - X(bn.x0) - 1)} height={Y(0) - Y(bn.n)}
@@ -47,11 +47,11 @@ export default function Histogram({
             ))}
             {curve && (
               <path d={curve.map((v, i) => `${i ? "L" : "M"}${X((bins[i].x0 + bins[i].x1) / 2).toFixed(1)},${Y(v).toFixed(1)}`).join("")}
-                fill="none" stroke="var(--ste-night)" strokeWidth="1.6" />
+                fill="none" stroke="var(--ste-night)" strokeWidth="2.25" />
             )}
             {mark != null && <line x1={X(mark)} y1={Y(top)} x2={X(mark)} y2={Y(0)} stroke="var(--ste-night)" strokeDasharray="4 3" />}
             {xt.map((t) => (
-              <text key={t} x={X(t)} y={H - 6} textAnchor="middle" fontSize="10.5" fill="var(--ste-dusk)">{fmt(t, digits)}</text>
+              <text key={t} x={X(t)} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--ste-dusk)">{fmt(t, digits)}</text>
             ))}
           </svg>
           {b && <ChartTip x={X((b.x0 + b.x1) / 2)} y={Y(b.n)} cw={W}

@@ -4,7 +4,7 @@
  */
 const BASE = import.meta.env.DEV ? "/hormuz-api" : "https://hormuz.stevenstills.com/api";
 
-export type Tier = "lng" | "tanker" | "other";
+export type Tier = "lng" | "tanker" | "chemical";   // chemical is every other kind of tanker
 export type Zone = "strait" | "persian_gulf" | "gulf_of_oman";
 
 export interface Ship {

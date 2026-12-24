@@ -47,7 +47,8 @@ def main():
                 continue
             rel = str(f.relative_to(ROOT))
             text = f.read_text(errors="ignore")
-            found = [(t, m.group(0)) for t, rx in terms for m in [rx.search(text)] if m]
+            # a plain term can only match where it appears as a substring, and that test is far quicker than the pattern
+            found = [(t, m.group(0)) for t, rx in terms if t.startswith("re:") or t in text for m in [rx.search(text)] if m]
             found += [("13-digit MPAN pattern", m.group(0)) for m in THIRTEEN.finditer(text) if is_mpan(m.group(0))][:3]
             for t, m in found:
                 if any(a in (t, m) and (text.find(p[9:]) >= 0 if p.startswith("contains:") else rel.startswith(p)) for p, a in allow):

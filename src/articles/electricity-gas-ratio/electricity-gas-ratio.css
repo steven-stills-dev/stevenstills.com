@@ -1,0 +1,14 @@
+.egr svg { display: block; overflow: visible; }
+.egr text { font-size: 13px; fill: var(--mute); }
+.egr .egr-b, .egr .egr-n { fill: var(--ink); font-weight: 600; }
+.egr .egr-n { font-size: 17px; letter-spacing: -.02em; }
+.egr-line { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.egr-level { stroke-dasharray: 3 5; }
+.egr-gas { fill: #A3ADA7; } .egr-over { fill: url(#liq-v); }
+.egr-heat { fill: var(--bg); stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.egr-vat { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-dasharray: 2 3; }
+.egr :is(.egr-gas, .egr-over) { opacity: 0; transform: translateY(-22px); transition: opacity .25s, transform .6s var(--spring); }
+.seen :is(.egr-gas, .egr-over) { opacity: 1; transform: none; }
+.legend .egr-key { width: 22px; height: 8px; border-radius: 0; background: none; border: 1.5px dashed var(--ink); vertical-align: 0; }
+@media (max-width: 600px) { .egr text { font-size: 12px; } .egr .egr-n { font-size: 14px; } }
+.egr-m-fan { animation: egr-turn 5s linear infinite; } @keyframes egr-turn { to { transform: rotate(360deg); } }

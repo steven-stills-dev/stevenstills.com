@@ -1,0 +1,24 @@
+.nn .mp-steps, .nn > .slider { margin-bottom: 14px; }
+.nn svg { display: block; overflow: visible; }
+.nn-net { width: 100%; max-width: 760px; margin-inline: auto; } .nn-plot { position: relative; }
+.nn-in { position: absolute; top: 14px; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 999px; background: var(--bg); box-shadow: 0 0 0 var(--lw, 1.5px) var(--ink); font-size: .8125rem; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+.nn-wire, .nn-out, .nn-level, .nn-tube, .nn-switch, .nn-dial circle { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.nn-tube { fill: var(--bg); }
+.nn-switch { fill: var(--bg); transition: fill .25s; } .nn-knob { fill: var(--ink); transition: transform .35s var(--spring), fill .25s; }
+.nn-on .nn-switch { fill: var(--ink); } .nn-on .nn-knob { fill: var(--bg); transform: translateX(24px); }
+.nn-off .nn-out { stroke: #A3ADA7; }
+.nn-start { fill: #C3CBC6; } .nn-adds { fill: #6F7974; } .nn-takes { fill: #fff; } .nn-total { fill: url(#liq-v); }
+.nn-adds, .nn-takes, .nn-total, .nn-level { transition: transform .5s var(--out); }
+.nn-sum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 14px; text-align: center; font-size: .8125rem; line-height: 1.35; color: var(--mute); }
+.nn-sum span, .nn-sum b { display: block; } .nn-sum span:first-child { color: var(--ink); }
+.nn-sum b { margin: 2px 0; white-space: nowrap; font-size: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.nn-desk { display: grid; grid-template-columns: 5.5rem repeat(3, minmax(0, 1fr)); gap: 12px 6px; align-items: center; justify-items: center; font-size: .8125rem; color: var(--mute); }
+.nn-desk > span { justify-self: start; } .nn-desk b { color: var(--ink); font-weight: 600; }
+.nn-dial { width: 44px; height: 44px; } .nn-dial path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; transform-origin: 22px 22px; transition: transform .7s var(--out); }
+.nn-fan text { font-size: 12px; fill: var(--mute); }
+.nn-run, .nn-tree, .nn-pick { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.nn-run { stroke: #A3ADA7; stroke-opacity: .35; } .nn-tree { stroke: var(--ink); } .nn-pick { stroke: #D2491C; }
+.nn .lc-legend { flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 14px 0 0; }
+.nn-score { margin-top: 12px; text-align: center; font-size: .875rem; color: var(--mute); } .nn-score b { color: var(--ink); font-size: 1.125rem; }
+@media (max-width: 760px) { .nn-in { padding: 7px 10px; font-size: .75rem; } .nn-sum { font-size: .75rem; } .nn-sum b { font-size: 1.0625rem; } }
+@media (max-width: 340px) { .nn-sum { font-size: .6875rem; } .nn-sum b { font-size: .9375rem; } }

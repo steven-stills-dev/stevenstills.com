@@ -1,0 +1,13 @@
+.hs-plan { margin: 0; }
+.hs-plan svg { display: block; }
+.hs-plan text { font-size: 12px; fill: var(--mute); } .hs-plan .mark { font-weight: 600; fill: var(--ink); }
+.hs-plan .off { fill: rgba(29, 36, 33, .055); }
+.hs-plan .new { fill: #B4BEB8; }
+.hs-plan .old { fill: var(--or-2); }
+.hs-plan .bill { fill: var(--ink); }
+.hs-plan .used { fill: var(--bg); stroke: var(--ink); stroke-width: var(--lw); }
+.hs-plan rect.old { transition: opacity .5s var(--out); transition-delay: calc(var(--i) * 90ms); }
+.hs-plan:not(.seen) rect.old { opacity: 0; }
+.box .hs-plan .legend { margin-top: 20px; } .hs-plan .legend i { background: #B4BEB8; } .hs-plan .legend i.old { background: var(--or-2); }
+@media (min-width: 761px) { .hs-plan text { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .hs-plan rect.old { transition: none; } }

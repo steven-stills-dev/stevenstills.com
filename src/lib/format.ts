@@ -2,7 +2,7 @@ export const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep
 
 export function fmt(n: number | null | undefined, d = 0): string {
   if (n == null || isNaN(n)) return "–";
-  return n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+  return n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
 }
 
 /** ISO date "2026-08-21" -> "21 Aug" */

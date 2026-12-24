@@ -1,0 +1,21 @@
+.tf-plot { position: relative; }
+.tf-plot svg, .tf-days svg { display: block; overflow: visible; }
+.tf-plot text { font-size: 13px; fill: var(--mute); } .tf-plot text.on { fill: var(--ink); font-weight: 600; }
+.tf-wall, .tf-bore, .tf-run { fill: none; }
+.tf-wall { stroke: var(--ink); stroke-width: calc(14px + 2 * var(--lw, 1.5px)); }
+.tf-bore { stroke: var(--bg); stroke-width: 14px; }
+.tf-tube { fill: var(--bg); stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.tf-still { fill: #C3CBC6; }
+.tf-run { stroke: var(--or-2); stroke-width: 7px; stroke-dasharray: 1; animation: tf-run .4s var(--io) both; }
+.tf-in { fill: url(#liq-v); transform-box: fill-box; transform-origin: bottom; animation: tf-in .25s var(--out) .36s both; }
+@keyframes tf-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tf-in { from { transform: scaleY(0); } to { transform: none; } }
+.tf-q { position: absolute; transform: translate(-50%, -50%); padding: 7px 14px; border-radius: 999px; background: var(--bg); box-shadow: 0 0 0 var(--lw, 1.5px) var(--ink); font-size: .8125rem; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+.tf-many .cl-line.mid { stroke: #A3ADA7; }
+@media (min-width: 761px) { .tf-many .mp-pair { grid-template-columns: 5fr 3fr; } }
+.tf-days p { font-size: .8125rem; font-weight: 600; margin-bottom: 12px; }
+.tf-days text { font-size: 12px; fill: var(--mute); }
+.tf-days rect { fill: none; stroke: #A3ADA7; stroke-width: 1px; } .tf-days rect.on { fill: #6F7974; stroke: #6F7974; }
+@media (max-width: 760px) { .tf-plot text { font-size: 12px; } .tf-q { padding: 6px 7px; font-size: .75rem; } }
+@media (max-width: 340px) { .tf-q { padding: 6px 3px; font-size: .6875rem; } }
+@media (prefers-reduced-motion: reduce) { .tf-run, .tf-in { animation: none; } }

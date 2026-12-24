@@ -1,0 +1,12 @@
+.gb-pay { margin: 0; }
+.gb-pay svg { display: block; overflow: visible; }
+.gb-pay .wire { fill: none; stroke: var(--ink); stroke-width: var(--lw); }
+.gb-pay text { font-size: 13px; fill: var(--mute); }
+.gb-pay .coin { stroke: var(--ink); stroke-width: var(--lw); transition: opacity .12s linear; transition-delay: calc(var(--i) * 40ms); }
+.gb-pay .wind .coin { fill: #C3CBC6; } .gb-pay .gas .coin { fill: url(#liq); } .gb-pay .coin.rim { fill: none; }
+.gb-pay .plant { fill: var(--bg); stroke: var(--ink); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; transition: transform calc(var(--n) * 40ms) linear 90ms; }
+.gb-pay:not(.seen) .coin { opacity: 0; } .gb-pay:not(.seen) .plant { transform: translateY(var(--h)); }
+.gb-key { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; text-align: center; }
+.ar-body .gb-key p { margin: 0; font-size: .9375rem; line-height: 1.3; color: var(--mute); }
+.gb-key b { display: block; margin-top: 4px; font-size: 1.375rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .gb-pay .coin, .gb-pay .plant { transition: none; } }

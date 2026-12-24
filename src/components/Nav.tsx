@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Linkedin, Mail } from "lucide-react";
+import { ARTICLES } from "../articles";
 
 export const MAIL = "mailto:stevenprusinskistills@proton.me";
 export const LINKEDIN = "https://www.linkedin.com/in/steven-stills";
 const LINKS = [
   { to: "/", label: "Home" },
-  { to: "/examples", label: "Examples" },
+  { to: "/articles", label: "Articles" },
   { to: "/squad", label: "Games" },
   { to: "/about", label: "About" },
 ];
@@ -14,7 +15,8 @@ const LINKS = [
 /** The floating pill at the top of every page; a raised knob slides like a drop to the page in view. */
 export default function Nav() {
   const { pathname } = useLocation();
-  const at = LINKS.findIndex((l) => (l.to === "/" ? pathname === "/" : pathname.startsWith(l.to)));
+  const path = ARTICLES.some((a) => `/${a.slug}` === pathname) ? "/articles" : pathname;   // an article sits under Articles
+  const at = LINKS.findIndex((l) => (l.to === "/" ? path === "/" : path.startsWith(l.to)));
   const well = useRef<HTMLElement>(null);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const [knob, setKnob] = useState<{ l: number; r: number; dir: number } | null>(null);

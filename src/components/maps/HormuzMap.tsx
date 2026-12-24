@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import maplibregl from "maplibre-gl";
+import { useEffect, useState } from "react";
+import type maplibregl from "maplibre-gl";
 import { fetchShips, type Ship } from "../../lib/hormuz";
 import { token } from "../../lib/format";
 import { useMapLibre } from "./useMapLibre";
@@ -28,29 +28,32 @@ function paint(map: maplibregl.Map) {
   map.setPaintProperty("ships-other", "circle-color", token("--ste-dusk", "#5E6779"));
 }
 
-/** Load the latest positions; on failure the last ones stay on the map. */
+/** Load the latest positions and say whether they came, or nothing while the map itself isn't up; on failure the last ones stay on the map. */
 async function refresh(map: maplibregl.Map) {
   const src = map.getSource("ships") as maplibregl.GeoJSONSource | undefined;
   if (!src) return;
-  try { src.setData(fc(await fetchShips())); } catch { /* leave the last positions on the map */ }
+  try { src.setData(fc(await fetchShips())); return true; } catch { return false; }
 }
 
-/** Live vessel map of the Strait of Hormuz. Tankers and LNG carriers carry the
- *  secondary accent; everything else is muted. Refreshes every minute. */
+/** Live vessel map of the Strait of Hormuz. Oil tankers and LNG carriers carry the
+ *  secondary accent; chemical and other tankers are muted. Refreshes every minute. */
 export default function HormuzMap({ preview = false }: { preview?: boolean }) {
+  const [down, setDown] = useState("");
+  const show = (came?: boolean) => { if (came !== undefined) setDown(came ? "" : "The live positions aren't loading just now."); };
   const { ref, mapRef } = useMapLibre({
     bounds: GULF,
     interactive: !preview,
-    onLoad: (map) => {
+    onFail: () => setDown("The map isn't loading just now."),
+    onLoad: (map, lib) => {
       map.addSource("ships", { type: "geojson", data: fc([]) });
       map.addLayer({
         id: "ships-other", type: "circle", source: "ships",
-        filter: ["==", ["get", "tier"], "other"],
+        filter: ["==", ["get", "tier"], "chemical"],
         paint: { "circle-radius": 2.2, "circle-opacity": 0.55 },
       });
       map.addLayer({
         id: "ships-energy", type: "circle", source: "ships",
-        filter: ["!=", ["get", "tier"], "other"],
+        filter: ["!=", ["get", "tier"], "chemical"],
         paint: { "circle-radius": ["case", ["==", ["get", "tier"], "lng"], 6, 4.5], "circle-stroke-width": 1.2 },
       });
       paint(map);
@@ -68,22 +71,23 @@ export default function HormuzMap({ preview = false }: { preview?: boolean }) {
             `<div class="r"><span>Flag</span><b>${esc(p.flag || "–")}</b></div>` +
             `<div class="r"><span>Destination</span><b>${esc(p.destination || "–")}</b></div>` +
             `<div class="r"><span>Speed</span><b>${Number(p.speed).toFixed(1)} kn</b></div>`;
-          new maplibregl.Popup({ closeButton: false, offset: 12, className: "map-popup", maxWidth: "260px" })
+          new lib.Popup({ closeButton: false, offset: 12, className: "map-popup", maxWidth: "260px" })
             .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number]).setDOMContent(el).addTo(map);
         });
       }
-      refresh(map);
+      refresh(map).then(show);
     },
   });
 
   useEffect(() => {
-    const timer = window.setInterval(() => { if (mapRef.current) refresh(mapRef.current); }, REFRESH_MS);
+    const timer = window.setInterval(() => { if (mapRef.current) refresh(mapRef.current).then(show); }, REFRESH_MS);
     return () => window.clearInterval(timer);
   }, [mapRef]);
 
   return (
     <div className="mapwrap">
       <div ref={ref} style={{ width: "100%", height: "100%" }} />
+      {down && !preview && <p className="map-down" role="status">{down}</p>}
       {!preview && <a className="map-link" href="https://hormuz.stevenstills.com" target="_blank" rel="noopener">Open the live tracker ↗</a>}
     </div>
   );

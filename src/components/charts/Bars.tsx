@@ -41,7 +41,7 @@ export default function Bars({
     <div ref={ref} className="chart-fill">
       {W > 0 && H > 0 && n > 0 && (
         <>
-          <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none"
+          <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none"
             onMouseMove={hover ? onMove : undefined} onMouseLeave={hover ? () => setHi(null) : undefined}
             style={{ display: "block", cursor: hover ? "crosshair" : undefined }}>
             {axis && <line x1={lx} y1={PTOP} x2={lx} y2={base} stroke="var(--hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
@@ -50,7 +50,7 @@ export default function Bars({
               return (
                 <g key={k}>
                   <line x1={lx - 3} y1={ty} x2={lx} y2={ty} stroke="var(--hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <text x={lx - 6} y={ty + 3} textAnchor="end" fontSize="10" fill="var(--ste-dusk)">{fmt(t, ydig)}</text>
+                  <text x={lx - 6} y={ty + 3} textAnchor="end" fontSize="12" fill="var(--ste-dusk)">{fmt(t, ydig)}</text>
                 </g>
               );
             })}
@@ -60,7 +60,7 @@ export default function Bars({
                 <g key={i}>
                   <rect x={x} y={y} width={bw} height={Math.max(bhi, 1)} rx={2} fill={ramp(i, n)} />
                   {hi === i && <rect x={x} y={y} width={bw} height={Math.max(bhi, 1)} rx={2} fill="none" stroke="var(--ste-night)" strokeWidth={1.6} />}
-                  <text x={x + bw / 2} y={base + 13} textAnchor="middle" fontSize="10" fill="var(--ste-dusk)">{d.label}</text>
+                  <text x={x + bw / 2} y={base + 13} textAnchor="middle" fontSize="12" fill="var(--ste-dusk)">{d.label}</text>
                 </g>
               );
             })}

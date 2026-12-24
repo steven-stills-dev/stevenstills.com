@@ -10,7 +10,7 @@ import { ChartTip } from "./ChartTip";
  *  `axis` draws a y-axis; `hover` + `labels` enable the tooltip. */
 export default function AreaChart({
   points, compare, ticks = [], labels, hover = true, axis = true,
-  color = "var(--ste-secondary)", unit = "", digits = 0,
+  color = "var(--or-2)", unit = "", digits = 0,
   padL = PAD_L, padR = PAD_R, yScale = 1, yMin = 0,
 }: {
   points: number[];
@@ -52,7 +52,7 @@ export default function AreaChart({
     <div ref={ref} className="chart-fill">
       {W > 0 && H > 0 && n > 1 && (
         <>
-          <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none"
+          <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none"
             onMouseMove={hover ? onMove : undefined} onMouseLeave={hover ? () => setHi(null) : undefined}
             style={{ display: "block", cursor: hover ? "crosshair" : undefined }}>
             <defs>
@@ -67,16 +67,16 @@ export default function AreaChart({
               return (
                 <g key={k}>
                   <line x1={padL - 3} y1={Y(rv)} x2={padL} y2={Y(rv)} stroke="var(--hairline)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                  <text x={padL - 6} y={Y(rv) + 3} textAnchor="end" fontSize="10.5" fill="var(--ste-dusk)">{fmt(td, ydig)}</text>
+                  <text x={padL - 6} y={Y(rv) + 3} textAnchor="end" fontSize="12" fill="var(--ste-dusk)">{fmt(td, ydig)}</text>
                 </g>
               );
             })}
             {compare && (
               <polyline points={compare.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}
-                fill="none" stroke="var(--ste-night)" strokeWidth="1.6" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" />
+                fill="none" stroke="var(--ste-night)" strokeWidth="2.25" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" />
             )}
             <path d={areaD} fill={`url(#${gid})`} />
-            <polyline points={line} fill="none" stroke="var(--ste-night)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+            <polyline points={line} fill="none" stroke="var(--ste-night)" strokeWidth="2.25" vectorEffect="non-scaling-stroke" />
             {mark && (
               <g>
                 <line x1={mark.x} y1={6} x2={mark.x} y2={H - 22} stroke="var(--ste-dusk)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
@@ -86,7 +86,7 @@ export default function AreaChart({
             {!axis && <text x={X(0)} y={Y(points[0]) - 9} fontSize="12" fontWeight="600" fill="var(--ste-midnight)">{fmt(points[0], digits)}</text>}
             {!axis && <text x={X(n - 1)} y={Y(points[n - 1]) - 9} textAnchor="end" fontSize="12" fontWeight="600" fill="var(--ste-midnight)">{fmt(points[n - 1], digits)}</text>}
             {ticks.map((t) => (
-              <text key={t.i} x={X(t.i)} y={H - 6} textAnchor="middle" fontSize="10.5" fill="var(--ste-dusk)">{t.label}</text>
+              <text key={t.i} x={X(t.i)} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--ste-dusk)">{t.label}</text>
             ))}
           </svg>
           {mark && labels && (

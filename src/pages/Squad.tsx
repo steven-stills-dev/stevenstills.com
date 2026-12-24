@@ -1,5 +1,6 @@
 import { Pour, Stage } from "../components/Liquid";
 import SquadExplainer from "../components/SquadExplainer";
+import { Fight } from "../components/TileArt";
 import { usePageMeta } from "../lib/meta";
 
 const DEMO = "https://squad.stevenstills.com";
@@ -16,15 +17,16 @@ export default function Squad() {
           <p className="lede">A two-player grid battler I'm building in Godot, inspired by classic puzzle battle games I used to play with my wife.</p>
           <div className="acts">
             <Pour href={DEMO} ext primary>Play the demo</Pour>
-            <Pour to="/">Home</Pour>
+            <Pour to="/escalation">How games escalate</Pour>
           </div>
         </div>
-        <span className="squares" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} className={i === 1 ? "on" : ""} style={{ ["--i" as string]: i }} />)}</span>
       </section>
+
+      <div className="panel dark sq-pic" data-pour><Fight /></div>
 
       <figure className="panel squad-fig" data-pour>
         <h2 className="h2">SQUAD on one page</h2>
-        <div className="well"><SquadExplainer /></div>
+        <SquadExplainer />
       </figure>
 
       <article className="panel squad-report" data-pour aria-labelledby="report-h">
