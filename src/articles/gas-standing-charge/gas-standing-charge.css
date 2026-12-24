@@ -1,0 +1,11 @@
+.gsc svg { display: block; overflow: visible; }
+.gsc text { font-size: 14px; fill: var(--ink); }
+.gsc .gsc-b { font-weight: 600; }
+.gsc .gsc-n { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.gsc-line { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.gsc-cost { stroke-dasharray: 3 5; }
+.gsc-body { fill: var(--bg); stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.gsc-liq { fill: #A3ADA7; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform .9s var(--out); }
+.gsc-mark .gsc-liq { fill: url(#liq-v); }
+.seen .gsc-liq { transform: none; }
+@media (max-width: 600px) { .gsc text { font-size: 13px; } .gsc .gsc-n { font-size: 20px; } }

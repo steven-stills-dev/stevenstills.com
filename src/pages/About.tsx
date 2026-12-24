@@ -2,7 +2,7 @@ import { Pour, Stage } from "../components/Liquid";
 import { LINKEDIN, MAIL } from "../components/Nav";
 import { usePageMeta } from "../lib/meta";
 
-/** Steven's own account of his work and how to reach him. */
+/** Steven's own account of their work and how to reach them. */
 export default function About() {
   usePageMeta("About", "I give you clean insights into your data, helping you understand your domain, de-risk your margin and open up new revenue options.");
   return (
@@ -15,6 +15,7 @@ export default function About() {
         <p>Whether you're a senior leader in an organisation who's lost track of your data stack, or a fresh start-up looking to set up your data pipeline on best principles, I've done this for companies of all sizes over the last 15 years, in full-time and contract employment. Send me a message if you'd like to talk about how I can help, or about your specific business bottlenecks.</p>
         <div className="acts">
           <Pour href={MAIL} primary>Get in touch</Pour>
+          <Pour to="/articles">Read the articles</Pour>
           <Pour href={LINKEDIN} ext>LinkedIn</Pour>
         </div>
       </section>

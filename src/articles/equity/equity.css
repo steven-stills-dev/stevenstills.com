@@ -1,0 +1,18 @@
+.eq-fig { margin: 0; } .eq-fig svg { display: block; overflow: visible; }
+.eq-fig text { font-size: 13px; fill: var(--ink); } .eq-fig .eq-name { font-size: 14px; font-weight: 600; }
+.eq-two { display: flex; flex-wrap: wrap; gap: 28px 56px; }
+.eq-line, .eq-level { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.eq-level { stroke: var(--ste-secondary); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s var(--io) 1.5s; } .seen .eq-level { stroke-dashoffset: 0; }
+.eq-water { fill: #A3ADA7; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); }
+.seen .eq-water { transform: none; animation: eq-pour 1.2s var(--io) backwards; } .seen .eq-water.share { animation: eq-share 1.6s var(--io) backwards; }
+@keyframes eq-pour { from { transform: scaleY(0); } }
+@keyframes eq-share { 0% { transform: scaleY(0); } 50%, 60% { transform: scaleY(var(--even)); } }
+.eq-staff { display: grid; grid-template-columns: 130px var(--each) var(--each); gap: 20px 48px; justify-content: center; padding-bottom: 8px; }
+.eq-row { display: contents; } .eq-row > span { align-self: center; font-size: 14px; font-weight: 600; }
+.eq-h { font-size: 13px; font-weight: 400; color: var(--mute); } .eq-first { grid-column: 2; }
+.eq-dots { fill: none; stroke: #B4BDB8; stroke-linecap: round; } .eq-dots.ink { stroke: var(--ink); } .eq-dots.mark { stroke: var(--ste-secondary); }
+.eq-out { translate: 0 var(--back); opacity: 0; transition: translate 1s var(--out) .3s, opacity .4s .3s; } .seen .eq-out { translate: none; opacity: 1; }
+.eq-staff.narrow { grid-template-columns: var(--each) var(--each); gap: 6px 22px; } .narrow .eq-first { grid-column: 1; }
+.narrow .eq-row > span { grid-column: 1 / -1; margin-top: 14px; }
+.eq-m-ball { animation: eq-settle 7s var(--io) infinite; }
+@keyframes eq-settle { 0%, 62%, 100% { transform: none; } 14% { transform: translateX(16px) rotate(26deg); } 30% { transform: translateX(-10px) rotate(-16deg); } 46% { transform: translateX(4px) rotate(6deg); } }

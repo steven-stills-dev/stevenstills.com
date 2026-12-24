@@ -26,13 +26,14 @@ GitHub Pages. Repo settings: Pages source = GitHub Actions; custom domain from
 ```
 index.html                 app shell
 src/main.tsx, App.tsx      entry and routes
-src/styles.css             tokens and all styling
-src/lib/                   Hormuz API client, helpers
-src/components/            Nav, Layout, Box, Thumb, Article, AboutHero
-src/components/charts/     AreaChart, LineChart, PillBars, ChartTip, geom
-src/components/maps/       UKMap, HormuzMap, useMapLibre, uk-geo
-src/pages/                 Home and About
-public/img/                photos
+src/ui.css, styles.css     tokens and styling
+src/pages/                 Home, Articles, About and Squad
+src/articles/<slug>/       one folder per article: details, text and figures, picture
+src/components/            page shell, panels, cards, motion
+src/components/charts/     charts shared by the articles
+src/components/maps/       UK map and the live Hormuz map
+src/lib/, src/data/        helpers and shared data
+scripts/                   data preparation, checks, link previews
+public/                    photos, link previews, custom domain (CNAME)
 archive/                   retired articles with their data, images and scripts; not built or deployed
-public/CNAME               custom domain
 ```

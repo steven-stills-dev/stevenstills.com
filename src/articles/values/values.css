@@ -1,0 +1,12 @@
+.va-fig { margin: 0; } .va-fig svg { display: block; overflow: visible; }
+.va-fig text { font-size: 13px; fill: var(--mute); } .va-fig .va-who { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.va-line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.va-liq { fill: #A3ADA7; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform 1.8s var(--io); } .va-liq.mark { fill: url(#liq-v); }
+.seen .va-liq { transform: none; }
+.va-cord { --c: #A3ADA7; } .va-cord.ink { --c: var(--ink); } .va-cord.mark { --c: var(--ste-secondary); }
+.va-coil { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1.03 1.1; stroke-dashoffset: 1.03; transition: stroke-dashoffset 2s var(--io); }   /* a touch over 1: browsers measure curves slightly short */
+.va-set { fill: var(--c); }
+.va-cord > g { transition: translate 2s var(--io); translate: var(--len) 0; }
+.seen .va-coil { stroke-dashoffset: 0; } .seen .va-cord > g { translate: none; }
+.va-m-say { animation: va-say 4.8s var(--io) infinite; }
+@keyframes va-say { 0%, 30%, 100% { transform: none; } 12% { transform: scale(1.07); } 20% { transform: scale(.98); } }

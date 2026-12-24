@@ -1,0 +1,14 @@
+.gb svg { display: block; overflow: visible; }
+.gb figure:not(.cloud) text { font-size: 12px; fill: var(--mute); } .gb figure:not(.cloud) text.on { fill: var(--ink); font-weight: 600; }
+.gb-tube { fill: var(--bg); stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.gb-so-far { fill: #C3CBC6; } .gb-miss { fill: var(--or-2); }
+.gb-so-far, .gb-miss { transition: transform .7s var(--out); }
+.gb-mark { stroke: var(--ink); stroke-width: 2.25; stroke-linecap: round; }
+.gb-hold { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-linejoin: round; }
+.gb .lc-legend { flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 14px 0 0; }
+.gb .lc-legend .mid i { background: #C3CBC6; }
+.gb .lc-legend .gb-key i { height: 7px; border: solid var(--ink); border-width: var(--lw, 1.5px) var(--lw, 1.5px) 0; border-radius: 0; }
+.gb-seen, .gb-after { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.gb-seen { stroke: #6F7974; } .gb-after { stroke: var(--ink); }
+.gb-ball { fill: url(#liq); transition: transform .4s var(--out); }
+.gb-score { margin-top: 12px; text-align: center; font-size: .875rem; color: var(--mute); } .gb-score b { color: var(--ink); font-size: 1.125rem; }

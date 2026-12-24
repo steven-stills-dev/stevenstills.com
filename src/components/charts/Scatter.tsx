@@ -47,11 +47,11 @@ export default function Scatter({
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" role="img" aria-label={label}
             onMouseMove={onMove} onMouseLeave={() => setHi(null)} style={{ display: "block" }}>
             <line x1={PAD_L} y1={Y(yb)} x2={PAD_L} y2={Y(ya)} stroke="var(--hairline)" />
-            {yt.map((t) => <text key={t} x={PAD_L - 6} y={Y(t) + 3} textAnchor="end" fontSize="10.5" fill="var(--ste-dusk)">{fmt(t, yd)}</text>)}
-            {xt.map((t) => <text key={t} x={X(t)} y={H - 6} textAnchor="middle" fontSize="10.5" fill="var(--ste-dusk)">{fmt(t, xd)}</text>)}
+            {yt.map((t) => <text key={t} x={PAD_L - 6} y={Y(t) + 3} textAnchor="end" fontSize="12" fill="var(--ste-dusk)">{fmt(t, yd)}</text>)}
+            {xt.map((t) => <text key={t} x={X(t)} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--ste-dusk)">{fmt(t, xd)}</text>)}
             {points.map((q, i) => !q.hi && <circle key={i} cx={X(q.x)} cy={Y(q.y)} r={r} fill="var(--ste-secondary)" fillOpacity="0.4" />)}
             {band && <path d={band} fill="var(--ste-night)" fillOpacity="0.14" />}
-            {fit && <path d={fit.map((f, i) => `${i ? "L" : "M"}${X(f.x).toFixed(1)},${Y(f.y).toFixed(1)}`).join("")} fill="none" stroke="var(--ste-night)" strokeWidth="1.8" />}
+            {fit && <path d={fit.map((f, i) => `${i ? "L" : "M"}${X(f.x).toFixed(1)},${Y(f.y).toFixed(1)}`).join("")} fill="none" stroke="var(--ste-night)" strokeWidth="2.25" />}
             {points.map((q, i) => q.hi && <circle key={i} cx={X(q.x)} cy={Y(q.y)} r={r + 1} fill="var(--ste-night)" />)}
             {p && <circle cx={X(p.x)} cy={Y(p.y)} r={r + 2.5} fill="none" stroke="var(--ste-night)" strokeWidth="1.4" />}
           </svg>

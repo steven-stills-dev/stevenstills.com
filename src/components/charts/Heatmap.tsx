@@ -4,8 +4,8 @@ import { useSize } from "../../lib/useSize";
 import { ChartTip } from "./ChartTip";
 
 /** Matrix heat map: rows down, columns across, sized to the container.
- *  Sequential by default (page white to cobalt). With `diverge`, values run from the alert red
- *  below `mid` through white to cobalt above it. The legend states the fixed scale ends. */
+ *  Sequential by default (surface to orange). With `diverge`, values run from the alert red
+ *  below `mid` through the surface to orange above it. The legend states the fixed scale ends. */
 export default function Heatmap({
   rows, cols, values, unit = "", digits = 0, domain, diverge = false, mid = 0, colEvery = 1, rowW = 44, label,
 }: {
@@ -36,7 +36,7 @@ export default function Heatmap({
             <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" role="img" aria-label={label} onMouseLeave={() => setHi(null)} style={{ display: "block" }}>
               {rows.map((rl, r) => (
                 <g key={rl}>
-                  <text x={rowW - 6} y={r * ch + ch / 2 + 3.5} textAnchor="end" fontSize="10.5" fill="var(--ste-dusk)">{rl}</text>
+                  <text x={rowW - 6} y={r * ch + ch / 2 + 3.5} textAnchor="end" fontSize="12" fill="var(--ste-dusk)">{rl}</text>
                   {cols.map((_, c) => (
                     <rect key={c} x={rowW + c * cw} y={r * ch} width={cw + 0.5} height={ch + 0.5} fill={fill(values[r][c])}
                       stroke={hi?.r === r && hi.c === c ? "var(--ste-night)" : "none"} onMouseEnter={() => setHi({ r, c })} />
@@ -44,7 +44,7 @@ export default function Heatmap({
                 </g>
               ))}
               {cols.map((cl, c) => c % colEvery === 0 && (
-                <text key={cl} x={rowW + c * cw + cw / 2} y={H - 6} textAnchor="middle" fontSize="10.5" fill="var(--ste-dusk)">{cl}</text>
+                <text key={cl} x={rowW + c * cw + cw / 2} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--ste-dusk)">{cl}</text>
               ))}
             </svg>
             {hi && v != null && <ChartTip x={rowW + hi.c * cw + cw / 2} y={hi.r * ch} cw={W} title={`${rows[hi.r]} · ${cols[hi.c]}`} value={`${fmt(v, digits)}${unit ? " " + unit : ""}`} />}

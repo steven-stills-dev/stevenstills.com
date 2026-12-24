@@ -1,15 +1,14 @@
-"""Build src/data/seasonal-normal-MM-DD.json: the UK hourly temperature normal for one calendar day, by decade.
+"""Build src/articles/seasonal-normal/data.json: the UK's normal temperature in mid-January and mid-July, by decade.
 
-Run: uv run scripts/seasonal-normal/build.py [MM-DD]
+Run: uv run scripts/seasonal-normal/build.py
 
 ERA5 hourly 2 m temperature (Open-Meteo archive, from 1940) at one population centre per UK ITL1 region,
-weighted by ONS mid-2024 population (Nomis). Each decade's normal is the mean, hour by hour, of every day
-within WINDOW days of the chosen date in that decade. Times are GMT.
+weighted by ONS mid-2024 population (Nomis). Each decade's normal is the mean of every hour within WINDOW
+days of 15 January or 15 July in that decade. Times are GMT.
 """
 import csv
 import io
 import json
-import sys
 import time
 import urllib.request
 from collections import defaultdict
@@ -18,9 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path(__file__).resolve().parent / "cache"
-DAY = sys.argv[1] if len(sys.argv) > 1 else "01-15"
-OUT = ROOT / f"src/data/seasonal-normal-{DAY}.json"
-WINDOW = 7  # days either side of DAY
+OUT = ROOT / "src/articles/seasonal-normal/data.json"
+WINDOW = 7  # days either side
 FIRST, LAST = 1940, 2026
 
 # One population centre per ITL1 region (latitude, longitude), in Nomis order.
@@ -41,6 +39,7 @@ def get(url, name):
                 body = r.read().decode()
             CACHE.mkdir(exist_ok=True)
             path.write_text(body)
+            time.sleep(0.4)
             return body
         except Exception as e:  # the archive API has a per-minute quota
             wait = 20 * (attempt + 1)
@@ -49,43 +48,30 @@ def get(url, name):
     raise RuntimeError(f"failed: {url}")
 
 
+def normals(month, weights):
+    """Return {decade: mean temperature} for the days around the 15th of month."""
+    lat, lon = (",".join(str(p[i]) for p in POINTS) for i in (0, 1))
+    temps = defaultdict(list)
+    for year in range(FIRST, LAST + 1):
+        mid = date(year, month, 15)
+        url = (f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={mid - timedelta(days=WINDOW)}"
+               f"&end_date={mid + timedelta(days=WINDOW)}&hourly=temperature_2m&models=era5&timezone=GMT")
+        series = [d["hourly"]["temperature_2m"] for d in json.loads(get(url, f"{month:02d}-15-{year}.json"))]
+        assert len(series) == len(weights) and {len(s) for s in series} == {24 * (2 * WINDOW + 1)}, year
+        temps[year // 10 * 10] += [sum(w * v for w, v in zip(weights, hour)) for hour in zip(*series) if None not in hour]
+    return {d: sum(t) / len(t) for d, t in temps.items()}
+
+
 def main():
-    """Fetch each year's window, weight the regions and average each hour within each decade."""
+    """Weight the regions, average each decade, and add the normal for 1990 to 2019."""
     pop = [float(r["OBS_VALUE"]) for r in csv.DictReader(io.StringIO(get(NOMIS, "nomis.csv")))]
     assert len(pop) == len(POINTS), pop
     weights = [p / sum(pop) for p in pop]
-    lat = ",".join(str(p[0]) for p in POINTS)
-    lon = ",".join(str(p[1]) for p in POINTS)
-    month, day = map(int, DAY.split("-"))
-    sums, counts = defaultdict(lambda: [0.0] * 24), defaultdict(int)
-    for year in range(FIRST, LAST + 1):
-        mid = date(year, month, day)
-        start, end = mid - timedelta(days=WINDOW), mid + timedelta(days=WINDOW)
-        if start < date(FIRST, 1, 1) or end > date(2026, 11, 15):
-            start, end = max(start, date(FIRST, 1, 1)), min(end, date(2026, 11, 15))
-            if start > end:
-                continue
-        url = (f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={start}"
-               f"&end_date={end}&hourly=temperature_2m&models=era5&timezone=GMT")
-        data = json.loads(get(url, f"{DAY}-{year}.json"))
-        series = [d["hourly"]["temperature_2m"] for d in data]
-        hours = len(series[0])
-        assert hours % 24 == 0 and all(len(s) == hours for s in series)
-        decade = year // 10 * 10
-        for i in range(hours):
-            vals = [s[i] for s in series]
-            if any(v is None for v in vals):
-                continue
-            sums[decade][i % 24] += sum(w * v for w, v in zip(weights, vals))
-            if i % 24 == 0:
-                counts[decade] += 1
-        time.sleep(0.4)
-    decades = [{"decade": d, "days": counts[d], "temp": [round(v / counts[d], 2) for v in sums[d]]} for d in sorted(sums)]
-    for d in decades:
-        assert len(d["temp"]) == 24 and -20 < min(d["temp"]) and max(d["temp"]) < 40, d
-        print(d["decade"], d["days"], round(sum(d["temp"]) / 24, 2), d["temp"][:3])
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"day": DAY, "window": WINDOW, "unit": "°C", "decades": decades}))
+    jan, jul = normals(1, weights), normals(7, weights)
+    assert [round(x, 1) for x in (jan[1940], jan[2000], jan[2020], jul[1960], jul[2020])] == [2.8, 6.0, 4.6, 15.5, 18.3]
+    normal = {k: round(sum(m[d] for d in (1990, 2000, 2010)) / 3, 2) for k, m in (("jan", jan), ("jul", jul))}
+    OUT.write_text(json.dumps({"decades": [{"decade": d, "jan": round(jan[d], 2), "jul": round(jul[d], 2)} for d in jan], "normal": normal}) + "\n")
+    print(OUT.read_text())
 
 
 if __name__ == "__main__":

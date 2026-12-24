@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 /** Flat grey figure panel with a title row. `h` pins a pixel height (for
  *  charts in scrolling pages). */
 export default function Box({
-  title, sub, h, className, children,
+  title, sub, h, className, alt, children,
 }: {
   title?: string;
   sub?: string;
   h?: number;
   className?: string;
+  /** What the figure shows, for a screen reader. */
+  alt?: string;
   children: ReactNode;
 }) {
   return (
@@ -19,7 +21,7 @@ export default function Box({
           {sub && <span className="sub">{sub}</span>}
         </div>
       )}
-      <div className="box-body">{children}</div>
+      <div className="box-body">{children}{alt && <p className="sr-only">{alt}</p>}</div>
     </div>
   );
 }

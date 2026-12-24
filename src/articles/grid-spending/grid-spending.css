@@ -1,0 +1,7 @@
+.gs-fig svg { display: block; overflow: visible; }
+.gs-fig text { font-size: 15px; fill: var(--ink); }
+.gs-fig .b { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.gs-line { stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.gs-soil { fill: #CFD6D1; }
+.gs-pipe { fill: #F1F4F2; }
+@media (max-width: 600px) { .gs-fig text { font-size: 14px; } .gs-fig .b { font-size: 18px; } }

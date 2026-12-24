@@ -1,0 +1,9 @@
+.bs svg { display: block; overflow: visible; }
+.bs text { font-size: 13px; fill: var(--ink); }
+.bs .bs-b { font-weight: 600; }
+.bs .bs-n { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.bs-line { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-linejoin: round; }
+.bs-level { fill: none; stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-dasharray: 3 5; }
+.bs-dot { fill: var(--bg); stroke: var(--ink); stroke-width: var(--lw, 1.5px); }
+.bs-fill { fill: url(#liq-v); transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform .9s var(--out) .15s; }
+.seen .bs-fill { transform: none; }

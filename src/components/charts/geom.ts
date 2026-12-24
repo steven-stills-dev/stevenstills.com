@@ -1,7 +1,7 @@
 // Shared plot geometry. Charts reserve the same left gutter for the y-axis and
 // the same right inset, so stacked charts align on x.
 export const PAD_L = 46;
-export const PAD_R = 14;
+export const PAD_R = 20;
 
 /** Round a value up to a clean axis maximum (1/2/2.5/5/10 × 10^n). */
 export function niceMax(v: number): number {
@@ -50,7 +50,7 @@ export function ticksFrom(lo: number, hi: number): number[] {
  *  Night is kept for the highlighted line (latest, average) drawn alongside. */
 export function ramp(k: number, n: number): string {
   const p = n > 1 ? Math.round((k / (n - 1)) * 100) : 100;
-  return `color-mix(in srgb, var(--ste-secondary) ${p}%, var(--ste-primary))`;
+  return `color-mix(in srgb, var(--ste-secondary) ${p}%, #EDB199)`;
 }
 
 /** Clean ticks spanning lo..hi where lo may be below zero; zero is always a tick. */

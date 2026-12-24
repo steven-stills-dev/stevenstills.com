@@ -1,0 +1,16 @@
+/* controls and score tubes shared by the three tree, boosting and network articles */
+.mp-steps input, .mp-ctl .slider input { min-height: 44px; }
+.mp-steps b { min-width: 3.25rem; }
+.mp-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-bottom: 14px; }
+.mp-ctl .slider { flex: 1 1 260px; min-width: 0; margin: 0; }
+.mp-chips { display: flex; gap: 8px; }
+.mp-chips .chip { height: 44px; padding: 0 16px; }
+.mp-scores, .mp-scores dl { display: grid; gap: 8px; } .mp-scores { max-width: 34rem; width: 100%; margin: 22px auto 0; font-size: .8125rem; color: var(--mute); }
+.mp-scores .mp-what { margin: 0; color: var(--ink); font-weight: 600; }
+.mp-scores dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 2.25rem; gap: 12px; align-items: center; }
+.mp-scores dd { height: 18px; border-radius: 999px; box-shadow: var(--inset); padding: 4px; }
+.mp-scores dd i { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: #6F7974; transition: width .5s var(--out); }
+.mp-scores dd.mp-n { height: auto; padding: 0; box-shadow: none; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mp-pair { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; align-items: center; }
+@media (max-width: 900px) { .mp-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .mp-ctl { position: sticky; top: 75px; z-index: 2; padding: 8px 0; background: var(--bg); } .mp-ctl .slider { position: static; padding: 0; } .mp-chips { width: 100%; } .mp-chips .chip { flex: 1; justify-content: center; } }
