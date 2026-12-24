@@ -53,7 +53,7 @@ function Vis({ v, x }: { v: Visual; x: Example }) {
         <Tank level={0.6} tide /><span className="tide-zero"><span>£0</span></span>
       </div>
     );
-    case "gather": return <Blobs variant="gather" label="Small drops of orange liquid running together into one" />;
+    case "gather": return <Blobs label="Small drops of orange liquid running together into one" />;
     case "dial": return <Dial label="A dial whose hand sweeps a full day" />;
     case "battery": return (
       <div className="well"><h2 className="h2">Average Price by Hour</h2><BatteryAnim prices={data.spread.by_hour} label={`A battery charging through the cheap hours and discharging into the dear evening hours of an average 2025 day; ${x.chartTitle.toLowerCase()} is charted below.`} /></div>

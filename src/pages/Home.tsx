@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { Blobs, Pour, Ring, Stage, Tank } from "../components/Liquid";
+import { Pour, Stage } from "../components/Liquid";
+import { Fight, Pages, Timeline, Watch } from "../components/TileArt";
 import { LINKEDIN, MAIL } from "../components/Nav";
 import { usePageMeta } from "../lib/meta";
 
@@ -27,25 +28,25 @@ export default function Home() {
       </figure>
 
       <Link to="/about" className="panel tile t-lead" data-pour>
-        <Tank level={9 / 15} />   {/* years leading teams, of fifteen in the work */}
         <span className="tile-t">Leading technical teams</span>
+        <Timeline />
         <span><span className="tile-s">since</span><br /><span className="tile-n">2017</span></span>
       </Link>
 
       <Link to="/about" className="panel tile t-data" data-pour>
         <span className="tile-t">Data and design</span>
-        <Ring share={1}><b>15</b><span>years</span></Ring>
+        <Watch n={15} unit="years" />
         <span className="tile-s">full-time and contract</span>
       </Link>
 
       <Link to="/examples" className="panel tile dark t-ex" data-pour>
-        <Blobs />
+        <Pages />
         <span className="tile-go" aria-hidden="true"><ArrowUpRight /></span>
         <span className="tile-cap"><span className="tile-t">Examples</span><br /><span className="tile-s">Batteries, flexibility, forecasting</span></span>
       </Link>
 
       <Link to="/squad" className="panel tile t-games" data-pour>
-        <span className="squares" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i} className={i === 2 ? "on" : ""} style={{ ["--i" as string]: i }} />)}</span>
+        <Fight />
         <span><span className="tile-t">My games</span><br /><span className="tile-s">SQUAD, a grid battler</span></span>
       </Link>
     </Stage>
