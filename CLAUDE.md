@@ -27,6 +27,9 @@ npm run build      # tsc --noEmit && vite build && scripts/prerender-meta.mjs ->
 uv run scripts/leak_scan.py src public scripts index.html   # names that must never be published; run before every commit
 uv run scripts/style_scan.py src/articles/<slug>/Page.tsx src/articles/<slug>/meta.ts   # wording Steven rejects
 uv run --with playwright scripts/og_images.py [slug ...]    # link-preview images, with the dev server running
+uv run --with playwright scripts/shoot.py <path> [width ...]   # a page and each of its figures in Chrome, into review/
+uv run --with playwright scripts/labels.py http://localhost:5173 1440,390,320 [slug ...]   # labels that touch or leave their frame
+node scripts/squad/build.ts       # the numbers, boards and colours in the two pages about SQUAD, from the game's own rules
 ```
 
 Push to `main` deploys via `.github/workflows/deploy.yml`.
@@ -41,9 +44,10 @@ Push to `main` deploys via `.github/workflows/deploy.yml`.
 - `/` first screen: hero beside the photo, then four tiles (leadership, data, articles, games), each named at the top with
   an arrow at the bottom right. The leadership tile opens Personal Reflections. Below them, the seven latest articles, led
   by the newest one that isn't about an app or a game. No tags, chips or numbers in the hero: Steven had them removed.
-- `/articles` every article in its section. `/<slug>` one article. `/about` (Steven's paragraphs, verbatim). `/squad` (the
-  game, copy verbatim; the game itself has its own repo and is served at https://squad.stevenstills.com). `/examples`
-  addresses redirect to the articles that replaced them. Any other address says there's no page there.
+- `/articles` every article in its section. `/<slug>` one article. `/about` (Steven's paragraphs, verbatim). `/squad` says what
+  the game is and has a board to practise on (the line under its title is Steven's, verbatim), and `/game-mechanics` is the
+  article "Building game mechanics that scale well" (Steven's title, verbatim), with SQUAD as its example. `/examples` and
+  `/escalation` addresses redirect to the articles that replaced them. Any other address says there's no page there.
 - `src/App.tsx` gives each address its own error boundary and Suspense, so a tap answers at once and a page whose file
   can't be fetched says so under the header. `Arrive` runs once a page is really here: it moves the keyboard to `<main>`,
   or to the section asked for, and Back, Forward or a reload returns to the same place and the link that was followed.
@@ -69,9 +73,44 @@ Steven asked for the articles back: "it turns out I really like writing and twea
 - Voice: first person, plain, reflective, UK English. Use /reflective first, then /humanizer, /columnist and /markc.
   Every anecdote must be Steven's own, one per article, with no employer or colleague named; ask when there is none.
   Text Steven supplies gets spelling fixes only. Leadership pieces credit Steven's mentor, Ali Archbold, with a link.
+- Titles and headings only say what is explained, as a plain phrase: "How to scale threat", "How a linear regression works".
+  Never a claim, a teaser or half an argument. No paragraph opens on a short sentence.
 - "someone, anyone, everyone", never "somebody". "TV", never "telly". No em dashes.
 - Fact-check every claim. Compare only the same kind of quantity in the same unit, give every number a source, claim a
   cause only where it is shown, and cut what cannot be repaired from the evidence.
+
+### Adding an article
+
+1. Ask Steven for the question it answers, an anecdote and any words of their own. Those words go in whole, and no memory or
+   feeling is ever made up.
+2. Do the sums first. The script goes in `scripts/<slug>/` and writes a small file beside the article. List every number with its
+   source, its unit and what it is per.
+3. Copy the folder nearest in shape: `day-ahead-accuracy` for one chart and a few paragraphs, `probability` for a method,
+   `coaching` for leadership, `game-mechanics` for things to play with. Then write its `meta.ts`, `Page.tsx` and `Art.tsx`.
+4. Write two or three versions of the words, and have a fresh pair of eyes judge them before the page is built.
+5. Let the reader move something in most figures. Each one works by touch and by keyboard, and shows its finished state when
+   motion is reduced.
+6. Run the style scan, the leak scan and `npm run build`. Then run `shoot.py` and look at every picture it takes, and run
+   `labels.py`.
+7. Run `og_images.py <slug>` for the picture people see when it is shared.
+8. There are 30 live, so ask which one makes way. Move it to `archive/`, and send its address on in both `src/App.tsx` and
+   `scripts/prerender-meta.mjs`.
+
+## Games
+
+SQUAD is Steven's Godot game rebuilt for the browser. It has a repo of its own, checked out beside this one as `../squad`, and is
+served at https://squad.stevenstills.com. That repo's `CLAUDE.md` says how to change the game and how to bring another Godot game
+over in the same style. On this side:
+
+- After any change to the game, publish it, then run `node scripts/squad/build.ts` here. It reads the rules from `../squad`,
+  replays the fights and writes every number, board and colour the two pages use. It prints REWRITE beside any sentence that has
+  stopped being true.
+- `src/components/squad/Parts.tsx` draws a unit, an attack, a wall, a health tube and a board in any of the game's themes. Draw
+  the game the way it looks: photograph the real thing first. The reader's attacks are always orange and the enemy is blue, except
+  in the figure that shows the themes.
+- A new game gets the same two pages: what it is, with something to try, and an article about one idea from building it that a
+  reader can use elsewhere. Steven turned down "Designing SQUAD" as a title, so ask which idea it is and use their words for it.
+- The header's Games link opens `/squad` while there is only one. A second game needs a `/games` page that lists both.
 
 ## Look (liquid, 21 December 2026)
 
@@ -133,5 +172,6 @@ a `meta.ts` and an `Art.tsx`, and use the shell in `Article.tsx`.
   command with `GH_TOKEN=$(gh auth token -u steven-stills-dev)` and check `git config user.email` first (global CLAUDE.md,
   section 0).
 - `npm run build` must pass (tsc strict) and the leak scan must be clean before any commit.
+- Check pages in Chrome, which is what Steven uses: 1440, 390 and 320 wide, by mouse and by keyboard, and once with reduced motion.
 - No AI attribution in commits. Confirm every commit message with Steven first, unless they asked for /git-afk.
 - Nothing conversational on a rendered page. Contact is email plus LinkedIn only.

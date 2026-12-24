@@ -122,6 +122,7 @@ export default function App() {
               <Route path="/squad" element={<Squad />} />
               <Route path="/examples" element={<Navigate to="/articles" replace />} />
               <Route path="/examples/:slug" element={<OldExample />} />
+              <Route path="/escalation" element={<Navigate to="/game-mechanics" replace />} />
               <Route path="/:slug" element={<ArticleRoute />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

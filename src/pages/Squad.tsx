@@ -1,49 +1,56 @@
+import { Link } from "react-router-dom";
+import { Section, Wide } from "../components/Article";
 import { Pour, Stage } from "../components/Liquid";
-import SquadExplainer from "../components/SquadExplainer";
+import Foes from "../components/squad/Foes";
+import { Paints } from "../components/squad/Parts";
+import Practice from "../components/squad/Practice";
+import { ARMY, HEALTH } from "../components/squad/rules";
+import Sizes from "../components/squad/Sizes";
 import { Fight } from "../components/TileArt";
 import { usePageMeta } from "../lib/meta";
 
 const DEMO = "https://squad.stevenstills.com";
 
-/** SQUAD, Steven's grid battler: the game on one image and the principles it is built on. */
+/** SQUAD, Steven's grid battler: what it is, how a turn goes, the units and the fights. */
 export default function Squad() {
   usePageMeta("SQUAD", "A two-player grid battler I'm building in Godot, inspired by classic puzzle battle games I used to play with my wife.");
   return (
     <Stage className="page squad">
+      <Paints />
       <section className="panel squad-hero" data-pour>
         <div>
           <p className="small">My games</p>
           <h1 className="h1">SQUAD</h1>
           <p className="lede">A two-player grid battler I'm building in Godot, inspired by classic puzzle battle games I used to play with my wife.</p>
           <div className="acts">
-            <Pour href={DEMO} ext primary>Play the demo</Pour>
-            <Pour to="/escalation">How games escalate</Pour>
+            <Pour href={DEMO} ext primary>Play SQUAD</Pour>
+            <Pour to="/game-mechanics">How I built it</Pour>
           </div>
         </div>
       </section>
 
       <div className="panel dark sq-pic" data-pour><Fight /></div>
 
-      <figure className="panel squad-fig" data-pour>
-        <h2 className="h2">SQUAD on one page</h2>
-        <SquadExplainer />
-      </figure>
+      <article className="panel ar-body" data-pour>
+        <Section title="What SQUAD is" />
+        <p>SQUAD is a battle game where you take turns, and the name is short for Squares Queue Up And Destroy. In a normal duel each side has {HEALTH} points of health and an army of circles, squares and triangles, which the game calls units, and you win by getting the other side's health down to nothing first. You can play against the computer or with someone else on the same screen.</p>
 
-      <article className="panel squad-report" data-pour aria-labelledby="report-h">
-        <h2 id="report-h" className="h2">How I built it</h2>
+        <Section title="How to take a turn" />
+        <p>You get up to three moves a turn, and a move is picking up the unit at the back of one row, the end away from the enemy, and putting it down at the back of another. Three of the same shape one behind the other start an attack, which counts down for two or three turns, getting stronger each turn, and then fires. Three next to each other, one in each row, build a wall to block what's coming. Attacks of the same shape that fire on the same turn link up and hit harder.</p>
+        <p>Try an attack, a wall, a link and an elite (a bigger unit, two spaces long) on this small board.</p>
+        <Wide><Practice /></Wide>
 
-        <h3>Paring it back to squares</h3>
-        <p>Since May I've built this game several times over: first a puzzle battler in Godot, then in October a version with 24 armies and three levels, which I tried in a dark cel look and then a naive style. At the start of November I pared it back to squares so I could get the fights right before any art went in. It's made for two people on one screen, the way my wife and I played puzzle battle games, or one player against the computer. Every unit is a coloured square with an ink outline and two dot eyes, because a well animated simple shape beats a poorly animated complex shape, so the time I'd have spent drawing went into how the squares move.</p>
+        <Section title="How the three sizes of unit compare" />
+        <p>Units come in three sizes: a basic takes up one space, an elite two and a mega four. An elite won't attack until it has two basics of its own shape behind it, and a mega needs four. Three basic circles do {ARMY.basic[0][1]} points of damage after two turns, and one mega does {ARMY.mega[0][1]} after five, enough to finish a duel twice over. Move the slider to watch each size fill up and fire.</p>
+        <Wide><Sizes /></Wide>
 
-        <h3>Playing a turn</h3>
-        <p>Each side has an 8 by 7 board facing the other across the middle. On your turn you lift the back unit of a row and drop it on another. Three of one colour in a row start an attack that counts down and then fires, and three side by side build a wall to block what's coming. Attacks of one colour that fire on the same turn link for up to 2.5 times the power, so the skill is lining up a volley while walling off theirs. Elites take two squares and megas four, and the four armies trade speed for power: the fast ones charge in fewer turns and hit softer.</p>
+        <Section title="Who you fight" />
+        <p>There are seven fights: a tutorial, a duel, four bosses (one big enemy each) and the Demon King's army. You fight the Giant and Mother Shipton with one army, the Colossus and the Hydra with two and the Demon King with four. A friend can play one of the extra armies and the computer plays the rest. Pick any fight below to see who's in it.</p>
+        <Wide><Foes /></Wide>
 
-        <h3>Making every press answer</h3>
-        <p>The rules engine settles a move instantly, which is right for testing, but on screen the board would jump straight to the answer and you'd miss what happened. So the battle screen replays each event in order and waits for it to finish before taking input. It's important to give these animations weight for the game to feel grounded, so an attack is a body that marches, leaps or blasts across the middle and stops against every unit in its way, with shake, freeze and sparks scaled to the damage. Shake on every action makes people feel sick and hides the hits that matter, so feedback comes in tiers: a refused press shakes the cursor, a hit flashes with a number, and a hero hit freezes the screen for 0.08 seconds.</p>
-        <p>There was always too much text on the screen, too much info not needed. This is a game not a book. So idle units carry no numbers, stats show only while you hold a button and key prompts are off by default. The tutorial is one scripted fight of seven turns, where a ghost square shows the next move instead of a page of rules.</p>
-
-        <h3>Keeping it fair and short</h3>
-        <p>Under no circumstances should any action except intentional deleting or an attack from the enemy ever delete a unit. That became a rule after a 2 by 2 mega got pushed back in both its rows and knocked the units behind it off the grid, and now the board checks after every change, though one last-resort overflow can still drop the unit at the back. I tuned match length by simulating 30 battles for every army pairing. At 100 health a hero a typical match ran 17 minutes, which is too long, and doubling unit and wall power brought it to 10.7 minutes with the first player winning 58% of the time. Those minutes assume 8 seconds an action, which I haven't timed with real players yet.</p>
+        <Section title="How I made it" />
+        <p>Since May I've built this game several times over, and at the start of November I pared it back to squares so I could get the fights right before any art went in. The circles and triangles came later, and I've kept all the shapes simple because a well animated simple shape beats a poorly animated complex shape.</p>
+        <p>I build SQUAD in Godot, a free tool for making games, and in December I rebuilt it for the browser as well, so it opens on a phone or a laptop with nothing to install. I've also written about <Link to="/game-mechanics">building game mechanics that scale well</Link>, using SQUAD as the example.</p>
       </article>
     </Stage>
   );
