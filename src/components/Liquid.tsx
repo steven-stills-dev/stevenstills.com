@@ -28,6 +28,10 @@ export function GooDefs() {
           <feComposite in2="ring" operator="in" result="line" />
           <feMerge><feMergeNode in="goo" /><feMergeNode in="line" /></feMerge>
         </filter>
+        <filter id="goo-s" x="-20%" y="-60%" width="140%" height="220%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="b" />
+          <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+        </filter>
         <filter id="goo" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
           <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
@@ -159,31 +163,20 @@ export function Stage({ children, className = "" }: { children: ReactNode; class
   );
 }
 
-/** A charcoal tile of orange liquid blobs that drift, merge and part through the goo filter. */
-export function Blobs({ variant = "orbit", label }: { variant?: "orbit" | "gather"; label?: string }) {
-  const drops = variant === "gather"
-    ? Array.from({ length: 9 }, (_, i) => ({ r: 9 + (i % 3) * 3, a: (i / 9) * 360, i }))
-    : [];
+/** Small drops of orange liquid that run together into one through the goo filter. */
+export function Blobs({ label }: { label: string }) {
   return (
-    <svg className={`blobs blobs-${variant}`} viewBox="0 0 200 200" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <svg className="blobs" viewBox="0 0 200 200" role="img" aria-label={label}>
       <defs>
-        <radialGradient id={`bl-${variant}`} cx="35%" cy="30%" r="80%">
+        <radialGradient id="bl" cx="35%" cy="30%" r="80%">
           <stop offset="0" stopColor="#FFB088" /><stop offset=".55" stopColor="#FF7A45" /><stop offset="1" stopColor="#F2582A" />
         </radialGradient>
       </defs>
-      <g filter="url(#goo)" fill={`url(#bl-${variant})`}>
-        {variant === "orbit" && (<>
-          <circle className="b b1" cx="112" cy="92" r="44" />
-          <circle className="b b2" cx="78" cy="120" r="30" />
-          <circle className="b b3" cx="132" cy="128" r="24" />
-        </>)}
-        {variant === "gather" && (<>
-          <circle className="b core" cx="100" cy="100" r="26" />
-          {drops.map((d) => <circle key={d.i} className="b drop" cx="100" cy="100" r={d.r}
-            style={{ ["--a" as string]: `${d.a}deg`, ["--i" as string]: d.i }} />)}
-        </>)}
+      <g filter="url(#goo)" fill="url(#bl)">
+        <circle className="b core" cx="100" cy="100" r="26" />
+        {Array.from({ length: 9 }, (_, i) => <circle key={i} className="b drop" cx="100" cy="100" r={9 + (i % 3) * 3}
+          style={{ ["--a" as string]: `${i * 40}deg`, ["--i" as string]: i }} />)}
       </g>
-      {variant === "orbit" && <circle className="peach" cx="74" cy="132" r="16" />}
     </svg>
   );
 }
@@ -202,22 +195,6 @@ export function Tank({ level, tide }: { level: number; tide?: boolean }) {
   );
 }
 
-/** An inset ring whose orange arc pours round to the share given, 0 to 1. */
-export function Ring({ share, children }: { share: number; children?: ReactNode }) {
-  const C = 2 * Math.PI * 42;
-  return (
-    <div className="ring" style={{ ["--off" as string]: C * (1 - share), ["--c" as string]: C }}>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFA06F" /><stop offset="1" stopColor="#F2582A" /></linearGradient>
-        </defs>
-        <circle className="ring-track" cx="50" cy="50" r="42" />
-        <circle className="ring-arc" cx="50" cy="50" r="42" stroke="url(#ring-g)" />
-      </svg>
-      <div className="ring-in">{children}</div>
-    </div>
-  );
-}
 
 /** A pill button that floods with orange liquid from its drop when hovered, focused or pressed; `to` routes inside the site. */
 export function Pour({ href, to, children, ext, back, primary }: { href?: string; to?: string; children: ReactNode; ext?: boolean; back?: boolean; primary?: boolean }) {
