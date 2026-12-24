@@ -63,6 +63,8 @@ render({ ...articles, file: "examples/index.html" });
 for (const [old, now] of [["negative-prices"], ["battery-spread"], ["demand-flexibility"], ["day-ahead-accuracy"], ["boosting-vs-regression", "gradient-boosting"]]) {
   render({ ...(list.find((x) => x.path === (now ?? old)) ?? articles), file: `examples/${old}.html` });
 }
+// the article about SQUAD had another name for its first day
+render({ ...list.find((x) => x.path === "game-mechanics"), file: "escalation.html" });
 // without JavaScript the front page, and any address that leads nowhere, still says who this is and how to reach me
 const headline = readFileSync("src/pages/Home.tsx", "utf8").match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
 if (!headline) throw new Error("Home.tsx has no plain headline");

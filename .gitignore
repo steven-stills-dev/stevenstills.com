@@ -10,3 +10,5 @@ scripts/_cache/
 archive/scripts/gcf/*.parquet
 archive/scripts/*/cache/
 archive/scripts/_cache/
+review/
+__pycache__/

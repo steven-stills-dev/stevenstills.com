@@ -1,20 +1,24 @@
+import data from "./data.json";
+
 /** Which version of the hit is playing: the number alone, movement added, or everything. */
 export type Mode = 0 | 1 | 2;
 
-export const DAMAGE = 28;
-export const FULL = 100;
-/** What each version adds, in pixels at the figure's larger size, seconds and drops. */
-export const ADDS = [
-  { shove: 0, freeze: 0, shake: 0, drops: 0 },
-  { shove: 26, freeze: 0, shake: 0, drops: 0 },
-  { shove: 58, freeze: 0.08, shake: 8, drops: 26 },
-] as const;
+const TABLE = data.hits.each;
+/** The damage the slider covers, from a small unit's health to the Giant's boulder, and the health the target starts with. */
+export const SOFTEST = data.hits.from, HARDEST = SOFTEST + TABLE.length - 1, FULL = HARDEST;
+/** What the hit adds, in pixels at the figure's larger size, seconds and drops, and the size of its number. */
+export interface Effects { shove: number; freeze: number; shake: number; drops: number; text: number }
+/** The game's own effects for this much damage, or the part of them this version shows. */
+export function effects(damage: number, mode: Mode): Effects {
+  const [drops, shake, freeze, knock, text] = TABLE[damage - SOFTEST], shove = (knock * 84) / 62;
+  return mode === 2 ? { shove, freeze, shake, drops, text } : { shove: mode ? shove : 0, freeze: 0, shake: 0, drops: 0, text: mode ? 24 : 16 };
+}
 
 const WIND = 260, FLY = 260, HOME = 470;   // ms: lean back, fly across, hop home
 export const LAND = WIND + FLY;
 export const END = 1800;
 /** The moment each version is shown at when nothing moves. */
-export const STILL = [400, LAND + 70, LAND + 80 + 100] as const;
+export const moment = (mode: Mode, add: Effects) => [400, LAND + 70, LAND + add.freeze * 1000 + 100][mode];
 /** How far off the ground the two squares meet, in hitter sizes. */
 export const LIFT = 0.35;
 
@@ -36,12 +40,12 @@ const out = (k: number) => 1 - (1 - k) ** 3;
 const back = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;   // overshoots, then settles
 
 /** Where everything is `t` ms after the press. `reach` is the gap to contact and `a` the hitter's size, in px; `k` scales the effects. */
-export function pose(t: number, mode: Mode, shaking: boolean, reach: number, a: number, k: number): Pose {
-  const add = ADDS[mode], hold = add.freeze * 1000, dent = 14 * k;   // dent: how far the hitter presses in
+export function pose(t: number, mode: Mode, add: Effects, damage: number, shaking: boolean, reach: number, a: number, k: number): Pose {
+  const hold = add.freeze * 1000, dent = 14 * k;   // dent: how far the hitter presses in
   const rest: Shape = { x: 0, y: 0, sx: 1, sy: 1, turn: 0 };
   const p: Pose = { hitter: { ...rest }, target: { ...rest }, shut: false, shakeX: 0, shakeY: 0, health: FULL, number: { scale: 0, rise: 0, fade: 1 }, marks: 0, since: -1 };
   if (mode === 0) {
-    p.health = FULL - DAMAGE;
+    p.health = FULL - damage;
     p.number = { scale: 1, rise: 0, fade: 1 - clamp((t - 1300) / 300) };
     return p;
   }
@@ -75,7 +79,7 @@ export function pose(t: number, mode: Mode, shaking: boolean, reach: number, a: 
     const amp = add.shake * k * Math.exp(-u / 120);
     p.shakeX = amp * Math.cos(u / 11); p.shakeY = amp * 0.6 * Math.sin(u / 8);
   }
-  p.health = FULL - DAMAGE * out(clamp(u / 220));
+  p.health = FULL - damage * out(clamp(u / 220));
   p.number = { scale: back(clamp(u / (mode === 2 ? 240 : 160))), rise: out(clamp(u / 700)), fade: 1 - clamp((u - 900) / 250) };
   p.marks = add.freeze ? 1 - clamp(u / 90) : 0;
   return p;
@@ -84,9 +88,15 @@ export function pose(t: number, mode: Mode, shaking: boolean, reach: number, a: 
 export interface Drop { angle: number; reach: number; r: number }
 
 const ring = (n: number, from: number, to: number, reach: number[], r: number[]): Drop[] =>
-  Array.from({ length: n }, (_, i) => ({ angle: ((from + ((to - from) * i) / (n - 1)) * Math.PI) / 180, reach: reach[i % reach.length], r: r[i % r.length] }));
-/** The splash, the same every time: small drops thrown furthest, large ones least, all up and back off the blow. */
-export const DROPS: Drop[] = [...ring(13, -176, -44, [150, 160, 190, 206, 170], [4.4, 3.6, 5]), ...ring(9, -166, -54, [112, 92, 128], [6.6, 5.6]), ...ring(4, -156, -72, [58, 74], [10, 8.6])];
+  Array.from({ length: n }, (_, i) => ({ angle: ((from + (to - from) * (n > 1 ? i / (n - 1) : 0.5)) * Math.PI) / 180, reach: reach[i % reach.length], r: r[i % r.length] }));
+/** A splash of `n` drops, the same every time: small drops thrown furthest, large ones least, all up and back off the blow, clear of its number. More of them fly further. */
+export function splash(n: number): Drop[] {
+  const large = Math.round(n * 0.15), middle = Math.round(n * 0.35), far = 0.62 + n / 120, fat = 0.72 + n / 160;
+  return [...ring(n - large - middle, -178, -96, [150, 160, 190, 206, 170], [4.4, 3.6, 5]), ...ring(middle, -172, -98, [112, 92, 128], [6.6, 5.6]), ...ring(large, -164, -104, [58, 74], [10, 8.6])]
+    .map((d) => ({ ...d, reach: d.reach * far, r: d.r * fat }));
+}
+/** The most drops any hit in the figure throws. */
+export const DROPS = Math.max(...TABLE.map((row) => row[0]));
 
 const FALL = 2100, BURST = 0.09;   // px a second each second; seconds in which a drop covers most of its reach
 

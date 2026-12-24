@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { outline } from "./squad/units";
 
 const i = (n: number) => ({ ["--i" as string]: n }) as CSSProperties;
 
@@ -85,13 +86,13 @@ export function Pages() {
 }
 
 const S = 17;   // one cell of the game board
-/** One SQUAD unit: a square with an outline and two dot eyes. */
-const Mini = ({ c, r, x0, on, k = 0 }: { c: number; r: number; x0: number; on?: boolean; k?: number }) => {
-  const x = x0 + c * S + 1.5, y = 21 + r * S + 1.5, w = S - 3;
+/** One SQUAD unit: a circle, a square or a triangle with two dot eyes. */
+const Mini = ({ c, r, x0, on, k = 0, kind = 0 }: { c: number; r: number; x0: number; on?: boolean; k?: number; kind?: number }) => {
+  const x = x0 + (c + 0.5) * S, y = 21 + (r + 0.5) * S, eye = y + (kind === 2 ? 2 : -0.9);
   return (
     <g className={on ? "ta-unit on" : "ta-unit"} style={i(k)}>
-      <rect x={x} y={y} width={w} height={w} rx="1" />
-      <circle cx={x + 4.8} cy={y + 6} r="1.4" /><circle cx={x + 9.2} cy={y + 6} r="1.4" />
+      <path d={outline(String(kind), x, y, S - 3, S - 3)} />
+      <circle cx={x - 2.2} cy={eye} r="1.4" /><circle cx={x + 2.2} cy={eye} r="1.4" />
     </g>
   );
 };
@@ -106,11 +107,11 @@ export function Fight() {
       <rect className="ta-hp-near" x="14" y="10" width="102" height="5" /><rect className="ta-hp-far" x="140" y="10" width="102" height="5" />
       {cells(14)}{cells(140)}
       <path className="ta-mid" d="M128 22V89" />
-      <Mini x0={14} c={5} r={0} /><Mini x0={14} c={4} r={2} /><Mini x0={14} c={5} r={2} /><Mini x0={14} c={5} r={3} /><Mini x0={14} c={3} r={3} />
-      <g className="ta-far"><Mini x0={140} c={0} r={0} /><Mini x0={140} c={1} r={0} /><Mini x0={140} c={0} r={2} /><Mini x0={140} c={1} r={3} /><Mini x0={140} c={0} r={3} /></g>
-      <g className="ta-wall"><Mini x0={140} c={1} r={1} /></g>
+      <Mini x0={14} c={5} r={0} kind={1} /><Mini x0={14} c={4} r={2} kind={2} /><Mini x0={14} c={5} r={2} /><Mini x0={14} c={5} r={3} kind={1} /><Mini x0={14} c={3} r={3} />
+      <g className="ta-far"><Mini x0={140} c={0} r={0} kind={2} /><Mini x0={140} c={1} r={0} kind={1} /><Mini x0={140} c={0} r={2} /><Mini x0={140} c={1} r={3} kind={1} /><Mini x0={140} c={0} r={3} kind={2} /></g>
+      <g className="ta-wall"><Mini x0={140} c={1} r={1} kind={1} /></g>
       {[3, 4, 5].map((c, k) => <Mini key={c} x0={14} c={c} r={1} on k={k} />)}
-      <g filter="url(#goo-s)"><circle className="ta-shot" cx="108" cy="46.5" r="8" fill="url(#liq)" /><circle className="ta-shot tail" cx="108" cy="46.5" r="5" fill="url(#liq)" /></g>
+      <g filter="url(#goo-s)"><rect x="92" y="30" width="84" height="33" fill="none" /><circle className="ta-shot" cx="108" cy="46.5" r="8" fill="url(#liq)" /><circle className="ta-shot tail" cx="108" cy="46.5" r="5" fill="url(#liq)" /></g>
     </svg>
   );
 }
