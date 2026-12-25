@@ -1,6 +1,6 @@
 // Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.
 import { Clock, Spring, back, inOut, into, out } from "../play/clock.ts";
-import { FISH, SIZES, type Ev, type Fish, type Session } from "../rules/fishing.ts";
+import { FISH, type Ev, type Fish, type Session } from "../rules/fishing.ts";
 import { Liquid, type Ball, type Slab } from "./liquid.ts";
 import { ANGLER, SHAPES } from "./shapes.ts";
 import { Surface } from "./surface.ts";
@@ -329,7 +329,7 @@ export class Scene {
     if (shake) { c.fillStyle = theme.water; c.fillRect(-20, P.level + 4, 21, P.h); c.fillRect(P.w - 1, P.level + 4, 21, P.h); }
 
     this.shadows(s, slabs[0]);
-    this.land(s, lw);
+    this.land(lw);
     this.angler(body, s, lw);
     this.tackle(s, rod, hand, caught, lw);
     if (caught) this.fish(fight.kind, caught.x, caught.y, this.turned.x, this.tilt.x, 1, lw);
@@ -449,7 +449,7 @@ export class Scene {
   }
 
   /** The bank, the jetty and four steps down, each as deep as the fish that live over it are big. */
-  private land(s: Session, lw: number): void {
+  private land(lw: number): void {
     const { ctx: c, place: { w, h, u, deck, bed, step, shore, jetty } } = this;
     const edge = [0.3, 0.6, 0.88].map((p) => this.reach(p)), plank = u * 0.17;
     c.strokeStyle = theme.line;
@@ -471,21 +471,6 @@ export class Scene {
     c.rect(-9, deck, jetty + 9, plank);
     c.fill();
     c.stroke();
-    // the size of fish that starts to bite at each step
-    const now = s.state === "charge" ? edge.filter((x) => this.reach(s.power) >= x).length : -1;
-    const from = [jetty + u * 0.2, ...edge], to = [...edge, w - 6], size = Math.max(12, Math.min(15, u * 0.17));
-    c.textAlign = "center";
-    c.textBaseline = "alphabetic";
-    c.fillStyle = theme.dark;
-    SIZES.forEach((name, i) => {
-      const px = i === now ? size * 1.16 : size;
-      c.font = `600 ${px}px Geist, system-ui, sans-serif`;
-      // every size that can bite from here stays lit
-      c.globalAlpha = now >= 0 && i > now ? 0.7 : 1;
-      // a word wider than its step runs back under the one before
-      c.fillText(name, Math.min((from[i] + to[i]) / 2, to[i] - 5 - c.measureText(name).width / 2), bed + i * step + size + 4);
-    });
-    c.globalAlpha = 1;
   }
 
   // ── the angler ─────────────────────────────────────────────
