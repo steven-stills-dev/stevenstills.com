@@ -26,7 +26,7 @@
 @media (max-width: 900px) { .fm-side { display: block; } .fm-side > div:last-child { padding-top: 6px; } }
 /* on a phone the lake stays in view while its sliders move, where the screen has room for both */
 @media (min-width: 366px) and (max-width: 900px) and (min-height: 600px) {
-  .fm-side > div:first-child { position: sticky; top: 75px; z-index: 2; margin-inline: -3px; padding: 0 3px 12px; background: var(--bg); }   /* a little wider than the buttons that pass behind it */
+  .fm-side > div:first-child { position: sticky; top: var(--under-nav); z-index: 2; margin-inline: -3px; padding: 0 3px 12px; background: var(--bg); }   /* a little wider than the buttons that pass behind it */
   .fm-side > div:last-child :is(button, input) { scroll-margin-top: 430px; }   /* so the keyboard never lands on a control behind the lake */
 }
 @media (min-width: 366px) and (max-width: 480px) and (min-height: 600px) { .fm-side > div:last-child :is(button, input) { scroll-margin-top: 340px; } }

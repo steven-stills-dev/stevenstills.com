@@ -117,7 +117,7 @@ img { max-width: 100%; display: block; }
 
 /* phones: the slider keeps its own line and stays in view while the charts under it move */
 @media (max-width: 760px) {
-  .slider { flex-wrap: wrap; justify-content: space-between; position: sticky; top: 75px; z-index: 2; padding: 8px 0; background: var(--bg); }
+  .slider { flex-wrap: wrap; justify-content: space-between; position: sticky; top: var(--under-nav); z-index: 2; padding: 8px 0; background: var(--bg); }
   .slider input { order: 1; flex: 1 0 100%; }
   .slider b { min-width: 0; }
 }
