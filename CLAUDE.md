@@ -31,6 +31,7 @@ uv run --with playwright scripts/shoot.py <path> [width ...]   # a page and each
 uv run --with playwright scripts/labels.py http://localhost:5173 1440,390,320 [slug ...]   # labels that touch or leave their frame
 node scripts/squad/build.ts       # the numbers, boards and colours in the two pages about SQUAD, from the game's own rules
 node scripts/fishman/build.ts     # the rules, drawing and numbers in the fishing article, from FISH MAN's own code
+node scripts/scrum/build.ts 60    # the same for the double-ended tower defence article, from SCRUM's own code
 ```
 
 Push to `main` deploys via `.github/workflows/deploy.yml`.
@@ -98,10 +99,11 @@ sections: Quick Hits, Apps and Programmes, Personal Reflections, Industry Insigh
 
 ## Games
 
-SQUAD and FISH MAN are Steven's Godot games rebuilt for the browser. SQUAD has a repo of its own, checked out beside this one as
-`../squad`, and is served at https://squad.stevenstills.com. Its `CLAUDE.md` says how to change the game and how to bring another
-Godot game over in the same style. FISH MAN is the `web/` folder of `../fish-man`, served at https://fishman.stevenstills.com. On
-this side:
+SQUAD, FISH MAN and SCRUM are Steven's Godot games rebuilt for the browser. SQUAD has a repo of its own, checked out beside this
+one as `../squad`, and is served at https://squad.stevenstills.com. Its `CLAUDE.md` says how to change the game and how to bring
+another Godot game over in the same style. FISH MAN is the `web/` folder of `../fish-man`, served at
+https://fishman.stevenstills.com, and SCRUM is the `web/` folder of `../game-scrum` on its `rugby` branch, served at
+https://scrum.stevenstills.com. On this side:
 
 - After any change to SQUAD, publish it, then run `node scripts/squad/build.ts` here. It reads the rules from `../squad`,
   replays the fights and writes every number, board and colour the two pages use. It prints REWRITE beside any sentence that has
@@ -110,6 +112,10 @@ this side:
   into `src/lib/fishman/` (never edit them there), plays 1,000 fights for every point on the chart in "How to build a fishing
   minigame", and stops if the listing that article prints ever plays differently from the game.
 - `src/components/fishman/Lake.tsx` is the real game in a box, for any figure that needs water, a fish or the angler.
+- After any change to SCRUM, publish it, then run `node scripts/scrum/build.ts 60` here. It bundles the game's rules and drawing
+  into `src/components/scrum/game.js` (never edit it there), plays the matches behind every number in "Building a double-ended
+  tower defence", stops if a listing that article prints ever answers differently from the game, and prints REWRITE when a
+  sentence has stopped being true. `src/components/scrum/Pitch.tsx` is the real pitch in a box.
 - `src/components/squad/Parts.tsx` draws a unit, an attack, a wall, a health tube and a board in any of the game's themes. Draw
   the game the way it looks: photograph the real thing first. The reader's attacks are always orange and the enemy is blue, except
   in the figure that shows the themes.

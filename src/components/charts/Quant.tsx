@@ -42,8 +42,8 @@ export interface QBars { name?: string; pts: [x: number, y: number][]; w: number
 export interface QRule { x?: number; y?: number; text?: string; end?: boolean; low?: boolean; solid?: boolean; wide?: boolean }
 /** A value picked out, its label joined to its point by a leader. A label with no room moves closer in, to the other side, or over or under, and last of all drops its date: "8 Mar: 152p" becomes "152p". `wide` leaves it off phones. */
 export interface QNote { x: number; y: number; text: string; dx: number; dy: number; wide?: boolean }
-/** Statistics, inset in the corner asked for, or another one if data is in the way, or under the plot if every corner is taken. */
-export interface QTable { at?: Corner; head?: string[]; rows: string[][] }
+/** Statistics, inset in the corner asked for, or another one if data is in the way, or under the plot if every corner is taken. `from` keeps it under the plot on anything narrower, in px, so it stays put while a slider moves the data. */
+export interface QTable { at?: Corner; from?: number; head?: string[]; rows: string[][] }
 type Corner = "tl" | "tr" | "bl" | "br";
 export interface QPanel {
   y: Axis; share?: number; bands?: QBand[]; bars?: QBars[]; rules?: QRule[]; series?: QSeries[]; notes?: QNote[]; table?: QTable;
@@ -155,7 +155,7 @@ export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot
   /** The first corner of a panel where its table hides no reading, line or label. */
   const corner = (p: QPanel, k: number): Corner | null => {
     const t = p.table!, size = sizeOf(t), { top, foot: base } = boxes[k], want = t.at ?? "tr";
-    if (small || size.h > base - top - 20) return null;
+    if (small || w < (t.from ?? 0) || size.h > base - top - 20) return null;
     return ([want, "tr", "tl", "br", "bl"] as Corner[]).find((c) => {
       const x0 = c[1] === "l" ? L + 12 : w - R - 12 - size.w, y0 = c[0] === "t" ? top + 12 : base - 12 - size.h;
       return !ink[k].some(([a, b]) => a > x0 - 5 && a < x0 + size.w + 5 && b > y0 - 5 && b < y0 + size.h + 5);
@@ -194,7 +194,7 @@ export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot
     return a;
   }));
   const noted = panels.map((p, k) => (p.notes ?? []).filter((o) => !small || !o.wide).map((o) => ({ ...o, ...place(o, k) })));
-  const val = (v: number, a: Axis) => { const n = fmt(v, a.digits ?? tickDecimals(a.step / 10)); return `${n}${a.unit ? (a.unit === "%" ? "%" : ` ${n === "1" ? a.unit.replace(/^([a-z]+)s$/, "$1") : a.unit}`) : ""}`; };
+  const val = (v: number, a: Axis) => { const n = fmt(v, a.digits ?? tickDecimals(a.step / 10)); return `${n}${a.unit ? (a.unit === "%" ? "%" : ` ${n === "1" ? a.unit.replace(/^([a-z]+(?:ch|sh|ss|x))es$|^([a-z]+)s$/, "$1$2") : a.unit}`) : ""}`; };
   const same = (a: number) => hi != null && Math.abs(a - hi.x) < 1e-9;
   // a name used in two panels is read out with what its panel measures: "Solar, actual"
   const inFull = (s: QSeries, p: QPanel) => (panels.filter((o) => o.series?.some((q) => !q.quiet && q.name === s.name)).length > 1 ? `${p.y.title.split(",")[0]}, ${s.name[0].toLowerCase()}${s.name.slice(1)}` : s.name);
