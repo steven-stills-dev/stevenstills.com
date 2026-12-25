@@ -36,7 +36,7 @@ export default function FishingMinigame() {
       <p>Try it first with a stand-in lake that hands back a fish after a second, before you draw any water. When the real lake is ready, ignore the button until it has been let go once, or the press that opens the fishing casts the rod.</p>
 
       <Section title="How to make one button do everything" />
-      <p>Give the game one word for what it's doing now, and let that word decide what a press means. In "ready" a press swings the rod, and in "bite" the same press hooks the fish. Programmers call the word a state, and a cast in FISH MAN has eight: ready, charge, fly, wait, bite, reel, then caught or lost. Remember each press until your loop next checks the button, because a quick tap can start and end between one check and the next.</p>
+      <p>Give the game one word for what it's doing now, and let that word decide what a press means. In "ready" a press swings the rod, in "wait" it pulls the float in too soon, and in "bite" the same press hooks the fish. Programmers call the word a state, and a cast in FISH MAN has eight: ready, charge, fly, wait, bite, reel, then caught or lost. Remember each press until your loop next checks the button, because a quick tap can start and end between one check and the next.</p>
       <Wide><States /></Wide>
       <p>Put the best fish furthest out, which makes a cast worth getting right. In "charge" the cast grows while you hold the button and then shrinks again, so there's a right moment to let go. When the float lands, pick a fish from those the cast can reach.</p>
 
@@ -48,7 +48,7 @@ export default function FishingMinigame() {
       <Section title="How to run the fight" />
       <p>In "reel", hold the button to lift a block of liquid, let go to drop it, and keep the fish inside. The fish starts in the middle of the liquid, {NORMAL.startProgress * 100}% caught, gains {NORMAL.fillRate * 100}% a second inside it and loses {NORMAL.drainRate * 100}% a second outside. At 100% it's landed and at 0% it's gone. The fish comes nearer the jetty as you win, so you don't need a progress bar.</p>
       <Code src={fight} label="The code that runs the fight" />
-      <p><code>DRAG</code> keeps slowing the liquid down, or it would sail past the fish at every correction. Change how the liquid moves below and see how often a computer player, which sees the fish {LATE} seconds late, lands it. On FISH MAN's own settings it lands every Moss Perch and {data.whale}% of Star Whales.</p>
+      <p><code>DRAG</code> keeps slowing the liquid down, or it would sail past the fish at every correction. Change how the liquid moves below, where a depth is the height of the water, and see how often a computer player, which sees the fish {LATE} seconds late, lands it. On FISH MAN's own settings it lands every Moss Perch and {data.whale}% of Star Whales.</p>
       <Wide><Fight /></Wide>
       <p>When a fish gets away, say why, and have <code>close</code> ignore the button for a second before it hides the lake, because the player's thumb is still busy.</p>
 
@@ -63,9 +63,9 @@ export default function FishingMinigame() {
       <p>Hand your game the fish and nothing else, and let it decide whether that means dinner or money.</p>
 
       <Section title="How to draw fishing with simple shapes" />
-      <p>Use shapes people can tell apart without colour, and let movement do the rest. The browser version of FISH MAN has no artwork: code draws a square, ten outlines and a row of water columns that pull on their neighbours, so a splash travels as a wave. The line sags while you wait and pulls tight on a bite.</p>
+      <p>Use shapes people can tell apart without colour, and let movement do the rest. The browser version of FISH MAN has no artwork: code draws a square, ten outlines and a row of water columns that pull on their neighbours, so a splash travels as a wave. The line sags while you wait and pulls tight on a bite, which bends the rod. A fish leaving the water throws up drops, more of them for a bigger fish, and the angler leans back against its weight.</p>
       <Wide><Layers /></Wide>
-      <p>As a fish comes out the game also stops, for 50 milliseconds if it's small and 140 if it's the whale.</p>
+      <p>As a fish comes out the screen also shakes and the game stops, for 50 milliseconds if it's small and 140 if it's the whale.</p>
 
       <Section title="How to let everyone play" />
       <p>Give people a way round anything that needs quick hands: on FISH MAN's Easier setting the bite waits for ever, the liquid is taller and the fish is slower. Once a Star Whale is hooked, a computer player that sees it a second late wins {late("normal")}% of fights on the normal setting and {late("easier")}% on Easier.</p>

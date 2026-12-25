@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const GAME = "../fish-man/web/src", HERE = "src/lib/fishman";
-for (const file of ["rules/rng.ts", "rules/fishing.ts", "rules/bot.ts", "play/clock.ts", "draw/theme.ts", "draw/shapes.ts", "draw/surface.ts", "draw/liquid.ts", "draw/scene.ts"]) {
+for (const file of ["rules/rng.ts", "rules/fishing.ts", "rules/bot.ts", "play/clock.ts", "draw/theme.ts", "draw/shapes.ts", "draw/surface.ts", "draw/liquid.ts", "draw/angler.ts", "draw/scene.ts"]) {
   mkdirSync(dirname(`${HERE}/${file}`), { recursive: true });
   writeFileSync(`${HERE}/${file}`, `// Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.\n${readFileSync(`${GAME}/${file}`, "utf8").replaceAll(".log.at(-1)!", ".log[s.log.length - 1]")}`);
 }

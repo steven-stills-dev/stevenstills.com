@@ -103,7 +103,7 @@ export default function World() {
   };
   const say = open ? `Five drinks. Each one on the line pays ${PAY} coins.` : across ? "Over the bridge." : rich ? `${coins} coins, and the bridge costs ${TOLL}.` : last === null ? `The bridge costs ${TOLL} coins, and the bar pays ${PAY} for each drink on the line.` : `${last} of 5 on the line, so the bar paid ${last * PAY} coins. The bridge costs ${TOLL}.`;
   return (
-    <Box title="The pouring game inside a bigger game" alt={`A street with a bar, someone standing outside it, and a river. The bridge is up until its toll of ${TOLL} coins is paid. The street stops while the bar has its five drinks open.`}>
+    <Box title="Putting the minigame in a bigger game" alt={`A street with a bar, someone standing outside it, and a river. The bridge is up until its toll of ${TOLL} coins is paid. The street stops while the bar has its five drinks open.`}>
       <div className="fp-world row">
         <div ref={box} className="fm-lake" style={{ height: TALL }}><canvas ref={canvas} aria-hidden="true" /></div>
         <div className={open ? "sq-acts mid fp-under" : "sq-acts mid"}><button ref={go} type="button" className="chip fm-go" onKeyDown={noRepeat} onClick={press}>{across ? "Start again" : rich ? "Pay the toll" : "Pour five drinks"}</button><PressOnly /></div>
@@ -111,7 +111,7 @@ export default function World() {
           <Pour look="full" once widths={ROUNDS} tall={TALL - 30} onDone={(g, i) => { hits.current += Number(g.hit); if (i === ROUNDS.length - 1) setTimeout(close, 1100); }} />
         </div>}
       </div>
-      <p className="sq-say short" aria-live="polite">{say}</p>
+      <p className="sr-only" aria-live="polite">{say}</p>
     </Box>
   );
 }

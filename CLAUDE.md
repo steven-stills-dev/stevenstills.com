@@ -78,6 +78,8 @@ sections: Quick Hits, Apps and Programmes, Personal Reflections, Industry Insigh
   Text Steven supplies gets spelling fixes only. Leadership pieces credit Steven's mentor, Ali Archbold, with a link.
 - Titles and headings only say what is explained, as a plain phrase: "How to scale threat", "How a linear regression works".
   Never a claim, a teaser or half an argument. No paragraph opens on a short sentence.
+- In an article that teaches, a picture's title says what it shows you how to do: "Adding impact to catching a fish", never
+  "One catch, with each effect on or off". No line under a picture explains it or says what to press: that goes in the text.
 - "someone, anyone, everyone", never "somebody". "TV", never "telly". No em dashes.
 - Fact-check every claim. Compare only the same kind of quantity in the same unit, give every number a source, claim a
   cause only where it is shown, and cut what cannot be repaired from the evidence.
@@ -137,7 +139,7 @@ signal, charcoal (#4D5854 to #2B3330) as the one dark accent, Geist type.
   closed frame, two grids, axis titles with units, a marker on every reading, the extremes labelled, a table of statistics,
   and a panel of misses wherever a line has something to miss. `src/lib/stats.ts` does the sums (`node scripts/stats.ts` is its
   check). A statistic on a chart must agree with the text and the published score.
-- **Picture figures** (coins, glasses, siphons): one idea, a subject-noun title, the unit in the title row (`sub` on `Box`).
+- **Picture figures** (coins, glasses, siphons): one idea, a subject-noun title (see above for an article that teaches), the unit in the title row (`sub` on `Box`).
 - **Labels name exactly what is shown**, in neutral words and with the unit: "Chance of losing the duel, %", never "Fights your side lost";
   "What a programmer sees", never "As SQUAD draws it". Buttons that add to one another go in the order they build up, "Everything" last.
 - **Every figure**: mostly ink, white and grey, one orange mark, every line the same weight. Buttons and sliders sit inside it

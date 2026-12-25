@@ -5,16 +5,16 @@ import { enter, noRepeat, PressOnly } from "../../components/fishman/Hold";
 import Lake, { begin } from "../../components/fishman/Lake";
 import { useLoop } from "../../components/fishman/useLoop";
 import { still } from "../../components/squad/Parts";
-import { ANGLER, SHAPES } from "../../lib/fishman/draw/shapes";
-import { THEMES } from "../../lib/fishman/draw/theme";
+import { Angler } from "../../lib/fishman/draw/angler";
+import { SHAPES } from "../../lib/fishman/draw/shapes";
 import { Clock } from "../../lib/fishman/play/clock";
 import { EASIER, type Fish } from "../../lib/fishman/rules/fishing";
 import { times } from "./facts";
 import { goFishing, type World } from "./goFishing.js";
 
 /** Height of the world that stays in view, and of the fishing that opens under it, in pixels. */
-const STRIP = 156, LAKE = 300, TALL = STRIP + LAKE;
-const INK = "#1D2421", PAGE = "#E1E5E2", GREY = "#C3CCC7", PALE = "#F3F5F3", WATER = "#A9BCC2", DEEP = "#8DA4AB", YOU = THEMES[0];
+const STRIP = 156, LAKE = 320, TALL = STRIP + LAKE;
+const INK = "#1D2421", PAGE = "#E1E5E2", GREY = "#C3CCC7", PALE = "#F3F5F3", WATER = "#A9BCC2", DEEP = "#8DA4AB";
 /** Minutes of the day that pass in a second, and how many seconds the walker takes to reach you. */
 const FAST = 10, WALK = 7;
 
@@ -27,6 +27,9 @@ class Shore {
   near = 0;
   visit = false;
   jumps = 0;
+  /** You: the game's own angler, with nothing on the line yet. */
+  private you = new Angler();
+  private idle = begin();
   /** 0 when the world has the picture to itself, 1 when it has moved up to make room for the fishing. */
   private lift = 0;
   private up = 0;
@@ -52,10 +55,11 @@ class Shore {
     this.v -= (1100 * ms) / 1000;
     this.up = Math.max(0, this.up + (this.v * ms) / 1000);
     if (!this.up) this.v = 0;
+    this.you.step(ms, this.idle, false, this.calm);
   }
 
   draw(): void {
-    const { c, w, clock } = this, ground = 262 + (STRIP - 30 - 262) * this.lift, edge = Math.max(148, Math.min(w * 0.56, w - 130)), you = edge - 34;
+    const { c, w, clock } = this, ground = 262 + (STRIP - 24 - 262) * this.lift, edge = Math.max(148, Math.min(w * 0.56, w - 130)), you = edge - 34;
     const shape = (fill: string, draw: () => void) => { c.beginPath(); draw(); c.fillStyle = fill; c.fill(); c.stroke(); };
     const words = (text: string, x: number, y: number, size = 16, align: CanvasTextAlign = "left") => { c.font = `600 ${size}px Geist, system-ui, sans-serif`; c.textAlign = align; c.fillText(text, x, y); };
     c.lineWidth = 1.75; c.strokeStyle = INK; c.lineJoin = "round";
@@ -67,7 +71,7 @@ class Shore {
     c.fillStyle = DEEP;
     ["whale", "eel", "swordfish", "puffer"].forEach((id, i) => {
       const k = [0.62, 0.42, 0.52, 0.36][i], span = w - edge - 60, at = edge + 40 + ((i * 0.31 + this.drift * 0.00002 * (i + 2)) % 1) * span;
-      c.save(); c.translate(at, ground + [156, 76, 118, 40][i]); c.scale(-k, k); for (const d of [SHAPES[id].tail, SHAPES[id].body]) if (d) c.fill(new Path2D(d)); c.restore();
+      c.save(); c.translate(at, ground + [156, 76, 118, 40][i]); c.scale(-k, k); c.fill(new Path2D(SHAPES[id].body)); c.restore();
     });
     shape(GREY, () => c.rect(-4, ground, edge + 4, TALL));
     // someone out for a walk
@@ -81,29 +85,25 @@ class Shore {
       c.beginPath(); c.moveTo(px - 5, ground - 52); c.lineTo(px, ground - 43); c.lineTo(px + 5, ground - 52); c.fillStyle = "#fff"; c.fill(); c.stroke(); c.fillRect(px - 5, ground - 54, 10, 3);
       c.fillStyle = INK; words("Any luck?", left + wide / 2, ground - 60, 13, "center");
     }
-    // you: the game's own angler
-    const at = new DOMMatrix().translate(you, ground - this.up).scale(0.44), { body, hat, line } = YOU;
-    c.strokeStyle = line;
-    for (const [d, fill] of [[ANGLER.tail, body], [ANGLER.body, body], [ANGLER.moustache, hat], [ANGLER.hat, hat], [ANGLER.brim, hat]] as const) { const p = new Path2D(); p.addPath(new Path2D(d), at); c.fillStyle = fill; c.fill(p); c.stroke(p); }
-    c.fillStyle = line;
-    for (const e of [2, 32]) { const p = at.transformPoint({ x: e + 6, y: -72 }); c.beginPath(); c.arc(p.x, p.y, 2.6, 0, 7); c.fill(); }
-    c.strokeStyle = INK;
+    this.you.stand({ w, h: TALL, u: 38, top: 0, deck: ground - this.up, level: ground, bed: TALL, step: 0, shore: 0, jetty: edge, angler: you, near: edge, far: w, net: edge });
+    this.you.draw(c, this.idle, { x: w, y: ground }, 1.75);
+    c.lineWidth = 1.75; c.strokeStyle = INK;
     if (clock.paused) { c.fillStyle = "rgba(29, 36, 33, .5)"; c.fillRect(0, 0, w, STRIP); }
     // the time and the bag, each on a plate of its own
     c.font = "600 14px Geist, system-ui, sans-serif";
     const plate = (text: string, y: number, right = 0, more = 0) => { const wide = Math.ceil(c.measureText(text).width) + 18 + more, x = right ? w - 10 - wide : 10; shape("#fff", () => c.rect(x, y, wide, 26)); c.fillStyle = INK; words(text, x + 9, y + 18, 14); };
-    const kept = this.world.bag.slice(-3);
+    const kept = this.world.bag.slice(-Math.max(1, Math.min(3, Math.floor((w - 190) / 36)))); // as many as fit beside the time
     plate(clock.paused ? `${this.time} Paused` : this.time, 10);
     plate(kept.length ? "Bag" : "Bag: empty", 10, 1, kept.length * 36);
-    kept.forEach((f, i) => { c.save(); c.translate(w - 32 - i * 36, 23); c.scale(0.15, 0.15); c.lineWidth = 11; for (const d of [SHAPES[f.id].tail, SHAPES[f.id].body]) if (d) { const p = new Path2D(d); c.fillStyle = "#fff"; c.fill(p); c.stroke(p); } c.restore(); });
-    if (this.world.saved >= 0 && this.world.saved < 1800) plate("Saved", 42, 1);
+    kept.forEach((f, i) => { c.save(); c.translate(w - 32 - i * 36, 23); c.scale(0.15, 0.15); c.lineWidth = 11; const p = new Path2D(SHAPES[f.id].body); c.fillStyle = "#fff"; c.fill(p); c.stroke(p); c.restore(); });
+    if (this.world.saved >= 0 && this.world.saved < 1800) plate("Saved", STRIP - 32, 1);
   }
 }
 
 /** A small world with a lake in it. Leave the world running, or the button shared, and see what goes on while you fish. */
 export default function Pause() {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), shore = useRef<Shore>(null as unknown as Shore), go = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false), [pause, setPause] = useState(true), [hand, setHand] = useState(true), [said, setSaid] = useState("Go fishing once with both switches on, then turn one off and go again.");
+  const [open, setOpen] = useState(false), [pause, setPause] = useState(true), [hand, setHand] = useState(true), [said, setSaid] = useState("");
   const now = useRef({ pause, hand }), done = useRef<(fish: Fish | null) => void>(() => {}), stopped = useRef(false);
   now.current = { pause, hand };
   useLoop(box, () => {
@@ -131,19 +131,19 @@ export default function Pause() {
   };
   const switches: [string, boolean, (on: boolean) => void][] = [["Pause the world", pause, setPause], ["Hand over the button", hand, setHand]];
   return (
-    <Box title="The world around the lake, paused or running" alt="An angler beside a lake, under a clock and a bag. The fishing opens below them. If the world is left running, the clock goes on and someone walks up to ask whether you have caught anything.">
-      <div className="sq-acts fm-ways">{switches.map(([name, on, set]) => <button type="button" key={name} className={on ? "chip on" : "chip"} role="switch" aria-checked={on} onClick={() => { set(!on); setSaid("Now go fishing and see what changes."); }}>{name}<b aria-hidden="true">{on ? "On" : "Off"}</b></button>)}</div>
+    <Box title="Pausing the world while you fish" alt="An angler beside a lake, under a clock and a bag. The fishing opens below them. If the world is left running, the clock goes on and someone walks up to ask whether you have caught anything.">
+      <div className="sq-acts fm-ways">{switches.map(([name, on, set]) => <button type="button" key={name} className={on ? "chip on" : "chip"} role="switch" aria-checked={on} onClick={() => set(!on)}>{name}</button>)}</div>
       <div className="fp-world">
         <div ref={box} className="fm-lake" style={{ height: TALL }}><canvas ref={canvas} aria-hidden="true" /></div>
         <div className={open ? "sq-acts mid fp-under" : "sq-acts mid"}><button ref={go} type="button" className="chip fm-go" onKeyDown={noRepeat} onClick={start}>Go fishing</button><PressOnly /><button type="button" className="chip" onClick={press}>Jump</button></div>
         {open && <div className="fp-in under" style={{ top: STRIP }} ref={enter}>
-          <Lake make={() => begin("ready", { fish: "perch", t: EASIER })} tall={() => LAKE} pressed={press} words={{ caught: "Caught", lost: "Got away" }}
+          <Lake make={() => begin("ready", { fish: "perch", t: EASIER })} tall={() => LAKE} pressed={press} words={{ caught: "Caught", lost: "Missed" }}
             on={(ev, s) => { if (ev === "caught" || ev === "lost" || ev === "missed") done.current(ev === "caught" ? s.kind : null); }}>
             <button type="button" className="chip" onClick={() => { stopped.current = true; done.current(null); }}>Stop</button>
           </Lake>
         </div>}
       </div>
-      <p className="sq-say" aria-live="polite">{said}</p>
+      <p className="sr-only" aria-live="polite">{said}</p>
     </Box>
   );
 }

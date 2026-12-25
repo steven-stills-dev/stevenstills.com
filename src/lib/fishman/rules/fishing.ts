@@ -207,8 +207,8 @@ export class Session {
   private pool: Fish[];
   private was = false;
   private blocked = false;
-  /** A press made while a result shows: it moves on as soon as it may, and starts the next swing if it is still down. */
-  private keen = false;
+  /** Seconds into a result when a press asked to move on, or never. It moves on as soon as it may, and starts the next swing if it is still down. */
+  private keen = Infinity;
   /** Seconds after landing when the fish bites, and when it only nibbles. */
   biteAt = 0;
   nibbles: number[] = [];
@@ -242,8 +242,8 @@ export class Session {
     const { t } = this;
     switch (this.state) {
       case "ready":
-        if (!pressed && !(held && this.keen && this.clock >= 0.2)) return [];
-        this.keen = false;
+        if (!pressed && !(held && this.keen < Infinity && this.clock >= 0.2)) return [];
+        this.keen = Infinity;
         this.power = 0;
         return this.go("charge");
       case "charge":
@@ -268,9 +268,10 @@ export class Session {
       }
       case "caught":
       case "lost":
-        // a tap left over from the fight is not a wish to skip what it won, and on the easier setting only a press made once it's over counts
-        this.keen ||= pressed && this.clock >= (t.hookWindow < Infinity ? 0.5 : t.resultHold);
-        return this.keen && this.clock >= t.resultHold ? this.go(this.castsLeft > 0 ? "ready" : "over") : [];
+        if (pressed) this.keen = this.clock;
+        // a tap left over from the fight is not a wish to skip what it won, and on the easier setting no tap counts until the time is up
+        if (released && this.keen < (t.hookWindow < Infinity ? 0.5 : t.resultHold)) this.keen = Infinity;
+        return this.keen < Infinity && this.clock >= t.resultHold ? this.go(this.castsLeft > 0 ? "ready" : "over") : [];
       default:
         return [];
     }
@@ -279,7 +280,8 @@ export class Session {
   /** After a pause: neither the press that closed the menu nor its release counts. A cast it cut off starts again. */
   block(): void {
     this.blocked = true;
-    this.was = this.keen = false;
+    this.was = false;
+    this.keen = Infinity;
     if (this.state === "charge") { this.go("ready"); this.power = 0; }
   }
 
@@ -301,7 +303,7 @@ export class Session {
 
   private end(why: Entry["why"]): Ev[] {
     const got = why === "caught", perfect = got && this.reel!.perfect;
-    this.keen = false;
+    this.keen = Infinity;
     this.log.push({ fish: got ? this.kind : null, points: got ? Math.round(this.kind!.points * (perfect ? this.t.perfectBonus : 1)) : 0, perfect, why });
     return this.go(got ? "caught" : "lost", why);
   }

@@ -42,13 +42,14 @@ interface LakeProps {
   frozen?: boolean;
 }
 
+/** The game's own words, which only say how to press. */
 const WORDS: Record<State, [hold: string, press: string]> = {
-  ready: ["Hold to cast", "Press to cast"], charge: ["Let go", "Press to let go"], fly: ["Wait", "Wait"], wait: ["Wait", "Wait"], bite: ["Hook it!", "Hook it!"],
-  reel: ["Hold to lift", "Press to lift"], caught: ["Cast again", "Cast again"], lost: ["Cast again", "Cast again"], over: ["", ""],
+  ready: ["Hold to cast", "Press to cast"], charge: ["Hold to cast", "Press to cast"], fly: ["Hook", "Hook"], wait: ["Hook", "Hook"], bite: ["Hook", "Hook"],
+  reel: ["Hold to reel", "Press to reel"], caught: ["Hold to cast", "Next cast"], lost: ["Hold to cast", "Next cast"], over: ["", ""],
 };
 
 /** FISH MAN's own lake, angler and liquid, playing its own rules for as long as it is on the screen. */
-export default function Lake({ make, hand, on, pressed, dress, tall = (w) => (w > 560 ? 340 : 330), words, children, handle, frozen }: LakeProps) {
+export default function Lake({ make, hand, on, pressed, dress, tall = (w) => (w > 560 ? 380 : 330), words, children, handle, frozen }: LakeProps) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<State>("ready"), [down, setDown] = useState(false), [said, setSaid] = useState("");
   const only = usePressOnly();
@@ -59,8 +60,6 @@ export default function Lake({ make, hand, on, pressed, dress, tall = (w) => (w 
   useLoop(box, () => {
     const calm = still(), scene = new Scene(canvas.current!, { calm, shake: !calm });
     dress?.(scene);
-    const stamp = scene.stamp;
-    scene.stamp = (text, sub, ...at) => stamp.call(scene, text, scene.place.w < 300 ? "" : sub, ...at);   // no room for the small print
     const s = now.current.make(), p = (play.current = { s, from: s.state, scene, held: false, latched: false, tap: false });
     setState(p.s.state);
     let left = 0, was = false, cue = "", cued = 0;
@@ -131,7 +130,7 @@ export default function Lake({ make, hand, on, pressed, dress, tall = (w) => (w 
       </div>
       {(!hand || children) && (
         <div className="sq-acts mid">
-          {!hand && <Hold label={words?.[state] ?? (state === "reel" && only && down ? "Press to drop" : WORDS[state][only ? 1 : 0])} on={down} onDown={() => { play.current!.held = play.current!.tap = true; }} onUp={() => { if (play.current) play.current.held = false; }} onSwitch={onSwitch} />}
+          {!hand && <Hold label={words?.[state] ?? WORDS[state][only ? 1 : 0]} on={down} onDown={() => { play.current!.held = play.current!.tap = true; }} onUp={() => { if (play.current) play.current.held = false; }} onSwitch={onSwitch} />}
           {children}
         </div>
       )}
