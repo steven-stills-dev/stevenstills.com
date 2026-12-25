@@ -2,7 +2,7 @@ import { type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ARTICLES, longDate, sectionId } from "../articles";
 import { usePageMeta } from "../lib/meta";
-import Cards from "./Cards";
+import Cards, { unbroken } from "./Cards";
 import { Pour, Stage } from "./Liquid";
 
 /**
@@ -27,7 +27,7 @@ export function Article({ slug, children }: { slug: string; children: ReactNode 
     <Stage key={slug} className="page article">
       <header className="panel ar-head" data-pour>
         <p className="ar-meta"><Link to={`/articles#${sectionId(a.section)}`}>{a.section}</Link><time dateTime={a.date}>{longDate(a.date)}</time>{a.updated && <span>Updated {longDate(a.updated)}</span>}</p>
-        <h1 className="h1">{a.title}</h1>
+        <h1 className="h1">{unbroken(a.title)}</h1>
         <p className="lede">{a.line}</p>
         {a.replyTo && (
           <p className="ar-reply well"><span>In reply to</span><a href={a.replyTo.url} target="_blank" rel="noopener">{a.replyTo.title}</a><span>{a.replyTo.outlet}, {longDate(a.replyTo.date)}</span></p>

@@ -59,7 +59,7 @@ export default function Home() {
         <span className="tile-t">My games</span>
         <Fight />
         <span className="tile-go quiet" aria-hidden="true"><ArrowUpRight /></span>
-        <span className="tile-s">SQUAD and FISH MAN</span>
+        <span className="tile-s">SQUAD, FISH MAN and SCRUM</span>
       </Link>
       </div>
 

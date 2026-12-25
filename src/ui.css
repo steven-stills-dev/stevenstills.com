@@ -507,7 +507,7 @@ html { scroll-padding-top: 112px; }   /* clears the header */
 main:focus, .shelf:focus { outline: none; }
 
 @media (forced-colors: active) {   /* Windows high contrast drops shadows and fills: draw the edges, leave the figures as drawn */
-  .panel, .box, .nav-in, .pour, .jump a { border: 1px solid; }
+  .panel, .box, .code, .nav-in, .pour, .jump a { border: 1px solid; }
   .nav-well a[aria-current="page"] { text-decoration: underline; }
   .box-body, .sx { forced-color-adjust: none; background: var(--bg); color: var(--ink); }
 }

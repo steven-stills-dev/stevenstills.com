@@ -1,0 +1,48 @@
+/* the pictures in the article about SCRUM: pieces of the pitch, drawn by the game itself */
+.sc-pitch { position: relative; flex: none; margin: 0 auto; box-sizing: content-box; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.sc-pitch.whole { border: 0; border-radius: 0; overflow: visible; }
+.sc-pitch canvas, .sc-piece { display: block; }
+.sc-ground { position: absolute; top: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.sc-ground button { padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .sc-ground button:hover { box-shadow: inset 0 0 0 2px #fff; } }
+.sc-ground button:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--bg); }
+.sq-key.sc-key { gap: 6px 12px; font-size: .875rem; color: var(--ink); } .sc-key svg { background: #BDD7E0; border-radius: 2px; }
+.sq-pick .sc-key { justify-content: flex-start; margin: 0 0 14px; }
+.sq-say.sc-do { min-height: 0; margin-bottom: 14px; }
+/* a board runs to the panel's edges on a phone, where every pixel counts */
+@media (max-width: 760px) { .sq-say.sc-long { min-height: 7.5em; } .sc-edge { margin: 0 -14px; } .sc-edge > .sc-pitch { border-inline: 0; border-radius: 0 !important; } }
+/* a button grows with a reader's larger text */
+.box:has([class*="sc-"]) .chip { height: auto; min-height: 44px; padding: 8px 18px; }
+.sc-lead { align-self: center; font-size: .9375rem; }
+/* on a phone the words before the buttons get a line of their own */
+@media (max-width: 760px) { .sc-lead { flex: 1 0 100%; text-align: center; } .sc-means em { display: block; } p.sc-means span { margin: 0 3px; } }
+.sc-two { display: flex; justify-content: space-between; margin: 10px auto 0; font-size: .9375rem; } .sc-two b { font-weight: 600; }
+
+/* what the crowd pays */
+.sc-pay { display: grid; grid-template-columns: repeat(2, minmax(0, 391px)); justify-content: center; gap: 14px 40px; margin-top: 18px; font-size: .8125rem; color: var(--mute); }
+.sc-pay p { margin-bottom: 6px; }
+.sc-paid { display: grid; grid-template-columns: repeat(12, minmax(0, 28px)); gap: 5px; }
+.sc-paid i, .sc-paykey i { display: block; aspect-ratio: 1; border: 1.5px solid #6F7974; border-radius: 2px; transition: background-color .15s var(--out); }
+.sc-paid .back, .sc-paykey.sq-key .back { background: #4D5854; border-color: var(--ink); } .sc-paid .gain, .sc-paykey.sq-key .gain { background: var(--or-2); border-color: var(--ink); } .sc-paykey.sq-key i:not([class]) { border-color: #6F7974; background: none; }
+/* the sentence keeps its lines as the slider moves, so the squares under it stay put */
+.sq-say.sc-sent { max-width: 40rem; }
+@media (max-width: 480px) { .sq-say.sc-sent { min-height: 6em; } }
+@media (max-width: 370px) { .sq-say.sc-sent { min-height: 7.5em; } }
+.sq-key.sc-paykey { margin: 16px 0 12px; font-size: .875rem; color: var(--ink); } .sq-key.sc-paykey i { width: 16px; height: 16px; background-image: none; }
+@media (max-width: 760px) { .sq-acts.sc-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(5rem, 30%), 1fr)); width: 100%; max-width: 358px; margin-inline: auto; } .sq-acts.sc-steps .chip { justify-content: center; padding: 8px 6px; } .sc-pay { grid-template-columns: minmax(0, 1fr); margin-top: 0; } .sc-paid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; } }
+
+/* the two lists */
+.sc-pairs { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.35; }
+.sc-pairs th { padding: 0 14px 10px 0; text-align: left; font-size: .8125rem; font-weight: 400; color: var(--mute); }
+.sc-pairs td { width: 33.3%; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.sc-pairs tbody + tbody th { padding: 22px 0 8px; border-top: 1px solid var(--line); font-size: .9375rem; font-weight: 600; color: var(--ink); }
+.sc-made { display: flex; align-items: center; gap: 14px; } .sc-made b { font-weight: 600; } .sc-made > :first-child { flex: none; min-width: 44px; }
+@media (min-width: 900px) { .sc-made { display: grid; grid-template-columns: 94px 1fr; } }
+.sc-pod { display: flex; margin-right: -4px; } .sc-pod > * + * { margin-left: -6px; }
+@media (max-width: 760px) { .sc-pairs { font-size: .9375rem; } .sc-pairs td { padding-right: 10px; } .sc-made { flex-direction: column; align-items: flex-start; gap: 6px; } }
+.sc-means { margin-top: 12px; text-align: center; font-size: .9375rem; } .sc-means em { font-style: normal; } .sc-means span { display: inline-block; margin-left: 12px; } .sc-means b { font-weight: 600; } .sc-means .on b { box-shadow: 0 2px 0 var(--ste-secondary); }
+
+/* the picture on the card: they push, neither gives way, and they end where they began */
+.sc-m-push { animation: sc-push 3.2s ease-in-out infinite; } .sc-m-rock { animation: sc-rock 3.2s ease-in-out infinite; }
+@keyframes sc-push { 0%, 12%, 88%, 100% { transform: none; } 24% { transform: translateX(9px); } 40% { transform: translateX(-7px); } 54% { transform: translateX(6px); } 68% { transform: translateX(-4px); } 78% { transform: translateX(2px); } }
+@keyframes sc-rock { 0%, 12%, 88%, 100% { transform: none; } 24% { transform: translateX(9px) rotate(16deg); } 40% { transform: translateX(-7px) rotate(-14deg); } 54% { transform: translateX(6px) rotate(10deg); } 68% { transform: translateX(-4px) rotate(-6deg); } 78% { transform: translateX(2px) rotate(3deg); } }

@@ -1,16 +1,17 @@
+import ScrumArt from "../articles/double-ended-tower-defence/Art";
 import FishingArt from "../articles/fishing-minigame/Art";
 import { Pour, Stage } from "../components/Liquid";
 import { Fight } from "../components/TileArt";
 import { usePageMeta } from "../lib/meta";
 
-/** Both of Steven's games: what each one is, a way to play it and a way to read about it. */
+/** Steven's games: what each one is, a way to play it and a way to read about it. */
 export default function Games() {
-  usePageMeta("Games", "Two games I've built, SQUAD and FISH MAN. Both games open in the browser on a phone or a laptop, with nothing to install.");
+  usePageMeta("Games", "Three games I've built, SQUAD, FISH MAN and SCRUM. All three open in the browser on a phone or a laptop, with nothing to install.");
   return (
     <Stage className="page squad games">
       <section className="panel intro" data-pour>
         <h1 className="h1">Games</h1>
-        <p className="lede">Both games open in the browser on a phone or a laptop, with nothing to install.</p>
+        <p className="lede">All three open in the browser on a phone or a laptop, with nothing to install.</p>
       </section>
       <section className="panel squad-hero" data-pour>
         <div>
@@ -28,6 +29,14 @@ export default function Games() {
         </div>
       </section>
       <div className="panel dark sq-pic" data-pour><FishingArt /></div>
+      <section className="panel squad-hero" data-pour>
+        <div>
+          <h2 className="h1">SCRUM</h2>
+          <p className="lede">Rugby as a tower defence, played from both ends. Build in your half while your runners go for their try line.</p>
+          <div className="acts"><Pour href="https://scrum.stevenstills.com" ext primary>Play SCRUM</Pour><Pour to="/double-ended-tower-defence">How to build one</Pour></div>
+        </div>
+      </section>
+      <div className="panel dark sq-pic" data-pour><ScrumArt /></div>
     </Stage>
   );
 }
