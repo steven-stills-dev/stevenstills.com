@@ -24,7 +24,7 @@ export default function BelowZero() {
   const drops = (h: number, n: number, zero: number) => Array.from({ length: n }, (_, k) =>
     `M${(h * col + (col - across * step) / 2 + ((k % across) + 0.5) * step).toFixed(1)} ${(zero + 5 + (Math.floor(k / across) + 0.5) * step).toFixed(1)}h0`).join("");
   return (
-    <Box title="GB Power Price Below Zero" sub="half hours a year">
+    <Box title="GB Power Price Below Zero by Time of Day" sub="half hours a year">
       <div ref={seen} className="np">
         <div ref={ref}>
           {w > 0 && (

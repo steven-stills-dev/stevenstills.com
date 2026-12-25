@@ -36,7 +36,7 @@ export default function Giant() {
   const wide = w > 560, left = wide ? 108 : 86, right = wide ? 74 : 40, c = (w - left - right) / LAST, h = wide ? 46 : 42, H = 4 * h + 30;
   const odds = open(wall, 0), all = odds.reduce((a, b) => a + b);
   return (
-    <Box title="Fourteen turns of the Giant" sub="chance of each move">
+    <Box title="The Giant's moves over 14 turns" sub="chance, %">
       <div ref={box}>
         {w > 0 && (
           <svg className="sq-svg" width={w} height={H} aria-hidden="true">
@@ -49,6 +49,7 @@ export default function Giant() {
             ))}
             <path className="sq-lines" d={Array.from({ length: LAST - 1 }, (_, i) => `M${left + (i + 1) * c} 3V${4 * h - 3}`).join("")} />
             {Array.from({ length: LAST }, (_, i) => (wide || i % (c < 12 ? 3 : 2) === 0) && <text key={i} x={left + (i + 0.5) * c} y={4 * h + 17} textAnchor="middle">{i + 1}</text>)}
+            <text x={0} y={4 * h + 17}>Turn</text>
             <g key={k}>{run.map((g, i) => {
               const big = MOVES[g.row].kind === "big", x = left + g.from * c, wide1 = (Math.min(g.to, LAST) - g.from) * c, y = g.row * h + 9, tall = h - 18, s = Math.min(c, tall);
               return (
@@ -61,10 +62,10 @@ export default function Giant() {
           </svg>
         )}
       </div>
-      <p className="sq-key"><span><i />Counting down</span><span><i className="dot" />Lands</span></p>
+      <p className="sq-key"><span><i />Turns counting down to a move</span><span><i className="dot" />Turn the move happens</span></p>
       <div className="sq-acts mid">
-        <button type="button" className="chip" onClick={() => again(wall)}>Another 14 turns</button>
-        <button type="button" className={wall ? "chip on" : "chip"} aria-pressed={wall} onClick={() => again(!wall)}>A wall in front</button>
+        <button type="button" className="chip" onClick={() => again(wall)}>Show another 14 turns</button>
+        <button type="button" className={wall ? "chip on" : "chip"} aria-pressed={wall} onClick={() => again(!wall)}>Wall in front of the Giant</button>
       </div>
       <p className="sr-only" aria-live="polite">{run.filter((g) => g.to <= LAST).map((g) => `Turn ${g.to}, ${ROW[MOVES[g.row].kind].toLowerCase()}`).join(". ")}.</p>
       <p className="sr-only">Four rows, one for each of the Giant's moves, over fourteen turns. It makes one move at a time, and each counts down and lands before the next is picked at random. The boulder takes longest, at {data.warning} turns. Without a wall in front of the Giant, Break walls never comes up, and it never comes up twice running. The chance of each: {MOVES.map((m, i) => `${ROW[m.kind].toLowerCase()} ${Math.round((odds[i] / all) * 100)}%`).join(", ")}.</p>

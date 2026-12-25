@@ -20,7 +20,7 @@ export default function Stacks() {
   /** The blocks from the floor up to v, the last one cut to size. */
   const blocks = (v: number) => Array.from({ length: Math.ceil(v) }, (_, k) => ({ k, y: Y(Math.min(v, k + 1)) + 1.5, h: (Math.min(v, k + 1) - k) * u - 3 }));
   return (
-    <Box title="One Unit of Electricity" sub="units of gas">
+    <Box title="Price and Heat Output of One Unit of Electricity" sub="units of gas">
       <div ref={seen} className="egr">
         <div ref={ref}>
           {w > 0 && (
@@ -42,8 +42,8 @@ export default function Stacks() {
           )}
         </div>
       </div>
-      <div className="legend"><span><i className="egr-key" />With 5% VAT back on electricity</span><span><i className="egr-key heat" />Heat from one unit in a heat pump</span></div>
-      <p className="sr-only">The price of one unit of electricity in units of gas, in each price cap. {CAPS.map((c) => `${c.month} ${c.year}: ${fmt(c.ratio, 2)}${c.free ? `, or ${fmt(c.ratio * VAT, 2)} with VAT back on electricity` : ""}.`).join(" ")} A heat pump gets about {PUMP} times as much heat out of one unit of electricity as a boiler gets out of one unit of gas.</p>
+      <div className="legend"><span><i className="egr-key" />What 5% VAT on electricity would add</span><span><i className="egr-key heat" />Heat from one unit of electricity in a heat pump</span></div>
+      <p className="sr-only">The price of one unit of electricity in units of gas, in each price cap. {CAPS.map((c) => `${c.month} ${c.year}: ${fmt(c.ratio, 2)}${c.free ? `, or ${fmt(c.ratio * VAT, 2)} if electricity had 5% VAT` : ""}.`).join(" ")} A heat pump gets about {PUMP} times as much heat out of one unit of electricity as a boiler gets out of one unit of gas.</p>
     </Box>
   );
 }

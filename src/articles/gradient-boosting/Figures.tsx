@@ -24,13 +24,13 @@ export function SixDays() {
   // neighbours the newest tree moved by the same amount shared one of its answers
   const groups: { a: number; b: number; v: number }[] = [];
   r.step?.forEach((v, k) => { const g = groups[groups.length - 1]; if (g && g.v === v) g.b = k; else groups.push({ a: k, b: k, v }); });
-  const gw = small ? "" : " GW", rows: [string, (k: number) => string][] = [[small ? "°C" : "Temperature", (k) => fmt(data.days[k].temp, 1) + (small ? "" : " °C")], ["Demand", (k) => fmt(data.days[k].gw, 1) + gw], ["Forecast", (k) => fmt(r.forecast[k], 1) + gw], ["Miss", (k) => gap(now[k]) + gw]];
+  const gw = small ? "" : " GW", rows: [string, (k: number) => string][] = [[small ? "Temp, °C" : "Temperature", (k) => fmt(data.days[k].temp, 1) + (small ? "" : " °C")], ["Demand", (k) => fmt(data.days[k].gw, 1) + gw], ["Forecast", (k) => fmt(r.forecast[k], 1) + gw], ["Error", (k) => gap(now[k]) + gw]];
   return (
-    <Box title="Six Working Days, Corrected" className="gb">
+    <Box title="Forecast Error on Six Days by Number of Trees" className="gb">
       <Steps label="Trees" stops={data.early.map((e) => e.rounds)} i={i} onChange={setI} />
       <div className="mp-pair top">
         <figure className="qt mp-sheet">
-          <ul className="qt-key" aria-hidden="true"><li><i className="gb-k-far" />Forecast so far</li><li><i className="gb-k-miss" />Miss</li><li><i className="gb-k-real" />What happened</li><li><i className="gb-k-new" />Newest tree</li></ul>
+          <ul className="qt-key" aria-hidden="true"><li><i className="gb-k-far" />Demand covered by the forecast</li><li><i className="gb-k-miss" />Forecast error</li><li><i className="gb-k-real" />Actual demand</li><li><i className="gb-k-new" />Change from the newest tree, GW</li></ul>
           <div ref={ref} style={{ height: HIGH }}>
             {w > 0 && (
               <svg width={w} height={HIGH} aria-hidden="true">
@@ -55,11 +55,11 @@ export function SixDays() {
           <p className="qt-foot">Six days the model learned from, coldest first, with demand and forecasts in GW averaged over the day. A bracket joins the days the newest tree gave the same answer to, under the tenth of it that the model keeps.</p>
           <figcaption className="sr-only">{`Six columns, one for each day, after ${plural(r.rounds, "tree")}. `}{data.days.map((d, k) => `${d.day}, ${fmt(d.temp, 1)} °C: used ${fmt(d.gw, 1)} GW, forecast ${fmt(r.forecast[k], 1)} GW.`).join(" ")}</figcaption>
         </figure>
-        <Quant h={HIGH} tip={(n) => plural(n, "tree")} foot="Miss is demand minus forecast, so above nought the forecast is still too low. A marker every fifth tree. MAE is the average size of the six misses."
-          alt={`The miss on each of the six days as trees are added, from none to ${MISS[0].length - 1}. ${data.days.map((d, k) => `${d.day}: from ${gap(MISS[k][0][1])} to ${gap(MISS[k][MISS[k].length - 1][1])} GW.`).join(" ")}`}
+        <Quant h={HIGH} tip={(n) => plural(n, "tree")} foot="The forecast error is demand minus forecast, so above nought the forecast is still too low. A marker every fifth tree. MAE is the average size of the six errors."
+          alt={`The error on each of the six days as trees are added, from none to ${MISS[0].length - 1}. ${data.days.map((d, k) => `${d.day}: from ${gap(MISS[k][0][1])} to ${gap(MISS[k][MISS[k].length - 1][1])} GW.`).join(" ")}`}
           x={{ min: -2, max: 62, step: 10, minor: 5, title: "Trees" }}
           panels={[{
-            y: { min: -4, max: 10, step: 2, minor: 4, title: "Miss, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, 0) },
+            y: { min: -4, max: 10, step: 2, minor: 4, title: "Forecast error, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, 0) },
             series: [...data.days.map((d, k) => ({ name: d.day, tone: LOOK[k][0], mark: LOOK[k][1], every: 5, pts: MISS[k] })), { name: "Now", quiet: true, line: false, tone: "mark" as const, r: 4, pts: MISS.map((m) => m[r.rounds]) }],
             rules: [{ y: 0, solid: true }, { x: r.rounds, text: `${plural(r.rounds, "tree")}: MAE ${fmt(mae(now), 1)} GW`, low: true, end: r.rounds > 30 }],
             notes: [[0, 0, 26, 0], [1, 60, -20, -30], [0, 60, -20, 66]].map(([k, n, dx, dy]) => ({ x: n, y: MISS[k][n][1], text: `${data.days[k].day}: ${gap(MISS[k][n][1])} GW`, dx, dy })),
@@ -76,19 +76,19 @@ export function Rounds() {
   const [i, setI] = useState(6), [all, setAll] = useState(false);
   const runs = all ? data.all : data.tenth, r = runs[i], curve = data.curves[all ? "all" : "tenth"], best = curve.reduce((a, o) => (o.after < a.after ? o : a)), line = byName("Regression, two facts").mape;
   return (
-    <Box title="More and More Trees" className="gb">
+    <Box title="Boosting Forecast by Number of Trees" className="gb">
       <div className="mp-ctl">
         <Steps label="Trees" stops={runs.map((o) => o.rounds)} i={i} onChange={setI} />
         <div className="mp-chips" role="group" aria-label="How much of each tree to keep">
-          {["Keep a tenth", "Keep it all"].map((n, k) => <button key={n} type="button" className={`chip${all === !!k ? " on" : ""}`} aria-pressed={all === !!k} onClick={() => setAll(!!k)}>{n}</button>)}
+          {["Keep a tenth of each tree", "Keep all of each tree"].map((n, k) => <button key={n} type="button" className={`chip${all === !!k ? " on" : ""}`} aria-pressed={all === !!k} onClick={() => setAll(!!k)}>{n}</button>)}
         </div>
       </div>
       <div className="mp-pair top">
         <DayCloud days="working" top={46} table={scoreTable(r)} foot={SCORED} lines={[{ name: "Forecast", values: r.values, at: r.at, fits: "work", fitted: r.fitted }]}
-          alt={`The working days with the forecast after ${plural(r.rounds, "tree")}, and the miss on each day underneath. Its average miss is ${fmt(r.seen, 1)}% of demand on the year it learned from and ${fmt(r.after, 1)}% on the year after.`} />
-        <Curve runs={curve} now={r.rounds} noun="tree" label={[best.n, 0, -90]} y={{ min: 0, max: 12, step: 2, minor: 4 }} gap={6} rules={[{ y: line, text: `Bent line, ${fmt(line, 1)}%`, end: true, low: true }]}
-          foot={`A log scale has no nought, so the flat ${fmt(data.early[0].forecast[0], 1)} GW the model starts from sits apart in the shaded strip. Hidden days are scored by models grown without them, about two months hidden at a time. The gap is the year after minus the year learned from, in percentage points. The bent line is the regression given the same two facts, scored on the year after.`}
-          alt={`Average miss against the number of trees, as a share of demand, keeping ${all ? "all" : "a tenth"} of each. ${runs.map((o) => `${plural(o.rounds, "tree")}: ${fmt(o.seen, 1)}% on the year learned from, ${fmt(o.hidden, 1)}% on hidden days, ${fmt(o.after, 1)}% on the year after.`).join(" ")}`} />
+          alt={`The working days with the forecast after ${plural(r.rounds, "tree")}, and the error on each day underneath. Its average error is ${fmt(r.seen, 1)}% of demand on the year it learned from and ${fmt(r.after, 1)}% on the year after.`} />
+        <Curve runs={curve} now={r.rounds} noun="tree" label={[best.n, 0, -90]} y={{ min: 0, max: 12, step: 2, minor: 4 }} gap={6} rules={[{ y: line, text: `Bent regression, ${fmt(line, 1)}%`, end: true, low: true }]}
+          foot={`A log scale has no nought, so the flat ${fmt(data.early[0].forecast[0], 1)} GW the model starts from sits apart in the shaded strip. Hidden days are scored by models grown without them, about two months hidden at a time. The difference is the year after minus the year learned from, in percentage points. The bent regression was given the same two facts and is scored on the year after.`}
+          alt={`Average error against the number of trees, as a share of demand, keeping ${all ? "all" : "a tenth"} of each. ${runs.map((o) => `${plural(o.rounds, "tree")}: ${fmt(o.seen, 1)}% on the year learned from, ${fmt(o.hidden, 1)}% on hidden days, ${fmt(o.after, 1)}% on the year after.`).join(" ")}`} />
       </div>
     </Box>
   );
@@ -98,15 +98,15 @@ export function Rounds() {
 export function Against() {
   const rows = [
     ...data.against.map((m) => [m.name, `${fmt(m.mape, 2)}%`, `${fmt(m.low, 2)} to ${fmt(m.high, 2)}%`, `${fmt(m.mae, 2)} GW`]),
-    ...data.duel.map((d) => [`Difference, ${d.facts}`, `${signed(d.points, 2)} points`, `${signed(d.low, 2)} to ${signed(d.high, 2)} points`, ""]),
+    ...data.duel.map((d) => [`Boosting minus regression, ${d.facts}`, `${signed(d.points, 2)} points`, `${signed(d.low, 2)} to ${signed(d.high, 2)} points`, ""]),
   ];
   return (
-    <Box title="Average Miss by Model" sub="% of demand" className="gb">
-      <LiquidChart alt={`Average miss on the following year, as a share of demand. ${data.against.map((m) => `${m.name}: ${fmt(m.mape, 2)}%.`).join(" ")}`}
+    <Box title="Average Demand Forecast Error by Model" sub="% of demand" className="gb">
+      <LiquidChart alt={`Average error on the following year, as a share of demand. ${data.against.map((m) => `${m.name}: ${fmt(m.mape, 2)}%.`).join(" ")}`}
         chart={{ kind: "hbars", unit: "% of demand", mark: data.against.length - 1, items: data.against.map((m) => ({ label: m.name, value: m.mape })) }} />
       <div className="qt">
         <Table t={{ head: ["", "MAPE", "95% range", "MAE"], rows }} className="under gb-table" />
-        <p className="qt-foot">{`Every score is over the 365 days from 1 October 2024, after learning from ${fmt(byName("Boosting, two facts").learned)} days with two facts or ${fmt(byName("Boosting, seven facts").learned)} with seven. MAE is the average size of a miss, MAPE the same as a share of demand, and the range holds 19 in 20 of 4,000 scores on weeks picked at random. A difference is boosting less the regression, before rounding, and could be luck where its range crosses nought.`}</p>
+        <p className="qt-foot">{`Every score is over the 365 days from 1 October 2024, after learning from ${fmt(byName("Boosting, two facts").learned)} days with two facts or ${fmt(byName("Boosting, seven facts").learned)} with seven. MAE is the average size of an error, MAPE the same as a share of demand, and the range holds 19 in 20 of 4,000 scores on weeks picked at random. A difference is boosting less the regression, before rounding, and could be luck where its range crosses nought.`}</p>
       </div>
     </Box>
   );

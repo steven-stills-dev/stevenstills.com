@@ -119,4 +119,5 @@ img { max-width: 100%; display: block; }
 @media (max-width: 760px) {
   .slider { flex-wrap: wrap; justify-content: space-between; position: sticky; top: 75px; z-index: 2; padding: 8px 0; background: var(--bg); }
   .slider input { order: 1; flex: 1 0 100%; }
+  .slider b { min-width: 0; }
 }

@@ -9,7 +9,7 @@ function FormulaPanel() {
   return (
     <Box title="Gas Demand Formulas">
       <div className="bc-eq">
-        <span className="bc-eq-h">Settlement</span>
+        <span className="bc-eq-h">Allocation to each meter point</span>
         <p><var>SPD</var> = (<var>AQ</var> ÷ 365) × <var>ALP</var> × (1 + <var>DAF</var> × <var>WCF</var>)</p>
         <p><var>ALP</var> = <mark>SND</mark> ÷ average <mark>SND</mark></p>
         <p><var>DAF</var> = weather coefficient ÷ <mark>SND</mark></p>
@@ -19,7 +19,7 @@ function FormulaPanel() {
       </div>
       <div className="bc-key">
         <span><b>SPD</b>a meter point's gas for the day</span>
-        <span><b>AQ</b>its annual quantity</span>
+        <span><b>AQ</b>a meter point's annual quantity of gas</span>
         <span><b>ALP</b>annual load profile</span>
         <span><b>DAF</b>daily adjustment factor</span>
         <span><b>WCF</b>weather correction factor</span>
@@ -89,7 +89,7 @@ export default function BellCurvePage() {
         <p>On National Gas's figures, spring (March to May) came in above the seasonal normal in every gas year since October 2022, by 0.4 to 1.4 degrees on average.<Fn n={11} k="b" /></p>
       </Prose>
 
-      <Section title="What the gap was worth in the 2024/25 gas year" />
+      <Section title="How far gas demand fell below the forecast in 2024/25" />
       <Prose>
         <p>I set 2024/25, the last full gas year, against National Gas's seasonal normal forecast, and the local networks carried 12.7% less gas than it expected, a shortfall of about 64 terawatt hours (TWh, a thousand GWh each).<Fn n={13} /> By my estimate some 24 TWh of the shortfall came from the weather running warmer than the seasonal normal. The other 40 TWh or so is demand below the forecast in the same weather, and that part keeps turning up: I found 37 TWh of it in 2022/23 and 32 TWh in 2023/24.</p>
         <p>For scale, 24 TWh is a year's gas for about two and a half million homes at Ofgem's typical 9,500 kWh each, and about £800m at 3.32p a kWh, the average of the daily System Average Price of gas over the 2024/25 gas year.<Fn n={9} k="b" /><Fn n={14} /> A supplier that bought gas for 1% of the market against that seasonal normal would be holding about £8m of gas bought for weather that did not arrive.</p>

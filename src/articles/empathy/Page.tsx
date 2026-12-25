@@ -13,19 +13,19 @@ export default function Page() {
       <Wide><Readings /></Wide>
       <p>Neither mistake feels like a guess while you're making it, and nobody rings up to dispute the reading the way a customer would.</p>
 
-      <Section title="How to check your reading" />
+      <Section title="How to check you've understood someone" />
       <p>The psychologist Carl Rogers defined empathy as seeing someone else's world "as if" it were yours, without ever losing the "as if".<Fn n={3} /> That's the rule that keeps the meters from crossing, because you can know how heavy their week is without carrying it home as your own. He came to think of empathy as a process, and much of the process is checking: you say what you think is going on, and you let the person put you right.</p>
       <p>He gives the example of a man who keeps making vaguely negative remarks about his father. The person listening wonders whether he's angry. He doesn't think so. Dissatisfied, possibly? Well, perhaps. Disappointed? That was it, and he'd been disappointed in his father since he was a boy. One in three is a poor record for a forecaster, but it was plenty here, because every guess was offered as a guess.</p>
       <p>Rogers also says not to judge, and not to go digging for feelings the person hasn't noticed themselves, which I find a relief. When solving problems is your job, it's hard not to solve this one straight away. Late work looks so fixable that you can be three solutions in before you notice nobody asked for one.</p>
 
-      <Section title="Whether listening shows up in the work" />
+      <Section title="What research says about listening and performance" />
       <p>The best number I can find comes from a 2023 study that pooled the research on feeling listened to at work, whether by a manager, a salesperson or a doctor.<Fn n={4} /> Pick two working relationships at random, and the one with the better listening also has the better work about 57 times in 100. A coin would manage 50. I trust it more for being modest, though it can't say which way round things go: people may do better work because they're listened to, or get listened to because they do good work.</p>
       <Wide><Pairs /></Wide>
       <p>Google went looking as well, starting from the idea that managers might not matter, and found that teams with very good ones got better results, were happier and lost fewer people.<Fn n={5} /> On its list of what those managers do, being a good coach comes first and technical skills come eighth of ten. I've put a lot of years into number eight.</p>
       <p>Better still, a manager can learn to be one of the good ones. Once Google's managers had seen their scores, the ones at the bottom improved the most.<Fn n={6} /> Some of that will be the usual drift back to the middle, but the middle went up too, from 83% approval by their staff in 2010 to 88% in 2012.</p>
       <p>My mentor, <a href="https://www.optability.co.uk/" target="_blank" rel="noopener">Ali Archbold</a>, sometimes asks leaders <a href="https://www.linkedin.com/feed/update/urn:li:activity:7437774651772227584/" target="_blank" rel="noopener">who they find easiest to work with, and why</a>. The answer is nearly always the same: someone who listens, who's open and honest, and who does what they said they would. None of that arrives with the job title, she says. People learn it and practise it.</p>
 
-      <Section title="What to try this week" />
+      <Section title="How to ask someone about their week" />
       <p>Pick the person on your team whose week you know least about. Tell them in a sentence what you think it's been like, and ask how close you are. You'll probably be a bit out, and that's fine, because a supplier usually only finds a crossed meter when the customer disputes the bill.<Fn n={2} k="b" /> Let them dispute it. You don't need to do 40 to 60 of these a shift, either. One will do, and you'll even get to see the face.</p>
 
       <Footnotes notes={[

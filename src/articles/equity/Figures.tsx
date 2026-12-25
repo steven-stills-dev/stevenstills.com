@@ -42,7 +42,7 @@ export function SharedWater() {
   const [ref, { w }] = useSize<HTMLDivElement>();
   const each = w < 620 ? w : Math.floor((w - 57) / 2);   // a pixel to spare: the measured width can be rounded up, and the pair would wrap
   return (
-    <Box title="Three Litres in Three Glasses" sub="litres">
+    <Box title="Three Litres Shared by Amount and by Level" sub="litres a glass">
       <figure className="eq-fig" ref={seen}>
         <div ref={ref} className="eq-two" aria-hidden="true">{w > 0 && SHARES.map((s) => <Glasses key={s.name} {...s} w={each} />)}</div>
         <figcaption className="sr-only">Three identical glasses stand on uneven ground, drawn twice. With one litre in each, the water sits at three different heights. With the same three litres shared as 0.6, 1.4 and 1.0, most to the glass on the lowest ground, all three surfaces meet one straight line, marked in orange.</figcaption>
@@ -82,7 +82,7 @@ export function Leavers() {
   const [ref, { w }] = useSize<HTMLDivElement>();
   const narrow = w < 620, each = narrow ? (w - 22) / 2 : Math.min(270, (w - 250) / 2);
   return (
-    <Box title="Staff Who Quit in Six Months" sub="per 100">
+    <Box title="Staff Who Quit in Six Months" sub="per 100 staff">
       <figure className="eq-fig" ref={seen}>
         <div ref={ref} aria-hidden="true">
           {w > 0 && (

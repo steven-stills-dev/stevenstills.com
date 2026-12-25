@@ -71,21 +71,21 @@ export function DemandCloud() {
               y: { min: 1100, max: 1600, step: 100, minor: 4, title: "Demand, GWh a day", unit: "GWh a day", digits: 0 },
               series: [
                 { name: "Average demand", mark: "square", r: 3, pts: YEARS.map((y) => [y.year, y.avg]) },
-                { name: "Average of the years it spans", dash: true, mark: "none", pts: [before, since].flatMap((g, k): [number, number | null][] => [...(k ? [[g[0].year - 0.5, null] as [number, null]] : []), ...g.map((y): [number, number] => [y.year, mean(g.map((v) => v.avg))])]) },
+                { name: "Average, 2015 to 2021 and 2022 to 2025", dash: true, mark: "none", pts: [before, since].flatMap((g, k): [number, number | null][] => [...(k ? [[g[0].year - 0.5, null] as [number, null]] : []), ...g.map((y): [number, number] => [y.year, mean(g.map((v) => v.avg))])]) },
               ],
               draw: (X, Y) => [before, since].map((g, k) => { const v = mean(g.map((y) => y.avg)), b = X(g[g.length - 1].year); return <text key={v} className="qt-lab" x={k ? b + 8 : (X(g[0].year) + b) / 2} y={Y(v) + 34} textAnchor={k ? "end" : "middle"}>{fmt(v)} GWh a day</text>; }),
             },
             {
-              y: { min: -150, max: 150, step: 50, minor: 2, title: "Gap, GWh a day", unit: "GWh a day", digits: 0, fmt: (v) => signed(v, 0) },
-              bars: [{ name: "Gap at the same temperature", w: 0.7, tone: "ink", hot: (i) => YEARS[i].year >= 2022, pts: YEARS.map((y) => [y.year, y.gap]) }], rules: [{ y: 0, solid: true }],
+              y: { min: -150, max: 150, step: 50, minor: 2, title: "Gap to average, GWh a day", unit: "GWh a day", digits: 0, fmt: (v) => signed(v, 0) },
+              bars: [{ name: "Gap to the average at the same temperature", w: 0.7, tone: "ink", hot: (i) => YEARS[i].year >= 2022, pts: YEARS.map((y) => [y.year, y.gap]) }], rules: [{ y: 0, solid: true }],
               table: { head: ["", OLD.name, NOW.name], rows: [
-                row("Days", (p) => fmt(p.days.length)), row("Average", (p) => `${fmt(p.avg)} GWh a day`), row("At 4 to 6 °C", (p) => `${fmt(at5(p).gwh)} GWh a day`), row("At 19 °C and up", (p) => `${fmt(p.floor)} GWh a day`),
+                row("Days", (p) => fmt(p.days.length)), row("Average demand", (p) => `${fmt(p.avg)} GWh a day`), row("Demand at 4 to 6 °C", (p) => `${fmt(at5(p).gwh)} GWh a day`), row("Demand at 19 °C and up", (p) => `${fmt(p.floor)} GWh a day`),
                 row("Slope per °C", (p) => `${fmt(p.fit.slope)} GWh a day`), row("R² of the line", (p) => fmt(p.fit.r2, 2)), row("RMSE of the line", (p) => `${fmt(p.fit.rmse)} GWh a day`),
               ] },
             },
           ]} />
       </div>
-      <p className="qt-foot">Each dot is a day from 1 January 2015 to {END}: gas leaving the national network for the local ones, against the Met Office's average temperature for Central England. The averages are for each 2 °C. The dashed line through the dots is a straight fit to {NOW.name} below 14 °C, then the average from 19 °C up. R² is the share of demand's ups and downs that fit explains, and RMSE its typical miss. The gap compares each finished year with all days since 2015 in the same 1 °C. Differences are taken before rounding.</p>
+      <p className="qt-foot">Each dot is a day from 1 January 2015 to {END}: gas leaving the national network for the local ones, against the Met Office's average temperature for Central England. The averages are for each 2 °C. The dashed line through the dots is a straight fit to {NOW.name} below 14 °C, then the average from 19 °C up. R² is the share of demand's ups and downs that fit explains, and RMSE its typical error. The gap compares each finished year with all days since 2015 in the same 1 °C. Differences are taken before rounding.</p>
     </Box>
   );
 }
@@ -122,17 +122,17 @@ export function WeatherYears() {
         alt={`Four gas years of composite weather, each as a 31-day average, against a seasonal normal that runs from ${fmt(low, 1)} degrees in ${gasDate(normal.indexOf(low), 2022).split(" ")[1]} to ${fmt(Math.max(...normal), 1)} in ${gasDate(normal.indexOf(Math.max(...normal)), 2022).split(" ")[1]}. Day by day the weather was warmer than the normal on ${GAS_YEARS.map((y) => `${fmt(y.all.warmer)}% of days in ${y.name}`).join(", ")}. The widest daily gaps were ${far.map((d) => `${signed(d.gap)} degrees on ${gasDate(d.i, d.start)}`).join(" and ")}. March to May averaged warmer than the normal in all four, by ${fmt(Math.min(...springs), 1)} to ${fmt(Math.max(...springs), 1)} degrees.`}
         panels={[
           {
-            y: { min: 0, max: 16, step: 4, minor: 4, title: "31-day average, degrees", unit: "degrees", digits: 1 },
-            bands: [{ name: "Eight days in ten", tone: "mid", fade: 0.14, pts: USUAL }],
+            y: { min: 0, max: 16, step: 4, minor: 4, title: "Composite weather, 31-day average, degrees", unit: "degrees", digits: 1 },
+            bands: [{ name: "Range of 8 in 10 daily readings", tone: "mid", fade: 0.14, pts: USUAL }],
             series: [
               ...GAS_YEARS.map((y) => ({ name: y.name, tone: y.tone, mark: y.mark, every: 14, r: 2.8, pts: line(y.values) })),
               { name: "Seasonal normal", dash: true, mark: "none", pts: line(normal) },
             ],
-            notes: [{ x: 290, y: GAS_YEARS[3].values[290]!, text: "Stops rising at about 15°", dx: 0, dy: 46, wide: true }],
-            table: { at: "br", head: ["Gas year", "Days", "Warmer", "Gap", "SD", "Spring"], rows: GAS_YEARS.map((y) => [y.name, fmt(y.all.days), `${fmt(y.all.warmer, 1)}%`, `${signed(y.all.gap, 2)}°`, `${fmt(y.sd, 2)}°`, `${signed(y.spring, 2)}°`]) },
+            notes: [{ x: 290, y: GAS_YEARS[3].values[290]!, text: "Composite weather stops rising at about 15°", dx: 0, dy: 46, wide: true }],
+            table: { at: "br", head: ["Gas year", "Days", "Warmer days", "Average gap", "SD of gap", "Spring gap"], rows: GAS_YEARS.map((y) => [y.name, fmt(y.all.days), `${fmt(y.all.warmer, 1)}%`, `${signed(y.all.gap, 2)}°`, `${fmt(y.sd, 2)}°`, `${signed(y.spring, 2)}°`]) },
           },
           {
-            share: 0.6, y: { min: -7, max: 7, step: 3, minor: 3, title: "Daily gap, degrees", unit: "degrees", digits: 1, fmt: (v) => signed(v, 0) },
+            share: 0.6, y: { min: -7, max: 7, step: 3, minor: 3, title: "Daily gap to normal, degrees", unit: "degrees", digits: 1, fmt: (v) => signed(v, 0) },
             series: GAS_YEARS.map((y, k) => ({ name: `${y.name} gap`, quiet: true, line: false, tone: k < 3 ? "pale" as const : y.tone, r: 1.5, fade: 0.75, pts: y.days.map((d): [number, number] => [d.i, d.gap]) })), rules: [{ y: 0, solid: true }],
             notes: far.map((d, k) => ({ x: d.i, y: d.gap, text: `${gasDate(d.i, d.start)}: ${signed(d.gap)}°`, dx: 26, dy: k ? 0 : -10 })),
           },
@@ -142,7 +142,7 @@ export function WeatherYears() {
             rules: [{ y: 0, solid: true }, { x: SPRING[0], text: "March to May" }],
           },
         ]} />
-      <p className="qt-foot">National Gas's composite weather variable against its own seasonal normal on {fmt(WEATHER.length)} days, 1 October 2022 to {END}. The band holds eight in ten of the four years' daily readings within 15 days of the date. In the daily gaps the three earlier years share one grey. In the table, warmer is the share of days above the normal, gap the average day's distance from it, SD the usual spread of those distances and spring the average gap from March to May.</p>
+      <p className="qt-foot">National Gas's composite weather variable, a blend of temperature and wind, against its own seasonal normal on {fmt(WEATHER.length)} days, 1 October 2022 to {END}. The band holds eight in ten of the four years' daily readings within 15 days of the date. In the daily gaps the three earlier years share one grey. In the table, warmer days is the share above the normal, average gap the average day's distance from it, SD of gap the usual spread of those distances and spring gap the average from March to May.</p>
     </Box>
   );
 }
@@ -170,8 +170,8 @@ export function ForecastYear() {
             ],
             notes: [{ ...pin(DEMAND, peak), dx: 14 }, { ...pin(DEMAND, low), dx: 0, dy: -46, wide: true }],
             table: { at: "tr", rows: [
-              ["Forecast", `${twh(PLAN)} TWh`], ["Demand", `${twh(DEMAND)} TWh`], ["Shortfall", `${twh(SHORT)} TWh`], ["Share of forecast", `${fmt((100 * sum(SHORT)) / sum(PLAN), 1)}%`], ["Days below forecast", `${below} of 365`],
-              ["Average miss (MAE)", `${fmt(mae(SHORT))} GWh a day`], ["Typical miss (RMSE)", `${fmt(rmse(SHORT))} GWh a day`], ["MAE as a share of demand", `${fmt((100 * sum(SHORT.map(Math.abs))) / sum(DEMAND), 1)}%`],
+              ["Forecast", `${twh(PLAN)} TWh`], ["Demand", `${twh(DEMAND)} TWh`], ["Shortfall", `${twh(SHORT)} TWh`], ["Shortfall as a share of forecast", `${fmt((100 * sum(SHORT)) / sum(PLAN), 1)}%`], ["Days below forecast", `${below} of 365`],
+              ["Average error (MAE)", `${fmt(mae(SHORT))} GWh a day`], ["Typical error (RMSE)", `${fmt(rmse(SHORT))} GWh a day`], ["MAE as a share of demand", `${fmt((100 * sum(SHORT.map(Math.abs))) / sum(DEMAND), 1)}%`],
             ] },
           },
           {
@@ -180,12 +180,12 @@ export function ForecastYear() {
             notes: [pin(SHORT, worst, true), { ...pin(SHORT, over, true), dy: 6 }],
           },
           {
-            share: 0.6, y: { min: -10, max: 70, step: 20, minor: 4, title: "Running total, TWh", unit: "TWh", digits: 1 },
-            series: [{ name: "Shortfall so far", mark: "square", every: 14, r: 2.8, pts: line(RUNNING) }, { name: "Weather's part", tone: "mark", every: 14, r: 2.8, pts: line(LOST.central) }], rules: [{ y: 0, solid: true }],
+            share: 0.6, y: { min: -10, max: 70, step: 20, minor: 4, title: "Total shortfall so far, TWh", unit: "TWh", digits: 1 },
+            series: [{ name: "Shortfall so far", mark: "square", every: 14, r: 2.8, pts: line(RUNNING) }, { name: "Shortfall due to warmer weather", tone: "mark", every: 14, r: 2.8, pts: line(LOST.central) }], rules: [{ y: 0, solid: true }],
             notes: [{ x: 364, y: TOTAL, text: `${fmt(TOTAL)} TWh`, dx: -26, dy: 56 }, { x: 364, y: WEATHER_TWH, text: `${fmt(WEATHER_TWH)} TWh`, dx: -26, dy: 20 }],
           },
         ]} />
-      <p className="qt-foot">Gas carried on the local networks in the {YEAR.name} gas year against the forecast National Gas made in June 2024 for seasonal normal weather. A shortfall below zero is demand above the forecast. RMSE counts the big misses for more than MAE does. The weather's part is my estimate, built up in the next chart.</p>
+      <p className="qt-foot">Gas carried on the local networks in the {YEAR.name} gas year against the forecast National Gas made in June 2024 for seasonal normal weather. A shortfall below zero is demand above the forecast. RMSE counts big errors for more than MAE does. The shortfall due to warmer weather is my estimate, built up in the next chart.</p>
     </Box>
   );
 }
@@ -200,19 +200,19 @@ export function ShortfallYear() {
   const mine = RESPONSE.filter((d) => d.date >= `${START}-10-01` && d.date < `${START + 1}-10-01`), rest = RESPONSE.filter((d) => !mine.includes(d)), low = Math.min(...RESPONSE.map((d) => d.v)), top = Math.max(...RESPONSE.map((d) => d.v));
   const miss = (days: typeof RESPONSE) => days.map((d): [number, number] => [d.v, d.gwh - at(d.v)]);
   return (
-    <Box title="Weather Shortfall Through the Gas Year">
+    <Box title="Shortfall in Gas Demand Due to Warmer Weather">
       <div className="bc-pair">
         <Quant h={600} x={YEAR_AXIS} shade={[SPRING]} tip={(i) => `${day(i)}, range ${twh(LOST.lo[i])} to ${twh(LOST.hi[i])} TWh`}
           alt={`The running total of demand lost to weather warmer than the seasonal normal in the ${YEAR.name} gas year. It stands at ${twh(f.to_february_twh)} TWh at the end of February, gains ${twh(spring)} TWh from March to May and ends September at ${twh(c[364])} TWh, within a range of ${twh(LOST.lo[364])} to ${twh(LOST.hi[364])} TWh. December added ${twh(month[2])} TWh and January took back ${twh(-month[3])} TWh.`}
           panels={[
             {
-              y: { min: -5, max: 30, step: 5, minor: 5, title: "Running total, TWh", unit: "TWh", digits: 1 }, bands: [{ name: "Range from both tests", fade: 0.16, pts: c.map((_, i) => [i, LOST.lo[i], LOST.hi[i]]) }],
-              series: [{ name: "Weather shortfall", tone: "mark", every: 14, r: 2.8, pts: line(c) }], rules: [{ y: 0, solid: true }],
+              y: { min: -5, max: 30, step: 5, minor: 5, title: "Total shortfall so far, TWh", unit: "TWh", digits: 1 }, bands: [{ name: "Range of the estimate", fade: 0.16, pts: c.map((_, i) => [i, LOST.lo[i], LOST.hi[i]]) }],
+              series: [{ name: "Shortfall due to warmer weather", tone: "mark", every: 14, r: 2.8, pts: line(c) }], rules: [{ y: 0, solid: true }],
               notes: [{ x: SPRING[0] - 1, y: c[SPRING[0] - 1], text: `28 Feb: ${twh(f.to_february_twh)} TWh`, dx: 26, dy: 44 }, { x: 364, y: c[364], text: `${twh(c[364])} TWh`, dx: -26, dy: 58 }],
-              table: { at: "tl", rows: [["Weather shortfall", `${twh(f.weather_twh)} TWh`], ["95% of refits", `${twh(f.weather_ci[0])} to ${twh(f.weather_ci[1])} TWh`], ["None above 14°", `${twh(f.weather_to_warm)} TWh`], ["Both at once", `${twh(LOST.lo[364])} to ${twh(LOST.hi[364])} TWh`]] },
+              table: { at: "tl", rows: [["Estimated shortfall", `${twh(f.weather_twh)} TWh`], ["Range in 95% of refits", `${twh(f.weather_ci[0])} to ${twh(f.weather_ci[1])} TWh`], ["Ignoring warmth above 14°", `${twh(f.weather_to_warm)} TWh`], ["Range from both tests", `${twh(LOST.lo[364])} to ${twh(LOST.hi[364])} TWh`]] },
             },
             {
-              share: 0.5, y: { min: -8, max: 12, step: 5, minor: 5, title: "Monthly, TWh", unit: "TWh", digits: 1, fmt: (v) => signed(v, 0) },
+              share: 0.5, y: { min: -8, max: 12, step: 5, minor: 5, title: "Shortfall each month, TWh", unit: "TWh", digits: 1, fmt: (v) => signed(v, 0) },
               bars: [{ quiet: true, w: 24, tone: "ink", pts: month.map((v, q) => [MONTHS[q][0] + 15, v]) }], rules: [{ y: 0, solid: true }, { x: SPRING[0] }],
               draw: (X, Y) => <><text className="qt-lab" x={Math.min(X(SPRING[0]) + 6, X(365) - 134)} y={Y(12) + 17}>{`Mar to May: ${signed(spring)} TWh`}</text>{[2, 3].map((q) => <text key={q} className="qt-lab" x={X(MONTHS[q][0] + 15)} y={Y(month[q]) + (month[q] > 0 ? -7 : 17)} textAnchor="middle">{signed(month[q])} TWh</text>)}</>,
             },
@@ -222,19 +222,19 @@ export function ShortfallYear() {
           panels={[
             {
               y: { min: 0, max: 3500, step: 1000, minor: 5, title: "Demand, GWh a day", unit: "GWh", digits: 0 },
-              series: [{ name: "Since October 2021", line: false, tone: "pale", r: 1.5, fade: 0.8, pts: rest.map((d) => [d.v, d.gwh]) }, { name: YEAR.name, line: false, tone: "mark", r: 1.5, fade: 0.8, pts: mine.map((d) => [d.v, d.gwh]) }, { name: "Fitted line", mark: "none", pts: [[low, at(low)], [top, at(top)]] }],
+              series: [{ name: "Other days since October 2021", line: false, tone: "pale", r: 1.5, fade: 0.8, pts: rest.map((d) => [d.v, d.gwh]) }, { name: YEAR.name, line: false, tone: "mark", r: 1.5, fade: 0.8, pts: mine.map((d) => [d.v, d.gwh]) }, { name: "Fitted line", mark: "none", pts: [[low, at(low)], [top, at(top)]] }],
               table: { rows: [
-                ["Slope per degree", `${fmt(f.slope)} GWh a day`], ["95% of refits", `${fmt(f.slope_ci[0])} to ${fmt(f.slope_ci[1])} GWh a day`], ["Days fitted", fmt(f.fit.days)], ["R²", fmt(f.fit.r2, 2)], ["RMSE", `${fmt(f.fit.rmse)} GWh a day`], ["Miss, year left out", `${fmt(f.holdout_mape, 1)}% of demand`],
+                ["Slope per degree", `${fmt(f.slope)} GWh a day`], ["Slope in 95% of refits", `${fmt(f.slope_ci[0])} to ${fmt(f.slope_ci[1])} GWh a day`], ["Days fitted", fmt(f.fit.days)], ["R²", fmt(f.fit.r2, 2)], ["RMSE", `${fmt(f.fit.rmse)} GWh a day`], [`Average error on ${YEAR.name}`, `${fmt(f.holdout_mape, 1)}% of demand`],
               ] },
             },
             {
-              share: 0.4, y: { min: -750, max: 750, step: 250, minor: 5, title: "Miss, GWh a day", unit: "GWh", digits: 0, fmt: (v) => signed(v, 0) },
+              share: 0.4, y: { min: -750, max: 750, step: 250, minor: 5, title: "Gap to line, GWh a day", unit: "GWh", digits: 0, fmt: (v) => signed(v, 0) },
               bands: [{ tone: "mid", fade: 0.16, pts: [[low, -f.fit.rmse, f.fit.rmse], [top, -f.fit.rmse, f.fit.rmse]] }], rules: [{ y: 0, solid: true }],
-              series: [{ name: "Miss, other days", quiet: true, line: false, tone: "pale", r: 1.3, fade: 0.8, pts: miss(rest) }, { name: `${YEAR.name} miss`, quiet: true, line: false, tone: "mark", r: 1.3, fade: 0.8, pts: miss(mine) }],
+              series: [{ name: "Gap, other days", quiet: true, line: false, tone: "pale", r: 1.3, fade: 0.8, pts: miss(rest) }, { name: `${YEAR.name} gap`, quiet: true, line: false, tone: "mark", r: 1.3, fade: 0.8, pts: miss(mine) }],
             },
           ]} />
       </div>
-      <p className="qt-foot">The weather shortfall is each day's gap between actual and seasonal normal weather times the slope of the fitted line, added up over the {f.weather_days} days of {YEAR.name} that have both values. The refits redraw whole months at random 2,000 times, and the other test counts no warmth above 14 degrees of composite weather. "Miss, year left out" is the average miss on {YEAR.name} when it is forecast from a line fitted to the other years.</p>
+      <p className="qt-foot">The shortfall due to warmer weather is each day's gap between actual and seasonal normal weather times the slope of the fitted line, added up over the {f.weather_days} days of {YEAR.name} that have both values. The refits redraw whole months at random 2,000 times, and the other test counts no warmth above 14 degrees of composite weather. The average error on {YEAR.name} is from a line fitted to the other years only.</p>
     </Box>
   );
 }

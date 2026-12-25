@@ -59,7 +59,7 @@
 .sq-way { stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 3 8; opacity: .4; }
 .sq-size .sq-go.off { opacity: 0; transition: transform .28s cubic-bezier(.55, 0, .9, .5), opacity .08s .24s; }
 
-/* the seven fights */
+/* the six fights */
 .sq-foes.wide { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: center; }
 .sq-about { min-height: 6em; } .sq-about b { display: block; font-weight: 600; }
 .sq-foes:not(.wide) .sq-about { margin-top: 12px; }
@@ -105,7 +105,7 @@
 @media (max-width: 760px) {
   .sq-say { min-height: 4.5em; }
   .sq-bleed { margin: 0 -14px; }
-  .sq-acts.mid { gap: 8px; } .sq-acts.mid .chip { padding: 0 12px; }
+  .sq-acts.mid { gap: 8px; } .sq-acts.mid .chip { padding: 0 12px; } .sq-acts.sq-modes { max-width: 250px; margin-inline: auto; }   /* two by two, so the order still reads */
   .sq-svg .sq-did { font-size: 1rem; }
 }
 @media (max-width: 370px) { .sq-say { min-height: 6em; } }
@@ -122,6 +122,7 @@
 .sq-race { display: grid; grid-template-columns: auto repeat(2, minmax(0, 9.5rem)); justify-content: center; align-items: center; gap: 8px 10px; margin-bottom: 14px; font-size: .875rem; line-height: 1.25; }
 .sq-race b { font-weight: 600; text-align: center; text-wrap: balance; } .sq-race b:nth-of-type(n + 3) { text-align: left; }
 .sq-race .chip { justify-content: center; height: 44px; padding: 0 8px; font-size: .9375rem; border-color: transparent; box-shadow: var(--raise-s); }
+@media (max-width: 370px) { .sq-race { font-size: .78rem; gap: 8px; } }
 @media (max-width: 760px) { .sq-near-edge { margin: 0 -8px; } }
 
 /* the computer's scores */
@@ -130,7 +131,7 @@
 .sq-aside { margin-top: 8px; font-size: .875rem; color: var(--mute); }
 .sq-hop { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
 .sq-worth { display: grid; gap: 8px; margin: 18px 0 14px; font-size: .9375rem; }
-.sq-worth > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); align-items: center; } .sq-worth dt { color: var(--mute); }
+.sq-worth > div { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); align-items: center; } .sq-worth dt { color: var(--mute); }
 .sq-worth dd { display: flex; align-items: center; gap: 10px; font-weight: 600; } .sq-worth i { display: block; height: 18px; min-width: 2px; background: #A3ADA7; border: 1.5px solid var(--ink); border-radius: 1px; transition: width .3s var(--out); }
 .sq-worth .on dt { color: var(--ink); font-weight: 600; } .sq-worth .on i { background: var(--or-2); }
 .sq-say.left { margin: 0 0 14px; text-align: left; max-width: none; }

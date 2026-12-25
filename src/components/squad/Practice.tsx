@@ -59,7 +59,7 @@ export default function Practice() {
     set({ held: null, busy: true });
     const before = now.current, after = tick(before.rows), hits = after.news.flatMap((n) => (n.type === "hit" ? [n] : []));
     const left = after.rows.flat().filter((p) => p.state === "attack");
-    set({ rows: count(before.rows), say: hits.length ? (hits.length > 1 ? "Here they go." : "Here it goes.") : left.length ? `${turns(Math.min(...left.map((p) => p.left)))} until your ${left.length > 1 ? "first attack" : "attack"} lands.` : shot ? `The enemy attacks row ${shot.row + 1}.` : "Nothing of yours is counting down." });
+    set({ rows: count(before.rows), say: hits.length ? (hits.length > 1 ? "Your attacks fire." : "Your attack fires.") : left.length ? `${turns(Math.min(...left.map((p) => p.left)))} until your ${left.length > 1 ? "first attack" : "attack"} lands.` : shot ? `The enemy attacks row ${shot.row + 1}.` : "Nothing of yours is counting down." });
     if (!(await (shot && !hits.length ? read() : wait(620)))) return;
     if (hits.length) {
       set({ flying: hits.map((h) => h.id) });
@@ -117,7 +117,7 @@ export default function Practice() {
   const c = Math.min(60, (w - side * 2 - body - gap - 4) / DEEP), d = Math.max(44, c), W = side * 2 + DEEP * c + gap + body, H = ROWS * d, x0 = (w - W) / 2 + side, foe = DEEP * c + gap;
   const lift = s.held === null ? undefined : lifted(s.rows, s.held);
   return (
-    <Box title="Practice board">
+    <Box title="Practice board for the four kinds of move">
       <div className="sq-acts mid top">
         {LESSONS.map((l, i) => <button type="button" key={l.name} className={i === k ? "chip on" : "chip"} aria-pressed={i === k} onClick={() => start(i)}>{l.name}</button>)}
       </div>
@@ -158,7 +158,7 @@ export default function Practice() {
       <p className="sq-moves"><span>Moves left</span>{Array.from({ length: Math.max(MOVES, s.moves) }, (_, i) => <i key={i} className={i < s.moves ? "on" : undefined} />)}<span className="sr-only">{s.moves}</span></p>
       <div className="sq-acts mid">
         <button type="button" className="chip" aria-disabled={s.busy || over} onClick={() => { if (!s.busy && !over) { run.current++; void end(); } }}>End turn</button>
-        <button type="button" className="chip" onClick={() => void show()}>Show me</button>
+        <button type="button" className="chip" onClick={() => void show()}>Show me the moves</button>
         <button type="button" className="chip" onClick={() => start()}>Start again</button>
       </div>
     </Box>

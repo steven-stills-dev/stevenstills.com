@@ -16,7 +16,7 @@ export function AboveAndBelow() {
   const [ref, { w }] = useSize<HTMLDivElement>();
   const u = w < 480 ? 12 : 16, sky = 8 + WIRES * u;   // pixels for £1bn, the same above the ground and below it
   return (
-    <Box title="Approved Spending and Household Gas Use" alt={`A slice through the ground. Above it stands a pylon £${WIRES}bn tall, for high-voltage electricity wires, and below it lies a pipe £${PIPES}bn deep, for the gas networks, both to one scale of money.`}>
+    <Box title="Approved Energy Network Spending and Household Gas Use" alt={`A slice through the ground. Above it, a pylon and an upright bar stand for £${WIRES}bn of high-voltage electricity wires. Below it, a longer bar on the same scale stands for £${PIPES}bn of gas networks.`}>
       <div className="gs-fig" ref={ref}>
         <div className="gs-sky" aria-hidden="true" style={{ height: sky }}>
           {w > 0 && <svg width={w} height={sky}><path d={pylon(Math.max(w * 0.66, Math.min(w - 40, 215)), sky, WIRES * u, 0, w)} /></svg>}
@@ -29,14 +29,14 @@ export function AboveAndBelow() {
             <Quant h={PIPES * u + 52} legend={false} tip={String}
               x={{ min: FIRST, max: FIRST + YEARS, step: 5, minor: 5, ticks: [2005, 2010, 2015, 2020, 2023].map((y) => [y, String(y)]), title: "Year" }}
               alt={`The gas homes in Great Britain used each year with the weather taken out, as a share of 2005: ${pc(GAS[10])} in 2015, ${pc(GAS[15])} in 2020, ${pc(GAS[LOW])} in ${FIRST + LOW} and ${pc(NOW)} in ${FIRST + YEARS}.`}
-              foot="Gas used by homes in Great Britain with the weather taken out, from the Department for Energy Security and Net Zero. The pylon and the pipe are drawn to one scale of money."
+              foot="Gas used by homes in Great Britain with the weather taken out, from the Department for Energy Security and Net Zero. The upright bars on the left show the two sums on one scale."
               panels={[{
                 y: { min: 0, max: 100, step: 20, minor: 4, title: "Home gas use, % of 2005", unit: "%", digits: 1 },
                 bands: [{ pts: GAS.map((v, i) => [FIRST + i, 0, v]) }],
                 series: [{ name: "Home gas use", tone: "mark", r: 2.8, pts: GAS.map((v, i) => [FIRST + i, v]), tag: "%" }],
                 notes: [{ x: 2020, y: GAS[15], text: `2020: ${pc(GAS[15])}`, dx: 0, dy: -12 }, { x: FIRST + LOW, y: GAS[LOW], text: `${FIRST + LOW}: ${pc(GAS[LOW])}`, dx: -20, dy: 20 }],
                 table: { at: "bl", rows: [
-                  [`Change since ${FIRST}`, `−${fmt(100 - NOW, 1)}%`], ["Average fall a year", `${fmt((100 - NOW) / YEARS, 1)} points`], [`Largest fall, ${FIRST + WORST + 1}`, `${fmt(FALLS[WORST], 1)} points`], ["Years it rose", `${FALLS.filter((v) => v < 0).length} of ${YEARS}`],
+                  [`Change since ${FIRST}`, `−${fmt(100 - NOW, 1)}%`], ["Average fall a year", `${fmt((100 - NOW) / YEARS, 1)} percentage points`], [`Largest fall, ${FIRST + WORST + 1}`, `${fmt(FALLS[WORST], 1)} percentage points`], ["Years gas use rose", `${FALLS.filter((v) => v < 0).length} of ${YEARS}`],
                 ] },
               }]} />
           </div>

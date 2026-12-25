@@ -21,7 +21,7 @@ export function Planner() {
   const [ref, { w }] = useSize<HTMLDivElement>();
   const small = w < 420, L = small ? 46 : 74, R = small ? 50 : 66, H = small ? 19 : 29, step = (w - L - R) / 31, gap = small ? 1.2 : 2.5;
   return (
-    <Box title="Five Bills for One Day of Electricity" sub="one day a square">
+    <Box title="Dates a Supplier Is Billed for One Day's Electricity" sub="one day a square">
       <figure className="hs-plan" ref={fig}>
         <div ref={ref}>
           <svg width={w} height={H * ROWS.length} aria-hidden="true">
@@ -37,7 +37,7 @@ export function Planner() {
             })}
           </svg>
         </div>
-        <div className="legend"><span><i className="new" />Planned timetable</span><span><i className="old" />Extra wait today</span></div>
+        <div className="legend"><span><i className="new" />Days to the last bill, planned timetable</span><span><i className="old" />Extra days on the current timetable</span></div>
         <figcaption className="sr-only">
           A planner with a cell for every day from May 2026 to July 2027. Electricity used on 18 May 2026 is paid for on or around 16 June, 13 July, 15 September and 22 December 2026, and for the last time around 13 July 2027.
           On the timetable planned for electricity used from April 2027, the third bill, after four months, is the last. The ten months after it are in orange.

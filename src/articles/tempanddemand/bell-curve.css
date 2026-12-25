@@ -17,7 +17,7 @@
 .bc-play { flex: none; width: 44px; height: 44px; border-radius: var(--radius); border: none; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; background: var(--ste-midnight); color: var(--ste-midday); }
 .bc-play svg { width: 16px; height: 16px; }
-.bc-modes { flex: none; display: inline-flex; gap: 4px; }
+.bc-modes { flex: none; display: inline-flex; flex-wrap: wrap; gap: 4px; }
 /* phones: the year slider keeps its own line and stays in view while the panels under it move */
 @media (max-width: 760px) {
   .bc-bar { display: contents; } .bc-modes { margin: 4px 0 16px; }

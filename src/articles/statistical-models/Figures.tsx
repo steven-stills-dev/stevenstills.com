@@ -21,7 +21,7 @@ const ROW = 62, GAP = 14, TALL = 4 * ROW + 3 * GAP;
 export function BoxesAndArrows() {
   const [ref, { w }] = useSize<HTMLDivElement>();
   return (
-    <Box title="The Model in Boxes and Arrows">
+    <Box title="Parts of the Daily Demand Model">
       <div className="sm-flow" aria-hidden="true">
         <div className="sm-in">
           {[...NAMES, "Everything else"].map((n, i) => (
@@ -38,9 +38,9 @@ export function BoxesAndArrows() {
             </svg>
           )}
         </div>
-        <div className="sm-out"><span>Electricity used that day</span></div>
+        <div className="sm-out"><span>Average demand that day</span></div>
       </div>
-      <p className="sr-only">A diagram with four boxes on the left: how warm it is, working day or not, hours of daylight, and everything else. An arrow runs from each of them into one box on the right, the electricity used that day. Each arrow is marked with the unit its number is measured in: {UNITS.join(", ")} and GW.</p>
+      <p className="sr-only">A diagram with four boxes on the left: how warm it is, working day or not, hours of daylight, and everything else. An arrow runs from each of them into one box on the right, the average demand that day. Each arrow is marked with the unit its number is measured in: {UNITS.join(", ")} and GW.</p>
     </Box>
   );
 }
@@ -72,7 +72,7 @@ export function LeftOver() {
   const weeks = week(left), whole = weeks.filter((g) => g != null), ends = [Math.max(...whole), Math.min(...whole)].map((g) => weeks.indexOf(g));
   const labels = [0, 1, 2, 3, 4].map((k) => XMAS + k).sort((a, b) => left[b] - left[a]);
   return (
-    <Box title="Demand Left Unexplained">
+    <Box title="Daily Demand Not Explained by the Model">
       <div className="sm-switches" role="group" aria-label="Boxes in the model">
         {BOXES.map((b, i) => (
           <button key={b.name} type="button" className={on[i] ? "chip on" : "chip"} aria-pressed={on[i]} onClick={() => setOn(on.map((v, j) => (j === i ? !v : v)))}>
@@ -82,27 +82,27 @@ export function LeftOver() {
       </div>
       <div className="sm-year">
         <Quant h={580} x={{ min: FIRST, max: LAST, step: 7, minor: 1, ticks: MONTHS, title: "Day, Oct 2023 to Sep 2024" }} tip={(x) => DAYS[x + 1].date}
-          foot={`366 daily averages of demand, from NESO, with fine lines on Mondays. The year as it came is each day minus the year's average, ${fmt(AVERAGE, 1)} GW, and left unexplained is each day minus the model. SD (standard deviation) is the usual spread round zero, shaded. If days had nothing to do with each other, luck alone would keep 19 in 20 of the seven-day averages, each plotted on its middle day, within ${fmt(luck, 1)} GW of zero, the lower band.`}
-          alt={`A marker for each day from 1 October 2023 to 30 September 2024, placed by how much more or less electricity was used than the model says. With no boxes the days run from ${fmt(Math.max(...AS_IT_CAME), 0)} GW above the average in January to ${fmt(-Math.min(...AS_IT_CAME), 0)} GW below it in summer. Temperature explains ${fmt(fits["1000"].r2, 0)}% of the ups and downs in daily demand, temperature and working days ${fmt(fits["1100"].r2, 0)}%, and with daylight ${fmt(fits["1110"].r2, 0)}%. The five days from 25 to 29 December sit 3 to 5 GW below what the model expected until they get a box of their own. A lower panel averages the misses over seven days: they stay on one side of zero for weeks at a time.`}
+          foot={`366 daily averages of demand, from NESO, with fine lines on Mondays. The year's average is ${fmt(AVERAGE, 1)} GW. SD (standard deviation) is the usual spread round zero, shaded. If days had nothing to do with each other, chance would keep 19 in 20 of the seven-day averages, each plotted on its middle day, within ${fmt(luck, 1)} GW of zero, the lower band.`}
+          alt={`A marker for each day from 1 October 2023 to 30 September 2024, placed by how much more or less electricity was used than the model says. With no boxes the days run from ${fmt(Math.max(...AS_IT_CAME), 0)} GW above the average in January to ${fmt(-Math.min(...AS_IT_CAME), 0)} GW below it in summer. Temperature explains ${fmt(fits["1000"].r2, 0)}% of the ups and downs in daily demand, temperature and working days ${fmt(fits["1100"].r2, 0)}%, and with daylight ${fmt(fits["1110"].r2, 0)}%. The five days from 25 to 29 December sit 3 to 5 GW below what the model expected until they get a box of their own. A lower panel averages the differences over seven days: they stay on one side of zero for weeks at a time.`}
           panels={[
-            { y: { min: -8, max: 12, step: 4, minor: 4, title: "More or less than expected, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, 0) },
+            { y: { min: -8, max: 12, step: 4, minor: 4, title: "Demand minus expected, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, 0) },
               bands: [{ pts: flat(s), tone: "mid", fade: 0.16 }], rules: [{ y: 0, solid: true }, { y: s, text: "±1 SD", end: true, wide: true }, { y: -s }],
               series: [
-                { name: "The year as it came", line: false, tone: "mid", mark: "ring", r: 2.2, fade: 0.7, pts: AS_IT_CAME.map((g, i) => [at(i), g]) },
-                { name: "Left unexplained", line: false, tone: "ink", r: 2.4, pts: left.map((g, i) => [at(i), inXmas(i) ? null : g]) },
+                { name: "Demand minus the year's average", line: false, tone: "mid", mark: "ring", r: 2.2, fade: 0.7, pts: AS_IT_CAME.map((g, i) => [at(i), g]) },
+                { name: "Demand minus the model", line: false, tone: "ink", r: 2.4, pts: left.map((g, i) => [at(i), inXmas(i) ? null : g]) },
                 { name: "25 to 29 December", line: false, tone: "mark", mark: "diamond", r: 3.6, pts: left.map((g, i) => [at(i), inXmas(i) ? g : null]) },
               ],
               notes: [{ x: at(PEAK), y: AS_IT_CAME[PEAK], text: `${day(PEAK)}: ${signed(AS_IT_CAME[PEAK])} GW`, dx: 24, dy: -8 }],
-              table: { at: "tr", head: ["", "As it came", "Model"], rows: [
-                row("Explained (R²)", (_, f) => `${fmt(f.r2, 0)}%`), row("SD", (v) => `${fmt(sd(v), 2)} GW`), row("Average miss", (v) => `${fmt(mae(v), 2)} GW`), row("Same side next day", (_, f) => `${fmt(f.same, 0)}%`),
+              table: { at: "tr", head: ["", "Average only", "Model"], rows: [
+                row("Explained (R²)", (_, f) => `${fmt(f.r2, 0)}%`), row("SD", (v) => `${fmt(sd(v), 2)} GW`), row("Average error", (v) => `${fmt(mae(v), 2)} GW`), row("Same side as the day before", (_, f) => `${fmt(f.same, 0)}%`),
               ] },
               draw: (X, Y) => (X(LAST) - X(FIRST) > 440 ? labels : labels.slice(4)).map((i, k, all) => {
                 const x = X(at(XMAS + 4)) + 34, y = all.length > 1 ? Y(-3.6) + k * 15 : Y(-7.3);
                 return <g key={i}><path className="qt-lead" d={`M${X(at(i))} ${Y(left[i])}L${x - 4} ${y - 4}`} /><text className="qt-lab" x={x} y={y}>{`${day(i)}: ${signed(left[i])} GW`}</text></g>;
               }) },
             { share: 0.42, y: { min: -5.5, max: 8.5, step: 4, minor: 4, title: "7-day average, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, 0) },
-              bands: [{ pts: flat(luck), tone: "mid", fade: 0.22 }], rules: [{ y: 0, solid: true }, { y: luck, text: "Luck alone", end: true, wide: true }, { y: -luck }],
-              series: [{ name: "7-day average", tone: "ink", mark: "none", pts: weeks.map((g, i) => [at(i), g]) }],
+              bands: [{ pts: flat(luck), tone: "mid", fade: 0.22 }], rules: [{ y: 0, solid: true }, { y: luck, text: "Expected by chance", end: true, wide: true }, { y: -luck }],
+              series: [{ name: "7-day average of demand minus the model", tone: "ink", mark: "none", pts: weeks.map((g, i) => [at(i), g]) }],
               notes: ends.map((i, k) => ({ x: at(i), y: weeks[i]!, text: `${seven(i)}: ${signed(weeks[i]!)} GW`, dx: 16, dy: !k ? (weeks[i]! > 7 ? 6 : -2) : weeks[i]! > -4 ? 8 : -4 })) },
           ]} />
       </div>
@@ -127,10 +127,10 @@ const LOW = MISS.indexOf(Math.min(...MISS)), HIGH = MISS.indexOf(Math.max(...MIS
 /** One ball a day, stacked by how far the model was from getting that day right, against the bell curve. */
 export function Heap() {
   return (
-    <Box title="Days by Size of Miss">
+    <Box title="Days by Demand Minus Model">
       <Quant h={560} x={{ min: FROM, max: 5, step: 1, minor: 2, title: "Demand minus model, GW", fmt: (v) => signed(v, 0) }} tip={(x) => `${signed(x - BIN / 2)} to ${signed(x + BIN / 2)} GW`}
         foot={`Each ball is one of the 366 days the model with three boxes was fitted to, stacked in bins ${BIN} GW wide. The bell curve has the same mean and the same SD (standard deviation, the usual spread). The dashed lines mark the mean and one and two SDs either side of it.`}
-        alt={`A heap of 366 balls, one a day, sorted by how far the model with three boxes was from the demand that turned up. Most sit near zero and the heap thins out on both sides like a bell: ${fmt((100 * (366 - beyond(2.5))) / 366, 0)}% of the days are within 2.5 GW. ${days(beyond(2 * SD))} are more than two standard deviations out, where a bell curve would have ${fmt(366 * 0.0455)}. The five days from 25 to 29 December are the five furthest to the left, 3 to 5 GW below what the model expected. A lower panel shows the bins near zero holding more days than the curve and those around 2 GW either side holding fewer.`}
+        alt={`A heap of 366 balls, one a day, sorted by how far the model with three boxes was from the actual demand. Most sit near zero and the heap thins out on both sides like a bell: ${fmt((100 * (366 - beyond(2.5))) / 366, 0)}% of the days are within 2.5 GW. ${days(beyond(2 * SD))} are more than two standard deviations out, where a bell curve would have ${fmt(366 * 0.0455)}. The five days from 25 to 29 December are the five furthest to the left, 3 to 5 GW below what the model expected. A lower panel shows the bins near zero holding more days than the curve and those around 2 GW either side holding fewer.`}
         panels={[
           { y: { min: 0, max: 85, step: 20, minor: 4, title: `Days in each ${BIN} GW`, unit: "days", digits: 0 },
             series: [
@@ -141,7 +141,7 @@ export function Heap() {
             ],
             rules: [{ x: M, text: "Mean" }, { x: M + SD, text: "+1 SD", wide: true }, { x: M + 2 * SD, text: "+2 SD" }, { x: M - SD, text: "−1 SD", wide: true }, { x: M - 2 * SD, text: "−2 SD" }],
             notes: [{ x: into(MISS[LOW]), y: 1.5, text: `${day(LOW)}: ${signed(MISS[LOW])} GW`, dx: 10, dy: -52, wide: true }, { x: into(MISS[HIGH]), y: 1.5, text: `${day(HIGH)}: ${signed(MISS[HIGH])} GW`, dx: 10, dy: -52, wide: true }],
-            table: { at: "tl", head: ["", "Model", "Bell curve"], rows: [
+            table: { at: "tl", head: ["", "Actual days", "Bell curve"], rows: [
               ["Mean", `${fmt(M, 2)} GW`, `${fmt(M, 2)} GW`], ["SD", `${fmt(SD, 2)} GW`, `${fmt(SD, 2)} GW`], ["Within 1 SD", days(366 - beyond(SD)), days(366 * 0.6827)],
               ["Beyond 2 SD", days(beyond(2 * SD)), days(366 * 0.0455)], ["Beyond 3 SD", days(beyond(3 * SD)), days(366 * 0.0027)],
               ...[LOW, HIGH].map((i) => [day(i), `${signed(MISS[i])} GW`, ""]),

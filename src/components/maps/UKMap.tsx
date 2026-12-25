@@ -116,7 +116,7 @@ export default function UKMap({
 
   const showNoData = !!noDataLabel && geo.regions.some((rg) => values[rg.key] == null);
   const hasLegend = !!legendTitle || !!bands || !!range || showNoData || !!pointLegend?.length;
-  const toneLabel = (tone: UKMapTone) => pointLegend?.find((l) => l.tone === tone)?.label ?? "Site";
+  const toneLabel = (tone: UKMapTone) => pointLegend?.find((l) => l.tone === tone)?.label ?? "GSP group";
 
   return (
     <div className="ukmap" ref={wrap}>
@@ -127,7 +127,7 @@ export default function UKMap({
           height="100%"
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={legendTitle ? `Map of the United Kingdom: ${legendTitle}` : "Map of the United Kingdom"}
+          aria-label={legendTitle ? `Map of Great Britain: ${legendTitle}` : "Map of Great Britain"}
         >
           <g stroke="var(--ste-dusk)" strokeOpacity={0.5} strokeWidth={1} strokeLinejoin="round">
             {geo.regions.map((rg) => {

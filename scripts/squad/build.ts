@@ -18,7 +18,7 @@ import { ARMY, canDrop, DEEP, deal, drop, LESSONS, ROWS, strike, tick, type Rows
 
 /** Who is in the fight at each step, and the fights that step holds. The first of them is the one drawn. */
 const STEPS: [string, string[]][] = [
-  ["Tutorial", ["tutorial"]], ["1 v 1", ["duel"]], ["1 v boss", ["giant", "shipton"]], ["2 v boss", ["colossus", "hydra"]], ["4 v demon army", ["demons"]],
+  ["Tutorial", ["tutorial"]], ["1 v 1", ["duel"]], ["1 v boss", ["giant"]], ["2 v boss", ["colossus", "hydra"]], ["4 v demon army", ["demons"]],
 ];
 const rung = (id: string) => RUNGS.find((r) => r.id === id)!;
 const boulder = BOSSES.giant.abilities.find((m) => m.kind === "big")!, WARNING = boulder.charge;
@@ -215,21 +215,22 @@ if (isMainThread) {
   const says: [string, boolean][] = [
     ["each step is harder than the last", S.every((s, i) => !i || s.lost > S[i - 1].lost)],
     ["one against one, then a boss, then two armies, then four", S.map((s) => s.you).join() === "1,1,1,2,4"],
-    ["seven fights: one extra army against the Colossus and the Hydra, three against the Demon King", RUNGS.map(team).join() === "1,1,1,1,2,2,4"],
+    ["six fights, three of them bosses: one extra army against the Colossus and the Hydra, three against the Demon King", RUNGS.map(team).join() === "1,1,1,2,2,4"],
     ["the enemy's health doubles from the duel on: 50, 100, 200, 400", S.slice(1).map((s) => s.health[1]).join() === "50,100,200,400"],
     ["each side of a duel has 50 health", S[1].health.join() === "50,50"], ["the boulder would knock you out twice over", out.boulder >= 2 * out.health],
     ["fewer fights are lost with every turn of warning", falls(out.warnings)], ["fewer duels are lost the more moves are random", out.random.every((x, i) => !i || x <= out.random[i - 1])],
     ["one duel move in ten is random", rung("duel").mistakes === 0.1],
-    ["a boss has four moves at most", ["giant", "shipton", "colossus", "hydra"].every((id) => most(BOSSES[id]) <= 4)],
+    ["a boss has four moves at most", ["giant", "colossus", "hydra"].every((id) => most(BOSSES[id]) <= 4)],
     ["the Giant walks, calls sheep, breaks walls and throws a boulder", out.giant.map((m) => m.kind).join() === "move,summon,walls,big" && BOSSES.giant.helperName === "Sheep"],
     ["the Giant walks more often than it throws", out.giant[0].weight > out.giant[3].weight],
     ["the Hydra has one head, then two, four and eight", heads.length === 4],
     ["one mega finishes a duel twice over", ARMIES.ward.kinds.slice(6).every((k) => k.power >= 2 * RULES.health)], ["two linked circles finish a duel", 2 * Math.round(ARMIES.ward.kinds[0].power * 1.5) >= RULES.health],
+    ["three basic squares take three turns and a mega takes five", ARMIES.ward.kinds[1].charge === 3 && ARMIES.ward.kinds[7].charge === 5],
     ["there are five themes", THEMES.length === 5],
     ["the last fight opens with nearly five times as many units as a duel", out.crowd.last.units / out.crowd.duel.units > 4.5 && out.crowd.last.units / out.crowd.duel.units < 5],
     ["three numbers for each unit: nearly 200 in a duel and nearly 900 in the last fight", Math.ceil((out.crowd.duel.units * 3) / 100) === 2 && Math.ceil((out.crowd.last.units * 3) / 100) === 9],
     ["about eight small hits a turn in the last fight", Math.round(out.crowd.last.small) === 8],
-    ["a boss has 100 health for each army it faces", ["giant", "shipton", "colossus", "hydra", "demons"].every((id) => drawn[id].health[1] === 100 * team(rung(id)) && drawn[id].health[0] === 50 * team(rung(id)))],
+    ["a boss has 100 health for each army it faces", ["giant", "colossus", "hydra", "demons"].every((id) => drawn[id].health[1] === 100 * team(rung(id)) && drawn[id].health[0] === 50 * team(rung(id)))],
     ["a demon hits about a quarter as hard as the same unit of yours", DEMONS.kinds.every((k, i) => Math.abs(k.power / ARMIES.ward.kinds[i].power - 0.25) < 0.04)],
     ["the Hydra has its own version of the Giant's four moves", out.giant.every((m) => BOSSES.hydra.abilities.some((h) => h.kind === m.kind))],
     ["each new head has just over half the health of the last", heads.every((v, i) => !i || (v > heads[i - 1] / 2 && v < heads[i - 1] * 0.6))],

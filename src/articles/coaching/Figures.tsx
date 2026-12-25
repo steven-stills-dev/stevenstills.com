@@ -18,7 +18,7 @@ export function Siphon() {
   const long = INLET + OUTLET - 2 * (TOP + BEND) + b - a - 2 * BEND + Math.PI * BEND;
   const shell = (x: number, wd: number, rim: number, base: number) => `M${x} ${rim}V${base - 3}a3 3 0 0 0 3 3H${x + wd - 3}a3 3 0 0 0 3 -3V${rim}`;
   return (
-    <Box title="Siphon">
+    <Box title="Siphon Between Two Tanks">
       <div ref={ref} className={on ? "co-siphon on" : "co-siphon"} style={{ ["--fall" as string]: `${LEVEL - FULL}px`, ["--rise" as string]: `${EMPTY - LEVEL}px` }}>
         {w > 0 && (
           <svg width={w} height={FLOOR + 2} aria-hidden="true">
@@ -43,13 +43,13 @@ export function Siphon() {
 
 const DROP = "M12 0C16 8 22 14 22 21A10 10 0 0 1 2 21C2 14 8 8 12 0Z";   // 24 by 31
 // A part-drop is filled to the height that holds that share of the drop's area (wip/coaching/drop.py).
-const UNITS = [{ name: "Lowest unit", rate: 2.3, part: 22.82 }, { name: "Highest unit", rate: 23.7, part: 14.37 }];
+const UNITS = [{ name: "Lowest of 8 units", rate: 2.3, part: 22.82 }, { name: "Highest of 8 units", rate: 23.7, part: 14.37 }];
 
 /** Drug errors detected in the lowest and highest of eight hospital units, one drop to an error. */
 export function Errors() {
   const seen = useSeen<HTMLDivElement>();
   return (
-    <Box title="Drug Errors Detected" sub="per 1,000 patient days">
+    <Box title="Hospital Drug Errors Detected" sub="per 1,000 patient days">
       <div ref={seen} className="co-units" aria-hidden="true">
         {UNITS.map((u, i) => (
           <div key={u.name} className={i ? "co-unit most" : "co-unit"}>

@@ -27,7 +27,7 @@ export default function DayCloud({ lines = [], misses = [], rules, days: only = 
     const set = l.fits === "off" ? OFF : WORK;
     return { ...l, set, miss: set.map((d, i) => d.gw - (l.fitted ? l.fitted[i] : readAt(l.at ?? GRID, l.values, d.temp))) };
   });
-  const missOf = (l: CloudLine) => (fits.length > 1 ? `Miss, ${l.name[0].toLowerCase()}${l.name.slice(1)}` : "Miss");
+  const missOf = (l: CloudLine) => (fits.length > 1 ? `Error, ${l.name[0].toLowerCase()}${l.name.slice(1)}` : "Error");
   const picked = misses.map((m) => WORK.reduce((a, d) => (Math.hypot(d.temp - m.temp, d.gw - m.gw) < Math.hypot(a.temp - m.temp, a.gw - m.gw) ? d : a)));
   // two lines for two kinds of day are one model; two lines for the same days are rivals, with a column each
   const one = new Set(fits.map((f) => f.fits)).size === fits.length;
@@ -69,11 +69,11 @@ export default function DayCloud({ lines = [], misses = [], rules, days: only = 
     }); } : undefined,
   }];
   if (fits.length) panels.push({
-    share: 0.36, y: { min: -1.06 * lim, max: 1.06 * lim, step: lim / 2, minor: lim > 4 ? 2 : 4, title: "Miss, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, lim % 2 ? 1 : 0) },
+    share: 0.36, y: { min: -1.06 * lim, max: 1.06 * lim, step: lim / 2, minor: lim > 4 ? 2 : 4, title: "Forecast error, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, lim % 2 ? 1 : 0) },
     bands: [{ pts: [[COLDEST, -s, s], [WARMEST, -s, s]], tone: "mid", fade: 0.16 }], rules: [{ y: 0, solid: true }, { y: s }, { y: -s }],
     // in the corner on the cold side where it hides the fewer days
     draw: (X, Y) => {
-      const roomy = X(WARMEST) - X(COLDEST) > 460, text = `${roomy ? `${judged.length > 1 ? `${judged[judged.length - 1].name}, ` : ""}RMSE ` : ""}±${fmt(s, 1)} GW`, x = X(COLDEST) + 10, [top, foot] = [Y(1.06 * lim) + 18, Y(-1.06 * lim) - 9];
+      const roomy = X(WARMEST) - X(COLDEST) > 460, text = `${roomy && judged.length > 1 ? `${judged[judged.length - 1].name}, ` : ""}RMSE ±${fmt(s, 1)} GW`, x = X(COLDEST) + 10, [top, foot] = [Y(1.06 * lim) + 18, Y(-1.06 * lim) - 9];
       const hides = (y: number) => fits.flatMap((f) => f.set.filter((d, i) => X(d.temp) < x + 6.3 * text.length && Math.abs(Y(f.miss[i]) - y + 4) < 11)).length;
       return <text className="qt-lab" x={x} y={hides(foot) < hides(top) ? foot : top}>{text}</text>;
     },
@@ -82,6 +82,6 @@ export default function DayCloud({ lines = [], misses = [], rules, days: only = 
   return (
     <Quant h={fits.length ? h : h - 90} near="point" panels={panels} alt={alt} x={{ min: COLDEST, max: WARMEST, step: 5, minor: 5, title: "Average temperature, °C", unit: "°C", digits: 1 }}
       tip={(t, name, i) => { const d = (name === PICKED ? picked : name.startsWith("Weekend") || lines.some((l) => l.fits === "off" && name === missOf(l)) ? OFF : WORK)[i]; return `${d.date}, ${fmt(t, 1)} °C`; }}
-      foot={`${only === "all" ? "Each marker is one of 366 days" : `Each marker is one of ${WORK.length} working days`}, 1 October 2023 to 30 September 2024, with demand from NESO and temperature from Open-Meteo.${fits.length ? " Miss is demand minus the line." : ""} ${foot?.(`±${fmt(s, 1)} GW`) ?? (fits.length ? "MAE is the average size of a miss and MAPE the same as a share of demand; RMSE is a typical miss that counts big ones for more; R² is the share of demand's ups and downs the line explains." : "")}`} />
+      foot={`${only === "all" ? "Each marker is one of 366 days" : `Each marker is one of ${WORK.length} working days`}, 1 October 2023 to 30 September 2024, with demand from NESO and temperature from Open-Meteo.${fits.length ? " The forecast error is demand minus the line." : ""} ${foot?.(`±${fmt(s, 1)} GW`) ?? (fits.length ? "MAE is the average size of an error and MAPE the same as a share of demand; RMSE is a typical error that counts big ones for more; R² is the share of demand's ups and downs the line explains." : "")}`} />
   );
 }

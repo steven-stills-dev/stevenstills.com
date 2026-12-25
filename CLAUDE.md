@@ -128,6 +128,8 @@ signal, charcoal (#4D5854 to #2B3330) as the one dark accent, Geist type.
   and a panel of misses wherever a line has something to miss. `src/lib/stats.ts` does the sums (`node scripts/stats.ts` is its
   check). A statistic on a chart must agree with the text and the published score.
 - **Picture figures** (coins, glasses, siphons): one idea, a subject-noun title, the unit in the title row (`sub` on `Box`).
+- **Labels name exactly what is shown**, in neutral words and with the unit: "Chance of losing the duel, %", never "Fights your side lost";
+  "What a programmer sees", never "As SQUAD draws it". Buttons that add to one another go in the order they build up, "Everything" last.
 - **Every figure**: mostly ink, white and grey, one orange mark, every line the same weight. Buttons and sliders sit inside it
   (every slider is `Range` or `Slider` from `src/components/charts/Slider.tsx`); on phones a slider stays in view under the
   header while its chart scrolls. No label touches another, covers a line or leaves its frame at any width from 320px up.

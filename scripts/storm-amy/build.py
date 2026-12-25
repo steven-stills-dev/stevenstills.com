@@ -16,7 +16,7 @@ CACHE = HERE / "cache" / "dayahead.json"
 OUT = HERE.parents[1] / "src/articles/storm-amy/data.json"
 API = "https://api.neso.energy/api/3/action/datastore_search?resource_id=4f27eea5-7038-4f73-9740-e3e4ad47c26a&limit=32000&offset="
 UK = ZoneInfo("Europe/London")
-RATE = [["Energy", 12.70], ["Networks", 4.60], ["Policy", 5.31], ["Supplier", 3.74]]  # p/kWh
+RATE = [["Energy", 12.70], ["Networks", 4.60], ["Policy costs", 5.31], ["Supplier's share", 3.74]]  # p/kWh
 
 
 def prices():

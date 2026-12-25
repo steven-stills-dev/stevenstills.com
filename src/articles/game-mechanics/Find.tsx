@@ -4,7 +4,7 @@ import { Body, Piece, Squares } from "../../components/squad/Parts";
 import { ARMY, count, DEEP, deal, settle, type Rows } from "../../components/squad/rules";
 import { useSize } from "../../lib/useSize";
 
-const NAME = ["circle", "square", "triangle"], WAYS = ["Every number", "As SQUAD draws it"], SIZES = ["One army", "Four armies"], WIDE = 4;
+const NAME = ["circle", "square", "triangle"], WAYS = ["What a programmer sees", "What the user interface shows"], SIZES = ["One army", "Four armies"], WIDE = 4;
 const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const mix = <T,>(list: T[]) => list.map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map((v) => v[1]);
 
@@ -27,24 +27,24 @@ const boards = (size: number) => mix([[1, any([2, 3])], ...Array.from({ length: 
 export default function Find() {
   const [box, { w }] = useSize<HTMLDivElement>();
   const [size, setSize] = useState(0), [way, setWay] = useState(0), [rows, setRows] = useState(() => boards(0)), [from, setFrom] = useState(0), [found, setFound] = useState<number | null>(null);
-  const [took, setTook] = useState<(number | null)[][]>([[null, null], [null, null]]), [say, setSay] = useState("Under each unit: health, damage, turns to go. Press any Start, then tap the column that hits you first.");
-  const go = (s: number, n: number) => { setRows(boards(s)); setSize(s); setWay(n); setFound(null); setFrom(performance.now()); setSay("Which column hits you first?"); requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" })); };
+  const [took, setTook] = useState<(number | null)[][]>([[null, null], [null, null]]), [say, setSay] = useState("The three numbers under each unit are its health, its damage and its turns until it attacks. Press Start, then tap the column that will hit you first.");
+  const go = (s: number, n: number) => { setRows(boards(s)); setSize(s); setWay(n); setFound(null); setFrom(performance.now()); setSay("Tap the column that will hit you first."); requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" })); };
   const tap = (i: number) => {
-    if (!from) { setSay("Press any Start first, to set the clock going."); return; }
+    if (!from) { setSay("Press Start first, so the clock is running."); return; }
     if (found !== null) return;
     const p = rows[i].find((q) => q.state === "attack");
-    if (p?.left !== 1) { setSay(p ? `That one has ${p.left} turns to go. Try again.` : "Nothing in that column is attacking. Try again."); return; }
+    if (p?.left !== 1) { setSay(p ? `That attack has ${p.left} turns to go. Try again.` : "Nothing in that column is attacking. Try again."); return; }
     const s = (performance.now() - from) / 1000;
     setFound(i);
     setTook((t) => t.map((r, a) => r.map((v, b) => (a === size && b === way ? s : v))));
-    setSay(`That's it: 1 turn left. You took ${s.toFixed(1)} seconds.`);
+    setSay(`That's the next attack, with 1 turn left. You took ${s.toFixed(1)} seconds.`);
   };
   const across = !size ? 1 : w > 640 ? 4 : 2, down = rows.length / WIDE / across, gap = across > 2 ? 16 : 14, c = Math.min(60, (w - 12 - (across - 1) * gap) / (across * WIDE));
   const W = across * WIDE * c + (across - 1) * gap, H = down * DEEP * c + (down - 1) * gap, small = c < 32 ? 9 : Math.max(11, c * 0.21);   // the narrowest phones: three numbers still need gaps between them
   /** Where a column starts: its army's place, then its own. */
   const at = (i: number) => { const a = Math.floor(i / WIDE); return [(a % across) * (WIDE * c + gap) + (i % WIDE) * c, Math.floor(a / across) * (DEEP * c + gap)]; };
   return (
-    <Box title="Find the next attack" sub="your times, seconds">
+    <Box title="Time you take to find the next attack" sub="seconds">
       <div className="sq-race">
         <span />{WAYS.map((n) => <b key={n} aria-hidden="true">{n}</b>)}
         {SIZES.map((name, s) => [<b key={name} aria-hidden="true">{name}</b>, ...WAYS.map((n, k) => {
@@ -86,7 +86,7 @@ export default function Find() {
           </div>
         )}
       </div>
-      <p className="sr-only">An enemy army four columns wide with two attacks on it, or four of those armies with eight, drawn two ways. With every number showing, each unit has three small numbers under it: health, damage and turns. As SQUAD draws it, each attack is one long tube that fills with liquid, with its damage at one end and its turns left at the other, and the units that aren't attacking carry no numbers at all.</p>
+      <p className="sr-only">An enemy army four columns wide with two attacks on it, or four of those armies with eight, drawn two ways. What a programmer sees has three small numbers under each unit: health, damage and turns. In what the user interface shows, each attack is one long tube that fills with liquid, with its damage at one end and its turns left at the other, and the units that aren't attacking carry no numbers at all.</p>
     </Box>
   );
 }

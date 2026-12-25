@@ -1,20 +1,19 @@
 import Art from "../../components/Art";
-import { eyes, outline } from "../../components/squad/units";
+import { brows, eyes, mouth, outline } from "../../components/squad/units";
 import "../../components/squad/squad.css";
 
-const BOSS = { x: 158, y: 62, width: 232, height: 198, rx: 4 };
+const BOSS = { x: 156, y: 26, width: 234, height: 234, rx: 4 }, FACE = [273, 146, 206] as const;
 
-/** Four small units looking up at one of the demon army's generals, which is filling with liquid. */
+/** Four small units looking up at one of the demon army's generals, a big plain square filling with liquid. */
 export default function GameMechanicsArt() {
   return (
     <Art>
       <clipPath id="sq-boss"><rect {...BOSS} /></clipPath>
-      <path className="a-solid" d="M237 62Q177 62 165 26Q151 62 172 76ZM311 62Q371 62 383 26Q397 62 376 76Z" />
       <rect className="a-fill" {...BOSS} />
-      <g clipPath="url(#sq-boss)"><path className="a-mid sq-slosh" d="M88 106Q123 94 158 106T228 106T298 106T368 106T438 106T508 106T578 106V262H88Z" /></g>
+      <g clipPath="url(#sq-boss)"><path className="a-mid sq-slosh" d="M86 74Q121 62 156 74T226 74T296 74T366 74T436 74T506 74T576 74V262H86Z" /></g>
       <rect className="a-line" {...BOSS} />
-      <circle className="a-solid" cx="212" cy="168" r="15" /><circle className="a-solid" cx="288" cy="168" r="15" />
-      <path className="a-solid" d="M184 126L234 146V155L184 135ZM316 126L266 146V155L316 135Z" />
+      <path className="a-solid" d={eyes(...FACE)} />
+      <path className="a-line" style={{ strokeWidth: 9 }} d={brows(...FACE) + mouth(...FACE)} />
       {["0", "1", "2", "1"].map((kind, i) => (
         <g key={i} className="sq-m-hop" style={{ animationDelay: `${i * 0.16}s` }}>
           <path className="a-line a-liq" d={outline(kind, 20 + i * 37, 243, 33, 33)} />
