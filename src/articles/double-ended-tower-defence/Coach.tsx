@@ -13,13 +13,15 @@ const read = (m: Match) => ({
   routes: LINES.map((y) => route(m.steps[1], 1, cell(start(1), y))),
   tacklers: m.defenders.map((d) => ({ reach: new Set(CELLS.filter((c) => apart(centre(c), centre(d.cell)) <= DEFENDERS.tackler.reach)) })),
 });
+/** Only navy attacks here, so red's kick-off spot stays off the picture. */
+const ready = (last?: Match, keep?: boolean) => { const m = open(last, keep); m.sides[0].row = -5; return m; };
 const few = (n: number) => (n === 0 ? "no tackler can" : n === 1 ? "one tackler can" : `${n} tacklers can`);
 
 export function Coach() {
   const [box, { w }] = useSize<HTMLDivElement>(), timer = useRef(0), picked = useRef(-1), [, redraw] = useState(0);
-  const [say, setSay] = useState<ReactNode>("Each number is how many of your tacklers can reach a runner starting in that row. The rows with the lowest numbers are white.");
+  const [say, setSay] = useState<ReactNode>("You're red, and navy attacks from the right. Each number is how many of your tacklers can reach a runner starting in that row, and the computer picks from the white rows, which have the fewest or one more.");
   const [show] = useState(() => {
-    const s = new Show(build(open(), 0, "tackler", ...POSTS), true, (o) => { o.lanes = [0, 0]; const usual = o.way; o.way = (m, t) => (t && picked.current >= 0 ? usual(m, t) : []); });
+    const s = new Show(build(ready(), 0, "tackler", ...POSTS), true, (o) => { o.lanes = [0, 0]; const usual = o.way; o.way = (m, t) => (t && picked.current >= 0 ? usual(m, t) : []); });
     s.over = (ctx, L) => {
       const risk = rows(s.m, 1), low = Math.min(...risk);
       ctx.textAlign = "center";
@@ -44,7 +46,7 @@ export function Coach() {
   const pick = (at: number) => {
     rest();
     picked.current = -1;
-    const m = open(show.m, true), up = m.defenders.some((d) => d.cell === at), ev = make(m, 0, up ? { do: "sell", cell: at } : { do: "build", cell: at, kind: "tackler" }), no = ev.find((e) => e.type === "refused");
+    const m = ready(show.m, true), up = m.defenders.some((d) => d.cell === at), ev = make(m, 0, up ? { do: "sell", cell: at } : { do: "build", cell: at, kind: "tackler" }), no = ev.find((e) => e.type === "refused");
     show.now(m, ev);
     const risk = rows(m, 1), low = Math.min(...risk), quiet = risk.filter((n) => n <= low + 1).length;
     setSay(no?.type === "refused" ? (no.why === "seal" ? "That would leave the computer no way through, so the tackler comes back down." : "That's 16 tacklers, which is all the defenders a team can have.") : quiet === 1 ? `In the white row, ${low || "none"} of your tacklers can reach a runner. The computer picks it.` : `In the ${quiet} white rows, ${low ? `${low} or ${low + 1}` : "no more than one"} of your tacklers can reach a runner. The computer picks one of them at random.`);
@@ -52,7 +54,7 @@ export function Coach() {
   };
   const attack = () => {
     rest();
-    const m = open(show.m, true), { routes, tacklers } = read(m), y = quietRow(routes, tacklers), n = rows(m, 1)[y];
+    const m = ready(show.m, true), { routes, tacklers } = read(m), y = quietRow(routes, tacklers), n = rows(m, 1)[y];
     picked.current = y;
     make(m, 1, { do: "aim", row: y });
     show.now(m);
@@ -76,18 +78,20 @@ export function Coach() {
     if (still()) go(); else timer.current = window.setTimeout(go, 2000);
   };
   const wide = w > 720, c = half(wide ? 42 : Math.min(42, (w + 28) / 11));
+  const words = <p className="sq-say left sc-long" aria-live="polite" aria-atomic="true">{say}</p>;
   return (
     <Box title="Tacklers who can reach a runner starting in each row" sub="tacklers">
       <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays navy and attacks from the right, and beside each of the 12 rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
       <div ref={box} className={wide ? "sq-pick wide" : "sq-pick"}>{w > 0 && <>
+        {!wide && words}
         <div className="sc-edge"><Pitch show={show} frame={{ cols: [0, 11], rows: [0, ROWS], c }}><Ground c={c} what="a tackler" taken={(at) => show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>
         <div>
+          {wide && words}
           <p className="sq-say left sc-do">Tap a square to put a tackler up or take one down.</p>
           <div className="sq-acts">
             <button type="button" className="chip" onClick={attack}>Let the computer attack</button>
-            <button type="button" className="chip" onClick={() => { rest(); picked.current = -1; const m = open(show.m); build(m, 0, "tackler", ...POSTS); show.now(m); setSay("Your tacklers are back where they started."); redraw((n) => n + 1); }}>Start again</button>
+            <button type="button" className="chip" onClick={() => { rest(); picked.current = -1; const m = ready(show.m); build(m, 0, "tackler", ...POSTS); show.now(m); setSay("Your tacklers are back where they started."); redraw((n) => n + 1); }}>Start again</button>
           </div>
-          <p className="sq-say left sc-long" aria-live="polite" aria-atomic="true">{say}</p>
         </div>
       </>}</div>
     </Box>

@@ -28,7 +28,7 @@ export function Pay() {
           </div>
         ))}
       </div>
-      <p className="sq-key sc-paykey"><span><i />Before the pod was sent</span><span><i className="back" />Pays the pod back</span><span><i className="gain" />Profit</span></p>
+      <p className="sq-key sc-paykey"><span>Each square is one payment of {RULES.perPod} cheers</span><span><i />Before the pod was sent</span><span><i className="back" />Pays the pod back</span><span><i className="gain" />Profit</span></p>
     </Box>
   );
 }
