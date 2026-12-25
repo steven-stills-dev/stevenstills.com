@@ -1,7 +1,7 @@
 import data from "./data.json";
 
-/** Which version of the hit is playing: the number alone, movement added, or everything. */
-export type Mode = 0 | 1 | 2;
+/** Which version of the hit is playing, each adding to the last: the number alone, movement, shake, and the splash that makes it everything. */
+export type Mode = 0 | 1 | 2 | 3;
 
 const TABLE = data.hits.each;
 /** The damage the slider covers, from a small unit's health to the Giant's boulder, and the health the target starts with. */
@@ -11,14 +11,14 @@ export interface Effects { shove: number; freeze: number; shake: number; drops: 
 /** The game's own effects for this much damage, or the part of them this version shows. */
 export function effects(damage: number, mode: Mode): Effects {
   const [drops, shake, freeze, knock, text] = TABLE[damage - SOFTEST], shove = (knock * 84) / 62;
-  return mode === 2 ? { shove, freeze, shake, drops, text } : { shove: mode ? shove : 0, freeze: 0, shake: 0, drops: 0, text: mode ? 24 : 16 };
+  return { shove: mode ? shove : 0, freeze: mode ? freeze : 0, shake: mode > 1 ? shake : 0, drops: mode > 2 ? drops : 0, text: mode > 2 ? text : mode ? 24 : 16 };
 }
 
 const WIND = 260, FLY = 260, HOME = 470;   // ms: lean back, fly across, hop home
 export const LAND = WIND + FLY;
 export const END = 1800;
 /** The moment each version is shown at when nothing moves. */
-export const moment = (mode: Mode, add: Effects) => [400, LAND + 70, LAND + add.freeze * 1000 + 100][mode];
+export const moment = (mode: Mode, add: Effects) => (mode ? LAND + add.freeze * 1000 + (mode > 2 ? 100 : 70) : 400);
 /** How far off the ground the two squares meet, in hitter sizes. */
 export const LIFT = 0.35;
 
@@ -40,7 +40,7 @@ const out = (k: number) => 1 - (1 - k) ** 3;
 const back = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;   // overshoots, then settles
 
 /** Where everything is `t` ms after the press. `reach` is the gap to contact and `a` the hitter's size, in px; `k` scales the effects. */
-export function pose(t: number, mode: Mode, add: Effects, damage: number, shaking: boolean, reach: number, a: number, k: number): Pose {
+export function pose(t: number, mode: Mode, add: Effects, damage: number, reach: number, a: number, k: number): Pose {
   const hold = add.freeze * 1000, dent = 14 * k;   // dent: how far the hitter presses in
   const rest: Shape = { x: 0, y: 0, sx: 1, sy: 1, turn: 0 };
   const p: Pose = { hitter: { ...rest }, target: { ...rest }, shut: false, shakeX: 0, shakeY: 0, health: FULL, number: { scale: 0, rise: 0, fade: 1 }, marks: 0, since: -1 };
@@ -75,13 +75,11 @@ export function pose(t: number, mode: Mode, add: Effects, damage: number, shakin
   if (u > HOME) { const s = Math.sin(Math.PI * clamp((u - HOME) / 180)); h.sx = 1 + 0.12 * s; h.sy = 1 - 0.14 * s; }
   const kick = (u / 75) * Math.exp(1 - u / 75);   // out in 75 ms, then eases back
   p.target = { x: add.shove * k * kick, y: 0, sx: 1 - 0.08 * kick, sy: 1 + 0.05 * kick, turn: (add.shove / 58) * 9 * kick };
-  if (shaking) {
-    const amp = add.shake * k * Math.exp(-u / 120);
-    p.shakeX = amp * Math.cos(u / 11); p.shakeY = amp * 0.6 * Math.sin(u / 8);
-  }
+  const amp = add.shake * k * Math.exp(-u / 120);
+  p.shakeX = amp * Math.cos(u / 11); p.shakeY = amp * 0.6 * Math.sin(u / 8);
   p.health = FULL - damage * out(clamp(u / 220));
-  p.number = { scale: back(clamp(u / (mode === 2 ? 240 : 160))), rise: out(clamp(u / 700)), fade: 1 - clamp((u - 900) / 250) };
-  p.marks = add.freeze ? 1 - clamp(u / 90) : 0;
+  p.number = { scale: back(clamp(u / (mode > 2 ? 240 : 160))), rise: out(clamp(u / 700)), fade: 1 - clamp((u - 900) / 250) };
+  p.marks = 1 - clamp(u / 90);
   return p;
 }
 

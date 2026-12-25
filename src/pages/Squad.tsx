@@ -41,16 +41,16 @@ export default function Squad() {
         <Wide><Practice /></Wide>
 
         <Section title="How the three sizes of unit compare" />
-        <p>Units come in three sizes: a basic takes up one space, an elite two and a mega four. An elite won't attack until it has two basics of its own shape behind it, and a mega needs four. Three basic circles do {ARMY.basic[0][1]} points of damage after two turns, and one mega does {ARMY.mega[0][1]} after five, enough to finish a duel twice over. Move the slider to watch each size fill up and fire.</p>
+        <p>Units come in three sizes: a basic takes up one space, an elite two and a mega four. An elite won't attack until it has two basics of its own shape behind it, and a mega needs four. Three basic squares do {ARMY.basic[1][1]} points of damage after three turns, and one mega does {ARMY.mega[1][1]} after five, enough to finish a duel twice over. Move the slider to watch each size fill up and fire.</p>
         <Wide><Sizes /></Wide>
 
-        <Section title="Who you fight" />
-        <p>There are seven fights: a tutorial, a duel, four bosses (one big enemy each) and the Demon King's army. You fight the Giant and Mother Shipton with one army, the Colossus and the Hydra with two and the Demon King with four. A friend can play one of the extra armies and the computer plays the rest. Pick any fight below to see who's in it.</p>
+        <Section title="Which enemies you fight" />
+        <p>There are six fights: a tutorial, a duel, three bosses (one big enemy each) and the Demon King's army. You fight the Giant with one army, the Colossus and the Hydra with two and the Demon King with four. A friend can play one of the extra armies and the computer plays the rest. Pick any fight below to see who's in it.</p>
         <Wide><Foes /></Wide>
 
-        <Section title="How I made it" />
+        <Section title="How I made SQUAD" />
         <p>Since May I've built this game several times over, and at the start of November I pared it back to squares so I could get the fights right before any art went in. The circles and triangles came later, and I've kept all the shapes simple because a well animated simple shape beats a poorly animated complex shape.</p>
-        <p>I build SQUAD in Godot, a free tool for making games, and in December I rebuilt it for the browser as well, so it opens on a phone or a laptop with nothing to install. I've also written about <Link to="/game-mechanics">building game mechanics that scale well</Link>, using SQUAD as the example.</p>
+        <p>I build SQUAD in Godot, a free tool for making games, and I've rebuilt it for the browser as well, so it opens on a phone or a laptop with nothing to install. I've also written about <Link to="/game-mechanics">building game mechanics that scale well</Link>, using SQUAD as the example.</p>
       </article>
     </Stage>
   );

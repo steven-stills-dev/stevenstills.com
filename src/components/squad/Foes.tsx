@@ -10,19 +10,18 @@ const ABOUT: Record<string, string> = {
   tutorial: "Teaches the game one move at a time and only accepts the right one, so you can't lose it.",
   duel: "An army the same size as yours, played by the computer or by someone sitting next to you.",
   giant: "Walks from side to side, calls sheep to stand in front of it, knocks down walls and throws a boulder.",
-  shipton: "Sends in aliens and drains your attacks. She has two moves to begin with and four once she's down to half her health.",
   colossus: "Covers 6 of the 16 columns and always has two moves on the way. All four of its moves change at half health.",
   hydra: "Has one head to begin with. Cut a head off and two smaller ones grow, until there are eight.",
   demons: "As wide as all four of your armies. Damage to either side fills a meter, and two generals land when it's full.",
 };
 
-/** The seven fights: who you face, drawn from the game's own boards, with how much health each side has. */
+/** The six fights: who you face, drawn from the game's own boards, with how much health each side has. */
 export default function Foes() {
   const [box, { w }] = useSize<HTMLDivElement>(), [on, pick] = useState(2), f = foes[on];
   const wide = w > 640, room = wide ? Math.min(560, w - 270) : w, c = Math.min(34, (room - 4) / f.rows), stage = Math.min(34, (room - 4) / 8) * DEEP, most = Math.max(...foes.map((v) => v.health[1]));
   const facts = [["Armies on your side", `${f.armies}`], [f.armies > 1 ? "Each army's health" : "Your health", `${f.health[0] / f.armies}`], ["Enemy health", `${f.health[1]}`], ["Players", f.two ? "1 or 2" : "1"]];
   return (
-    <Box title="The seven fights">
+    <Box title="The enemy in each of the six fights">
       <div className="sq-acts mid top">
         {foes.map((v, i) => <button type="button" key={v.id} className={i === on ? "chip on" : "chip"} aria-pressed={i === on} onClick={() => pick(i)}>{v.name}</button>)}
       </div>

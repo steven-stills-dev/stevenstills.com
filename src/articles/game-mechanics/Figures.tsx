@@ -24,7 +24,7 @@ export function Fights() {
   const c = Math.min(15, line > 8 ? line : (w - 2 * EDGE) / MOST);
   const bar = Math.max(5, c * 0.62), mid = c * 0.9, y0 = EDGE + bar + 5, y1 = y0 + DEEP * c + mid, H = y1 + DEEP * c + 5 + bar + EDGE;
   return (
-    <Box title="The five steps" sub="% your side lost">
+    <Box title="Chance of losing each type of fight" sub="%">
       <div ref={seen}><div ref={box} className={on ? "sq-fights on" : "sq-fights"} style={{ columnGap: GAP * c }}>
         {w > 0 && BOARDS.map((b, i) => {
           const wide = b.rows * c, own = STEPS[i].you, each = wide / own;
@@ -47,7 +47,7 @@ export function Fights() {
           );
         })}
       </div></div>
-      <p className="sr-only">Five pairs of boards drawn to one scale, yours below and the enemy's above, each with the share of simulated fights your side lost, with a computer playing it. In the tutorial you face a small army that plays from a script, and nobody can lose. One against one, an army like yours, {STEPS[1].lost}% lost. One against a boss, a dark square with an angry face and four sheep in front of it, {STEPS[2].lost}%. Two against a boss, on a board twice as wide with a boss that covers six of its sixteen columns, {STEPS[3].lost}%. Four against the demon army, on a board four times as wide as the first, packed with small units and two horned generals, {STEPS[4].lost}%.</p>
+      <p className="sr-only">Five pairs of boards drawn to one scale, yours below and the enemy's above, each with your side's chance of losing, with a computer playing it. In the tutorial you face a small army that plays from a script, and nobody can lose. One against one, an army like yours, {STEPS[1].lost}%. One against a boss, a dark square with an angry face and four sheep in front of it, {STEPS[2].lost}%. Two against a boss, on a board twice as wide with a boss that covers six of its sixteen columns, {STEPS[3].lost}%. Four against the demon army, on a board four times as wide as the first, packed with small units and two generals, each a big square with an angry face, {STEPS[4].lost}%.</p>
     </Box>
   );
 }
@@ -55,7 +55,7 @@ export function Fights() {
 const RED = "#E93541", GREEN = "#29A331";   // a plain red and green that turn into the same olive without green cones
 const CROWD = [[0, 1, 2], [2, 0, 1], [1, 2, 0], [0, 0, 0], [2, 1, 0]], HOT = 3;   // front to back, and the column about to strike
 
-/** One enemy board told by colour alone, or the way SQUAD draws it, to most people or to someone without green cones. */
+/** One enemy board told by colour alone, or by shape as in SQUAD, to most people or to someone without green cones. */
 function Crowd({ plain, green, c }: { plain?: boolean; green?: boolean; c: number }) {
   const look = green ? blind(LOOK) : LOOK, one = (hex: string): Look => ({ ...look, units: Array<string>(3).fill(green ? greenBlind(hex) : hex) });
   return (
@@ -67,19 +67,22 @@ function Crowd({ plain, green, c }: { plain?: boolean; green?: boolean; c: numbe
   );
 }
 
-/** The same three units a turn from attacking, told by colour alone and as SQUAD tells it, for two pairs of eyes. */
+/** The heads of the two columns: the same picture for two pairs of eyes. */
+const SEEN = <><b>What most people see</b><b>What <span style={{ whiteSpace: "nowrap" }}>colour-blind</span> people see</b></>;
+
+/** The same three units a turn from attacking, told by colour alone and then by shape, for two pairs of eyes. */
 export function Warning() {
   const [box, { w }] = useSize<HTMLDivElement>(), c = Math.min(52, ((w - 14) / 2 - 12) / 5);
   return (
-    <Box title="One attack with and without colour blindness">
+    <Box title="How an attack looks with and without red-green colour blindness">
       <div className="sq-eyes2" ref={box}>
         {w > 0 && <>
-          <b>Most people</b><b>Red-green colour blind</b>
-          <p>Colour alone</p><Crowd plain c={c} /><Crowd plain green c={c} />
-          <p>As SQUAD draws it</p><Crowd c={c} /><Crowd green c={c} />
+          {SEEN}
+          <p>Using colour alone</p><Crowd plain c={c} /><Crowd plain green c={c} />
+          <p>Using shapes to fix this</p><Crowd c={c} /><Crowd green c={c} />
         </>}
       </div>
-      <p className="sr-only">One enemy board of fifteen units, drawn four times. Told by colour alone, every unit is the same square: twelve are green and the column of three about to attack is red. To someone with red-green colour blindness all fifteen are the same olive and the attack is gone. As SQUAD draws it, circles are pale, squares are a middle shade and triangles are dark, and the three about to attack have joined into one long dark tube with an angry face, an 18 for its power so far and a 1 for the turns left. Those look the same to both.</p>
+      <p className="sr-only">One enemy board of fifteen units, drawn four times. Using colour alone, every unit is the same square: twelve are green and the column of three about to attack is red. To someone with red-green colour blindness all fifteen are the same olive and the attack is gone. Using shapes to fix this, circles are pale, squares are a middle shade and triangles are dark, and the three about to attack have joined into one long dark tube with an angry face, an 18 for its power so far and a 1 for the turns left. Those look the same to both.</p>
     </Box>
   );
 }
@@ -112,39 +115,39 @@ const LAST_FIGHT = 19;
 export function Since() {
   const [box, { w }] = useSize<HTMLDivElement>(), [far, setFar] = useState(false), room = Math.min(76, (w - 14) / 6), c = far ? LAST_FIGHT : room;
   return (
-    <Box title="Three units since November">
+    <Box title="How I changed the units for red-green colour blindness">
       <div className="sq-eyes2" ref={box}>
         {w > 0 && <>
-          <b>Most people</b><b>Red-green colour blind</b>
-          <p>First colours</p><Trio was={BEFORE} c={c} room={room} /><Trio was={BEFORE} green c={c} room={room} />
-          <p>Further apart, with marks</p><Trio was={AFTER} marks c={c} room={room} /><Trio was={AFTER} marks green c={c} room={room} />
-          <p>Now</p><Trio c={c} room={room} /><Trio green c={c} room={room} />
+          {SEEN}
+          <p>First version: colour alone</p><Trio was={BEFORE} c={c} room={room} /><Trio was={BEFORE} green c={c} room={room} />
+          <p>Second version: colours further apart, with a mark on each</p><Trio was={AFTER} marks c={c} room={room} /><Trio was={AFTER} marks green c={c} room={room} />
+          <p>Current version: a different shape for each</p><Trio c={c} room={room} /><Trio green c={c} room={room} />
         </>}
       </div>
       <div className="sq-acts mid">
-        {["Up close", "Last fight on a phone"].map((n, i) => <button type="button" key={n} className={far === !!i ? "chip on" : "chip"} aria-pressed={far === !!i} onClick={() => setFar(!!i)}>{n}</button>)}
+        {["Enlarged", "Actual size on a phone in the last fight"].map((n, i) => <button type="button" key={n} className={far === !!i ? "chip on" : "chip"} aria-pressed={far === !!i} onClick={() => setFar(!!i)}>{n}</button>)}
       </div>
       <p className="sr-only">The same three units at three stages, each drawn as most people see them and as someone with red-green colour blindness does. At first they were a teal, a blue and an indigo square, and the blue and the indigo come out as nearly the same colour. Then the colours were moved further apart and each got a faint mark in the middle: a circle, a triangle and a diamond. Now they are a pale circle, a mid-blue square and a dark triangle, and the shapes tell them apart for both. A switch shrinks them to the size of a unit on a phone in the last fight, where the marks are about 5 pixels wide and the shapes 16.</p>
     </Box>
   );
 }
 
-const MODES = ["Number only", "Movement", "Everything"];
+const MODES = ["Number only", "Movement", "Shake", "Everything"];
 
-/** One hit played as a number, with movement, and with a freeze, a shake and a splash as well, each as large as the game makes it for the damage. */
+/** One hit played as a number, then with movement, then shaking the screen as well, then with a splash on top, each as large as the game makes it for the damage. */
 export function Hit() {
   const [box, { w }] = useSize<HTMLDivElement>();
   const svg = useRef<SVGSVGElement>(null), raf = useRef(0);
-  const [mode, setMode] = useState<Mode>(2), [shake, setShake] = useState(() => !still()), [damage, setDamage] = useState(27);
-  const add = effects(damage, mode), drops = useMemo(() => splash(effects(damage, 2).drops), [damage]);
+  const [mode, setMode] = useState<Mode>(3), [damage, setDamage] = useState(27);
+  const add = effects(damage, mode), drops = useMemo(() => splash(effects(damage, 3).drops), [damage]);
   const wide = w > WIDE, a = wide ? 84 : 44, b = a * 1.8, k = a / 84, H = wide ? 324 : 202, floor = H - 22;
   const x0 = wide ? w * 0.22 : a * 0.95, xt = wide ? w * 0.74 : w - b * 0.5 - 84 * k, touch = xt - b / 2, reach = touch - a / 2 - x0, high = a * (LIFT + 0.5);
 
-  const draw = (t: number, m: Mode, shaking: boolean, held = false) => {
-    const root = svg.current!, adds = effects(damage, m), p = pose(t, m, adds, damage, shaking, reach, a, k);
+  const draw = (t: number, m: Mode, held = false) => {
+    const root = svg.current!, adds = effects(damage, m), p = pose(t, m, adds, damage, reach, a, k);
     const set = (c: string, attrs: Record<string, string | number>) => root.querySelectorAll(c).forEach((e) => { for (const n in attrs) e.setAttribute(n, String(attrs[n])); });
     const put = (v: Shape, x: number, px: number, py: number) => `translate(${x + v.x} ${floor + v.y}) rotate(${v.turn} ${px} ${py}) scale(${v.sx} ${v.sy})`;
-    set(".sq-stage", { transform: `translate(${p.shakeX} ${p.shakeY})` });
+    set(".sq-stage", { transform: held ? "" : `translate(${p.shakeX} ${p.shakeY})` });
     // on the ground it leans on its back corner, in the air it turns about its middle
     set(".sq-hitter", { transform: p.hitter.y ? put(p.hitter, x0, 0, -a / 2) : put(p.hitter, x0, -a / 2, 0) });
     set(".sq-target", { transform: put(p.target, xt, b / 2, 0) });
@@ -153,34 +156,34 @@ export function Hit() {
     set(".sq-dmg", { transform: `translate(${xt} ${floor - b - 54 * k - 12 - p.number.rise * 14 * k}) scale(${p.number.scale})`, opacity: p.number.fade });
     set(".sq-marks", { transform: `translate(${touch} ${floor - a * 1.5}) scale(${1.3 - 0.3 * p.marks})`, opacity: p.marks });
     root.querySelectorAll(".sq-drop").forEach((e, i) => {
-      const on = i < drops.length && m === 2 && p.since > 0, d = drop(drops[on ? i : 0], p.since, high, Math.max(k, 0.66));   // shrinks less than the squares on a phone, so the drops still come apart
+      const on = i < drops.length && m === 3 && p.since > 0, d = drop(drops[on ? i : 0], p.since, high, Math.max(k, 0.66));   // shrinks less than the squares on a phone, so the drops still come apart
       e.setAttribute("transform", `translate(${touch + d.x} ${floor - high + d.y}) rotate(${d.turn})`);
       e.setAttribute("rx", String(on ? d.rx : 0)); e.setAttribute("ry", String(on ? d.ry : 0));
     });
   };
-  useLayoutEffect(() => { if (w) { cancelAnimationFrame(raf.current); draw(moment(mode, add), mode, false, true); } }, [w, damage]);   // moving the slider holds the hit at its fullest
+  useLayoutEffect(() => { if (w) { cancelAnimationFrame(raf.current); draw(moment(mode, add), mode, true); } }, [w, damage]);   // moving the slider holds the hit at its fullest
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  const play = (m: Mode, shaking = shake) => {
-    setMode(m); setShake(shaking);
+  const play = (m: Mode) => {
+    setMode(m);
     cancelAnimationFrame(raf.current);
-    if (still() && !shaking) { draw(moment(m, effects(damage, m)), m, false, true); return; }   // with reduced motion set, only ticking Shake by hand plays it
+    if (still()) { draw(moment(m, effects(damage, m)), m, true); return; }
     const from = performance.now();
-    const tick = (now: number) => { const t = Math.max(0, now - from); draw(Math.min(t, END), m, shaking); if (t < END) raf.current = requestAnimationFrame(tick); };
+    const tick = (now: number) => { const t = Math.max(0, now - from); draw(Math.min(t, END), m); if (t < END) raf.current = requestAnimationFrame(tick); };
     raf.current = requestAnimationFrame(tick);
   };
 
   const px = (v: number) => { const n = Math.round(v * k * 10) / 10, whole = n < 1 ? n : Math.round(n); return `${whole} ${whole === 1 ? "pixel" : "pixels"}`; };
-  const spec = [["Shove", px(add.shove)], ["Freeze", `${Math.round(add.freeze * 100) / 100} s`], ["Shake", px(shake ? add.shake : 0)], ["Splash", `${add.drops} drops`]];
+  const spec = [["Shove", px(add.shove)], ["Freeze", `${Math.round(add.freeze * 100) / 100} s`], ["Shake", px(add.shake)], ["Splash", `${add.drops} drops`]];
   return (
-    <Box title="The effects in one hit">
+    <Box title="What each effect adds to a hit">
       <Slider label="Damage" min={SOFTEST} max={HARDEST} value={damage} onChange={setDamage} unit="points" />
       <div ref={box} className="sq-bleed">
         {w > 0 && (
           <svg ref={svg} className="sq-svg sq-scene" width={w} height={H} aria-hidden="true">
             <g className="sq-stage">
               <path className="sq-line" d={`M-20 ${floor}H${w + 20}`} />
-              {still() && !shake && mode > 0 && [0.12, 0.46].map((f) => { const p = pose(LAND - 260 * (1 - f), mode, add, damage, false, reach, a, k).hitter; return <g key={f} className="sq-ghost" transform={`translate(${x0 + p.x} ${floor + p.y})`}><Square s={a} /></g>; })}
+              {still() && mode > 0 && [0.12, 0.46].map((f) => { const p = pose(LAND - 260 * (1 - f), mode, add, damage, reach, a, k).hitter; return <g key={f} className="sq-ghost" transform={`translate(${x0 + p.x} ${floor + p.y})`}><Square s={a} /></g>; })}
               <g filter="url(#goo-s)" fill="url(#liq)">
                 <g className="sq-hitter"><rect x={-a / 2} y={-a} width={a} height={a} rx={corner(a)} /></g>
                 {Array.from({ length: DROPS }, (_, i) => <ellipse key={i} className="sq-drop" />)}
@@ -196,11 +199,10 @@ export function Hit() {
         )}
       </div>
       <dl className="sq-spec">{spec.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl>
-      <div className="sq-acts mid">
+      <div className="sq-acts mid sq-modes">
         {MODES.map((n, m) => <button type="button" key={n} className={m === mode ? "chip on" : "chip"} aria-pressed={m === mode} onClick={() => play(m as Mode)}>{n}</button>)}
-        <button type="button" className={shake && mode === 2 ? "chip on" : "chip"} aria-pressed={shake && mode === 2} style={{ marginLeft: 16 }} onClick={() => play(2, mode < 2 || !shake)}>Shake</button>
       </div>
-      <p className="sr-only">An orange square hits a larger dark blue one, and the slider sets the damage from {SOFTEST} to {HARDEST} points. With Number only, the number appears and nothing moves. With Movement, the orange square leans back, leaps across and shoves the blue one, which rocks and settles. Everything also holds both still as they touch, shakes the scene and throws drops of orange liquid. More damage means a further shove, a longer freeze, a stronger shake and more drops: {effects(SOFTEST, 2).drops} drops for {SOFTEST} points and {effects(HARDEST, 2).drops} for {HARDEST}. The shake can be switched off.</p>
+      <p className="sr-only">An orange square hits a larger dark blue one, and the slider sets the damage from {SOFTEST} to {HARDEST} points. Each of the four buttons adds to the one before. With Number only, the number appears and nothing moves. With Movement, the orange square leans back, leaps across, holds still for a moment as they touch and shoves the blue one, which rocks and settles. Shake also shakes the scene, and Everything throws drops of orange liquid as well. More damage means a further shove, a longer freeze, a stronger shake and more drops: {effects(SOFTEST, 3).drops} drops for {SOFTEST} points and {effects(HARDEST, 3).drops} for {HARDEST}.</p>
     </Box>
   );
 }
@@ -222,7 +224,7 @@ export function Hydra() {
   const X = (l: number) => (w - W) / 2 + 2 + size.slice(0, l).reduce((a, b) => a + b + run, 0) + size[l] / 2;
   const Y = (i: number) => y0 + (tall * (i + 1.5 - 2 ** LEVEL[i])) / 2 ** LEVEL[i];
   return (
-    <Box title="The Hydra's heads" sub="total health of each set">
+    <Box title="How the Hydra's heads split in two" sub="total health">
       <div ref={box}>
         {w > 0 && (
           <svg className="sq-svg" width={w} height={H} aria-hidden="true">

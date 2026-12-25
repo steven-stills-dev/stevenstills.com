@@ -19,8 +19,8 @@ export default function GameMechanics() {
       <p>A duel is one army against one, and I wanted bigger fights to be like playing on a normal grid but with another player on top, so each army brings its own rows, health and moves. The last fight has four of them against the Demon King's.</p>
 
       <Section title="How to communicate complex mechanics" />
-      <p>SQUAD had too much text on the screen, too much info not needed, and this is a game, not a book. Written out, every unit's health, damage and turns to fire would come to nearly 200 numbers in a duel and nearly 900 in the last fight. Now only an attack has numbers, for its power so far and its turns left, on a tube that fills until it fires, leaving about 40 in a typical turn of the last fight.</p>
-      <p>See how quickly you can find the next attack both ways, with one army and with four.</p>
+      <p>SQUAD had too much text on the screen, too much info not needed, and this is a game, not a book. A programmer sees every unit's health, damage and turns to fire, nearly 200 numbers in a duel and nearly 900 in the last fight. The user interface only puts numbers on an attack, a tube that fills until it fires: its power so far and its turns left. That leaves about 40 numbers in a typical turn of the last fight.</p>
+      <p>See how quickly you can find the next attack in each.</p>
       <Wide><Find /></Wide>
 
       <Section title="How to scale threat" />
@@ -42,7 +42,7 @@ export default function GameMechanics() {
       <Wide><Hydra /></Wide>
 
       <Section title="How to animate a hit" />
-      <p>An attack crosses to the other board, and it's important to give these animations weight for the game to feel grounded. A unit leans back before it jumps, then freezes as it lands and shoves whatever it hits. The freeze, shove, shake and splash all come from the damage, so every attack can use them. Small hits barely shake the screen, because the last fight has about eight a turn and shaking can make people feel sick.<Fn n={2} /> Change the damage and try the same hit three ways.</p>
+      <p>An attack crosses to the other board, and it's important to give these animations weight for the game to feel grounded. A unit leans back before it jumps, then freezes as it lands and shoves whatever it hits. The freeze, shove, shake and splash all come from the damage, so every attack can use them. Small hits barely shake the screen, because the last fight has about eight a turn and shaking can make people feel sick.<Fn n={2} /> Change the damage, then press the buttons in order to see what each adds.</p>
       <Wide><Hit /></Wide>
 
       <Section title="How to choose colours" />
@@ -50,18 +50,18 @@ export default function GameMechanics() {
       <Wide><Themes /></Wide>
 
       <Section title="How to cater for colour blindness" />
-      <p>In November the units were all squares, and the blue and indigo ones looked nearly the same to someone who is red-green colour blind, as about 8% of men of European descent are.<Fn n={4} /> I moved the colours further apart and gave each a small mark, and later each kind got its own shape and shade. On a phone in the last fight a unit is 16 pixels wide, and that mark would be about 5.</p>
+      <p>At first the units were all squares, and the blue and indigo ones looked nearly the same to someone who is red-green colour blind, as about 8% of men of European descent are.<Fn n={4} /> I moved the colours further apart and gave each a small mark, and later each kind got its own shape and shade. On a phone in the last fight a unit is 16 pixels wide, and that mark would be about 5.</p>
       <Wide><Since /></Wide>
-      <p>Microsoft's Xbox guidelines say not to rely on colour alone,<Fn n={5} /> and in SQUAD you can spot an attack by its tube and angry face.<Fn n={6} /></p>
+      <p>Microsoft's Xbox guidelines say not to rely on colour alone,<Fn n={5} /> so in SQUAD an attack changes shape too, into one long tube with an angry face.<Fn n={6} /></p>
       <Wide><Warning /></Wide>
       <p>To check any game, take a screenshot of its busiest moment, turn it grey and see if you can still tell what's about to hit you.</p>
 
       <Footnotes notes={[
-        <>My own simulation with SQUAD's rules: {fmt(data.fights)} fights with each enemy, the computer in every seat and your side making 5% of its moves at random, without looking at what's about to hit it. The 1 v boss step is the Giant and the 2 v boss step is the Colossus. The tutorial's enemy plays from a script and only the right move counts, so nobody can lose it. The counts of numbers and small hits come from the same rules. The 40 tests were of the Godot version, on 5 December 2026, with a computer playing all four armies.</>,
-        <>Microsoft, Xbox Accessibility Guideline <a href="https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-117-visual-distractions-motion" {...ext}>117 on motion</a>, updated 7 December 2026.</>,
+        <>My own simulation with SQUAD's rules: {fmt(data.fights)} fights with each enemy, the computer in every seat and your side making 5% of its moves at random, without looking at what's about to hit it. The 1 v boss step is the Giant and the 2 v boss step is the Colossus. The tutorial's enemy plays from a script and only the right move counts, so nobody can lose it. The counts of numbers and small hits come from the same rules. The 40 tests were of the Godot version, with a computer playing all four armies.</>,
+        <>Microsoft, Xbox Accessibility Guideline <a href="https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-117-visual-distractions-motion" {...ext}>117 on motion</a>.</>,
         <>Rundisc, <a href="https://store.steampowered.com/app/1931770/Chants_of_Sennaar/" {...ext}>Chants of Sennaar</a>, 2023. Its art director, Julien Moya, <a href="https://www.gamedeveloper.com/design/deep-dive-the-visual-tapestry-of-i-chants-of-sennaar-i-" {...ext}>describes the look</a> as plain models in bright, bold colours. The 3% to 4% is my own measurement, from 464 pictures of simulated fights in all five themes.</>,
         <>Jennifer Birch, <a href="https://doi.org/10.1364/josaa.29.000313" {...ext}>Worldwide prevalence of red-green color deficiency</a>, Journal of the Optical Society of America A, March 2012. The same paper gives about 0.4% for women of European descent and 4 to 6.5% for Chinese and Japanese men.</>,
-        <>Microsoft, Xbox Accessibility Guideline <a href="https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-103-additional-cues" {...ext}>103 on additional cues</a>, updated 7 December 2026.</>,
+        <>Microsoft, Xbox Accessibility Guideline <a href="https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-103-additional-cues" {...ext}>103 on additional cues</a>.</>,
         <>The colour-blind versions come from Gustavo Machado, Manuel Oliveira and Leandro Fernandes, <a href="https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html" {...ext}>A Physiologically-based Model for Simulation of Color Vision Deficiency</a>, 2009, at its strongest setting for eyes without green cones. Milder colour blindness mixes colours up less. The red and the green here are ones I picked because they merge completely.</>,
       ]} />
     </Article>

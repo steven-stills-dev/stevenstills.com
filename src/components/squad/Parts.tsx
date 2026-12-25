@@ -194,14 +194,13 @@ export function Side({ units, c, y, foe, boss, cross, look = LOOK }: { units: Un
       <path d={face.dark} fill={look.dark} /><path d={face.light} fill={look.light} />
       <g fill="none" strokeWidth={Math.max(0.75, c * 0.05)} strokeLinecap="round"><path d={line.dark} stroke={look.dark} /><path d={line.light} stroke={look.light} /></g>
       {big.map((u) => {
-        const q = at(u), horn = u[4] === "king" ? q.h * 0.16 : 0, top = q.y - q.h / 2 + horn, m = Math.min(q.w, q.h - horn), wise = boss === "shipton", cy = (top + q.y + q.h / 2) / 2 + (wise ? q.h * 0.12 : 0), s = m * (wise ? 0.66 : 0.86);
+        const q = at(u), m = Math.min(q.w, q.h), s = m * 0.86;
         return (
           <g key={u.join()} className="sq-unit" stroke={look.line}>
-            {horn > 0 && [-1, 1].map((k) => <path key={k} fill={hide} d={`M${q.x + k * q.w * 0.16} ${top}Q${q.x + k * q.w * 0.42} ${top} ${q.x + k * q.w * 0.47} ${top - horn}Q${q.x + k * q.w * 0.53} ${top} ${q.x + k * q.w * 0.44} ${top + horn * 0.4}Z`} />)}
             {boss === "hydra" && <path fill={hide} d={`M${q.x - q.w * 0.2} ${y}h${q.w * 0.4}V${q.y}h${-q.w * 0.4}Z`} />}
-            {wise ? <path fill={hide} d={outline("2", q.x, q.y, q.w, q.h)} /> : <rect fill={hide} x={q.x - q.w / 2} y={top} width={q.w} height={q.h - horn} rx={corner(m)} />}
-            <path d={eyes(q.x, cy, s)} fill={look.light} stroke="none" />
-            <path fill="none" stroke={look.light} d={brows(q.x, cy, s) + mouth(q.x, cy, s)} strokeWidth={Math.max(1.2, m * 0.05)} />
+            <rect fill={hide} x={q.x - q.w / 2} y={q.y - q.h / 2} width={q.w} height={q.h} rx={corner(m)} />
+            <path d={eyes(q.x, q.y, s)} fill={look.light} stroke="none" />
+            <path fill="none" stroke={look.light} d={brows(q.x, q.y, s) + mouth(q.x, q.y, s)} strokeWidth={Math.max(1.2, m * 0.05)} />
           </g>
         );
       })}
