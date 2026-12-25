@@ -5,7 +5,7 @@ import { RULES, RUNNERS, type RunnerId } from "../../components/scrum/game.js";
 
 /** Payments in a half, and in a match. */
 const HALF = RULES.half / RULES.payday, ALL = HALF * 2;
-const PODS: [RunnerId, string][] = [["winger", "Wingers"], ["forward", "Forwards"], ["number8", "Number 8s"]];
+const PODS: [RunnerId, string][] = [["winger", "Wingers"], ["forward", "Forwards"], ["number8", "Breakers"]];
 const clock = (s: number) => [Math.floor(s / 60) && `${Math.floor(s / 60)} min`, s % 60 && `${s % 60} s`].filter(Boolean).join(" ") || "0 s";
 
 const cheers = (n: number) => `${n} cheer${n === 1 ? "" : "s"}`;

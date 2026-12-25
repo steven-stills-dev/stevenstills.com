@@ -8,12 +8,12 @@ import data from "./data.json";
 
 const { moment } = data, bags = moment.defenders.filter((d) => d.kind === "bag").length, players = moment.defenders.length - bags + moment.pods.reduce((n, p) => n + p.runners.length, 0);
 const ADDS: [name: string, say: string][] = [
-  ["Colour", `This busy moment has ${players} players and ${bags} tackle bags. Red is the home team, and navy, with white stripes, is away.`],
+  ["Colour", `This busy moment has ${players} players and ${bags} tackle bags. Red is the home team, and blue, with white stripes, is away.`],
   ["Shape", "Defenders are solid, with arms to tackle, a boot to punt or a ball to kick. Runners are glass, with a shape for each kind."],
   ["Stamina", "The liquid in a runner is the stamina it has left."],
   ["Balls", "The white ovals are balls, and every pod has one."],
-  ["Routes", "Each team's next pod starts at the square with a ball on it. Red's takes the dashed line and navy's the dotted one."],
-  ["Everything", "Red is the home team and navy, with white stripes, is away. Solid players defend, glass ones run, and the white ovals are balls."],
+  ["Routes", "Each team's next pod starts at the square with a ball on it. Red's takes the dashed line and blue's the dotted one."],
+  ["Everything", "Red is the home team and blue, with white stripes, is away. Solid players defend, glass ones run, and the white ovals are balls."],
 ];
 
 /** The match as it stood, with everybody on the pitch or with nobody. */
@@ -71,7 +71,7 @@ export function Moment() {
       </div>
       <p className="sq-say" aria-live="polite" aria-atomic="true">{ADDS[n][1]}{up && n > 4 && " The pitch stands on its end here, with red at the bottom."}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={frame} />}</div>
-      <p className="sr-only">The pitch has {players} players and {bags} tackle bags on it, with each team's fans behind its try line. The buttons build it up from plain squares, in red or in navy with white stripes. Then each gets the shape of its job, solid for a defender and glass for a runner. Then come the runners' stamina as liquid, the balls and both teams' routes.</p>
+      <p className="sr-only">The pitch has {players} players and {bags} tackle bags on it, with each team's fans behind its try line. The buttons build it up from plain squares, in red or in blue with white stripes. Then each gets the shape of its job, solid for a defender and glass for a runner. Then come the runners' stamina as liquid, the balls and both teams' routes.</p>
     </Box>
   );
 }

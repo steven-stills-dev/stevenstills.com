@@ -6,7 +6,7 @@ export const nextStep = (steps, square, order) =>
 // up, right, down, left
 export const forEveryone = [-22, 1, 22, -1];
 
-// forwards is 1 for red and -1 for navy
+// forwards is 1 for red and -1 for blue
 // middle is 22 in the top half and -22 in the bottom half
 export const forTeam = (forwards, middle) =>
   [forwards, -forwards, middle, -middle];

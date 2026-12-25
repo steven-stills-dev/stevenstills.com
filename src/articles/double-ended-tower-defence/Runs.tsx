@@ -11,7 +11,7 @@ const front = (m: Match, t: Team) => m.pods.find((p) => p.team === t)?.runners[0
 
 // ── two pods in midfield ─────────────────────────────────────
 
-const REDS: [RunnerId, string][] = [["winger", "Wingers"], ["forward", "Forwards"], ["number8", "Number 8s"]];
+const REDS: [RunnerId, string][] = [["winger", "Wingers"], ["forward", "Forwards"], ["number8", "Breakers"]];
 /** Steps to the middle of the pitch, so the slower side can set off first and they meet there. */
 const walk = (kind: RunnerId) => Math.round((10.6 / RUNNERS[kind].speed) * HZ);
 function meeting(red: RunnerId, last?: Match): Match {
@@ -31,7 +31,7 @@ export function Meet() {
     const m = meeting(kind, show.m), mine = stamina(m, 0), theirs = stamina(m, 1), reds = REDS.find(([k]) => k === kind)![1].replace("W", "w").replace("F", "f");
     setRed(kind);
     setLeft([mine, theirs]);
-    setSay(`Red's ${reds} run into navy's Number 8s.`);
+    setSay(`Red's ${reds} run into blue's breakers.`);
     stop.current = 0;
     show.now(m);
     show.heard = (ev, now) => {
@@ -39,7 +39,7 @@ export function Meet() {
         // the second the weaker pod is held up for
         stop.current = now.tick + 30;
         setLeft([stamina(now, 0), stamina(now, 1)]);
-        setSay(mine === theirs ? "They're level, so both lose a fifth of their stamina and are held up for another second." : mine < theirs ? "Navy had more stamina, so red loses a fifth of its own and is held up for another second while navy gets away." : "Red had more stamina, so navy loses a fifth of its own and is held up for another second while red gets away.");
+        setSay(mine === theirs ? "They're level, so both lose a fifth of their stamina and are held up for another second." : mine < theirs ? "Blue had more stamina, so red loses a fifth of its own and is held up for another second while blue gets away." : "Red had more stamina, so blue loses a fifth of its own and is held up for another second while red gets away.");
       }
       if (stop.current && now.tick >= stop.current) show.live = false;
     };
@@ -53,8 +53,8 @@ export function Meet() {
       </div>
       <p className="sq-say" aria-live="polite" aria-atomic="true">{say}</p>
       <div ref={box}>{w > 0 && <><Pitch show={show} frame={{ cols: [6, 16], rows: [3, 8], c: half(Math.min(60, (w - 4) / 10)) }} />
-        <p className="sc-two" style={{ width: half(Math.min(60, (w - 4) / 10)) * 10 }}>{(["Red", "Navy"] as const).map((name, t) => <span key={name}>{name} <b>{left[t]}</b></span>)}</p></>}</div>
-      <p className="sr-only">The middle of the pitch, ten squares from side to side. Red's pod comes from the left and navy's Number 8s from the right, and they push against each other for a second. The pod with less stamina between its three runners is held up for a second longer. Wingers lose to Number 8s, forwards beat them, and two pods of Number 8s are level, so both are held up.</p>
+        <p className="sc-two" style={{ width: half(Math.min(60, (w - 4) / 10)) * 10 }}>{(["Red", "Blue"] as const).map((name, t) => <span key={name}>{name} <b>{left[t]}</b></span>)}</p></>}</div>
+      <p className="sr-only">The middle of the pitch, ten squares from side to side. Red's pod comes from the left and blue's breakers from the right, and they push against each other for a second. The pod with less stamina between its three runners is held up for a second longer. Wingers lose to breakers, forwards beat them, and two pods of breakers are level, so both are held up.</p>
     </Box>
   );
 }
@@ -102,7 +102,7 @@ export function Ball() {
     setSay(`The ball starts ${place === 1 ? "in" : "at"} the ${PLACES[place].toLowerCase()}.`);
     show.heard = (ev, now) => {
       if (ev.some((e) => e.type === "turnover")) setSay(end);
-      // navy runs it back out of the picture, and the next pod gets ready
+      // blue runs it back out of the picture, and the next pod gets ready
       if (now.pods.some((p) => p.team === 0 || p.runners.some((r) => r.x > 8.5))) return;
       show.live = false;
       timer.current = window.setTimeout(() => show.now(pod(place, now)), 700);
@@ -119,7 +119,7 @@ export function Ball() {
       <p className="sq-say" aria-live="polite" aria-atomic="true">{say}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} frame={{ cols: [9, 18], rows: [2, 7], c }} />}</div>
       <p className="sc-means"><em>Average passes a pod, over {data.matches} matches:</em> {PLACES.map((name, i) => <span key={name} className={at === i ? "on" : undefined}>{name.toLowerCase()} <b>{data.ball[i].passes.toFixed(2)}</b></span>)}</p>
-      <p className="sr-only">Three of red's wingers in a line run at one navy tackler. With the ball at the front it is passed back twice before it is lost, in the middle once, and at the back never, because nobody is behind to take it.</p>
+      <p className="sr-only">Three of red's wingers in a line run at one blue tackler. With the ball at the front it is passed back twice before it is lost, in the middle once, and at the back never, because nobody is behind to take it.</p>
     </Box>
   );
 }

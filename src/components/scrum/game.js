@@ -52,8 +52,8 @@ const Xe = 22, Ze = 12, Ye = 8, b = {
 }, T = {
   winger: { name: "Winger", cost: 25, line: "Cheap and fast", speed: 2.4, stamina: 18, trick: "" },
   forward: { name: "Forward", cost: 50, line: "Slow, hard to stop", speed: 1.3, stamina: 110, trick: "" },
-  flyhalf: { name: "Fly-half", cost: 50, line: "Sidesteps each tackler once", speed: 1.7, stamina: 52, trick: "sidestep" },
-  number8: { name: "Number 8", cost: 70, line: "Breaks out of tackles", speed: 1.45, stamina: 75, trick: "break" }
+  flyhalf: { name: "Dodger", cost: 50, line: "Sidesteps each tackler once", speed: 1.7, stamina: 52, trick: "sidestep" },
+  number8: { name: "Breaker", cost: 70, line: "Breaks out of tackles", speed: 1.45, stamina: 75, trick: "break" }
 }, Ke = Object.keys(v), Je = Object.keys(T), Qe = {
   sunday: { name: "Sunday League", line: "Plays for fun and leaves gaps", runners: { winger: 2, forward: 1, flyhalf: 1, number8: 1 }, defenders: { bag: 2, tackler: 2, punter: 1, kicker: 1 }, nerve: 0.4, middle: 0, think: 2.6, careless: 0.6, crowd: 0.55, wave: 1 },
   boot: { name: "The Boot", line: "Wingers out wide, kickers at the back", runners: { winger: 3, forward: 0.5, flyhalf: 3, number8: 0.5 }, defenders: { bag: 1, tackler: 3, punter: 1, kicker: 2 }, nerve: 0.6, middle: -0.3, think: 0.6, careless: 0.1, crowd: 1, wave: 3 },
@@ -160,7 +160,7 @@ function ne(e, t, i, o) {
 const ct = (e) => Math.round(v[e].cost * b.refund);
 function ae(e, t, i) {
   const o = e.defenders.find((s) => s.cell === i && s.team === t);
-  return !o || e.phase === "over" ? [] : (z(e, o), e.defenders.splice(e.defenders.indexOf(o), 1), e.sides[t].cheers += ct(o.kind), Lt(e, L(t), i, 0), [{ type: "sold", team: t, kind: o.kind, id: o.id, cell: i, cheers: ct(o.kind) }]);
+  return !o || e.phase === "over" ? [] : (N(e, o), e.defenders.splice(e.defenders.indexOf(o), 1), e.sides[t].cheers += ct(o.kind), Lt(e, L(t), i, 0), [{ type: "sold", team: t, kind: o.kind, id: o.id, cell: i, cheers: ct(o.kind) }]);
 }
 function Lt(e, t, i, o) {
   e.walls[t][i] = o, e.steps[t] = j(e.walls[t], t);
@@ -228,7 +228,7 @@ function fe(e, t, i, o) {
   e.phase = "try", e.wait = m(b.celebrate);
 }
 function Dt(e, t) {
-  for (const i of t.runners) i.held && z(e, e.defenders.find((o) => o.id === i.held));
+  for (const i of t.runners) i.held && N(e, e.defenders.find((o) => o.id === i.held));
   e.pods.splice(e.pods.indexOf(t), 1);
 }
 function ue(e, t) {
@@ -268,7 +268,7 @@ function ye(e, t, i) {
   const o = v.tackler;
   if (t.holds) {
     const a = e.pods.find((d) => d.runners.some((f) => f.id === t.holds)), h = a.runners.find((d) => d.id === t.holds), c = T[a.kind];
-    h.stamina -= Pt(e, t) / X, h.stamina <= 0 ? Wt(e, t, a, h, i) : c.trick === "break" && ++t.held >= m(o.hold) && (z(e, t), h.safe = e.tick + m(b.loose), t.cool = m(o.rate), i.push({ type: "break", by: t.id, id: h.id, pod: a.id, at: { x: h.x, y: h.y } }));
+    h.stamina -= Pt(e, t) / X, h.stamina <= 0 ? Wt(e, t, a, h, i) : c.trick === "break" && ++t.held >= m(o.hold) && (N(e, t), h.safe = e.tick + m(b.loose), t.cool = m(o.rate), i.push({ type: "break", by: t.id, id: h.id, pod: a.id, at: { x: h.x, y: h.y } }));
     return;
   }
   if (t.cool > 0) return;
@@ -300,13 +300,13 @@ function we(e, t) {
       C(n, i) > v.kicker.splash || !e.pods.includes(s) || (n.stamina -= i.power, n.stamina <= 0 && Wt(e, o ?? null, s, n, t, i.team));
   }
 }
-function z(e, t) {
+function N(e, t) {
   for (const i of e.pods) for (const o of i.runners) o.held === t.id && (o.held = 0);
   t.holds = t.held = 0;
 }
 function Wt(e, t, i, o, s, n = t?.team ?? L(i.team)) {
   const r = e.sides[n], l = o.id === i.ball, a = { x: o.x, y: o.y };
-  if (o.held && z(e, e.defenders.find((f) => f.id === o.held)), i.runners.splice(i.runners.indexOf(o), 1), t && (t.cool = m(v[t.kind].rate), t.tackles++), r.tackles++, r.cheers += b.bounty, s.push({ type: "tackle", by: t?.id ?? 0, id: o.id, pod: i.id, at: a, team: n, ball: l }), !l) return;
+  if (o.held && N(e, e.defenders.find((f) => f.id === o.held)), i.runners.splice(i.runners.indexOf(o), 1), t && (t.cool = m(v[t.kind].rate), t.tackles++), r.tackles++, r.cheers += b.bounty, s.push({ type: "tackle", by: t?.id ?? 0, id: o.id, pod: i.id, at: a, team: n, ball: l }), !l) return;
   const h = e.steps[i.team], c = i.runners.filter((f) => !f.held && C(f, o) <= b.pass && h[f.cell] >= h[o.cell]).sort((f, u) => C(f, o) - C(u, o))[0];
   if (c) {
     i.ball = c.id, i.wait = c.safe = e.tick + m(b.flight), s.push({ type: "pass", pod: i.id, from: a, to: c.id, team: i.team });
@@ -324,7 +324,7 @@ function be(e, t) {
   e.clock < m(b.half) || (e.hooter || (e.hooter = !0, e.extra = 0, t.push({ type: "hooter", half: e.half })), !(e.pods.length && ++e.extra < m(b.hooter)) && (qt(e), e.hooter = !1, e.clock = 0, e.half === 1 ? (e.half = 2, e.phase = "rest", e.wait = m(b.rest), t.push({ type: "rest" })) : e.sides[0].points === e.sides[1].points ? (e.golden = !0, e.extra = 0, t.push({ type: "golden" })) : et(e, t)));
 }
 function qt(e) {
-  for (const t of e.defenders) z(e, t);
+  for (const t of e.defenders) N(e, t);
   e.pods = [], e.kicks = [], e.pushes = [];
 }
 function et(e, t) {
@@ -403,7 +403,7 @@ const R = {
   landed: { trauma: 0.22, stop: 0, drops: 9 },
   scrum: { trauma: 0.32, stop: 0, drops: 0 },
   try: { trauma: 0.95, stop: 240, drops: 130 }
-}, U = { x: 18, y: 12, roll: 1, decay: 1.6 }, N = 0.9;
+}, U = { x: 18, y: 12, roll: 1, decay: 1.6 }, z = 0.9;
 class ve {
   constructor() {
     /** One cell, in pixels. */
@@ -414,7 +414,7 @@ class ve {
     p(this, "y", 0);
   }
   fit(t) {
-    const i = 22 + N * 2, o = Math.min(t.w / i, t.h / 12), s = Math.min(t.h / i, t.w / 12);
+    const i = 22 + z * 2, o = Math.min(t.w / i, t.h / 12), s = Math.min(t.h / i, t.w / 12);
     this.wide = o >= s, this.c = Math.max(4, Math.floor(Math.max(o, s) * 2) / 2);
     const [n, r] = this.wide ? [22, 12] : [12, 22];
     this.x = Math.round(t.x + (t.w - n * this.c) / 2), this.y = Math.round(t.y + (t.h - r * this.c) / 2);
@@ -644,10 +644,10 @@ function It(e, t, i, o, s) {
   const n = Math.max(-0.35, Math.min(0.45, s.squash ?? 0)), r = o * (1 - n), l = o * (1 + n * 0.7);
   e.scale(s.ahead.x ? r : l, s.ahead.x ? l : r), e.lineJoin = e.lineCap = "round";
 }
-const Nt = (e, t, i = 1.5) => {
+const zt = (e, t, i = 1.5) => {
   e.strokeStyle = y.line, e.lineWidth = i / t, e.stroke();
 };
-function zt(e, t, i, o, s, n, r = !1) {
+function Nt(e, t, i, o, s, n, r = !1) {
   e.fillStyle = t;
   for (const l of [-1, 1])
     e.beginPath(), e.ellipse(l * s + i.x * 0.05, o + i.y * 0.04, n, r ? n * 0.2 : n, 0, 0, 7), e.fill();
@@ -671,9 +671,9 @@ function Le(e, t, i, o, s, n, r) {
     const S = e.createLinearGradient(0, w, 0, 0.5);
     S.addColorStop(0, d), S.addColorStop(0.35, f), S.addColorStop(1, u), e.fillStyle = r.lit ? y.light : S, e.fill(), i && (e.clip(), st(e, y.light, 0.85));
   }
-  e.restore(), pt(e, c, 0.05), Nt(e, n, Math.max(1.5, n * 0.045));
+  e.restore(), pt(e, c, 0.05), zt(e, n, Math.max(1.5, n * 0.045));
   const x = t === "winger", O = t === "flyhalf" ? -0.12 : x ? -0.09 : -0.16;
-  zt(e, w < O && !r.lit ? y.light : y.dark, r.ahead, O, x ? 0.115 : 0.14, x ? 0.052 : 0.06, r.shut), e.restore(), r.ball && Gt(e, t, o, s, n, r.ahead);
+  Nt(e, w < O && !r.lit ? y.light : y.dark, r.ahead, O, x ? 0.115 : 0.14, x ? 0.052 : 0.06, r.shut), e.restore(), r.ball && Gt(e, t, o, s, n, r.ahead);
 }
 const Ut = (e, t, i = 1) => _t(t)(e === "winger" ? 0.26 : 0.34, 0.16 * i), Te = (e) => [e ? -0.33 : 0.33, 0.1];
 function Gt(e, t, i, o, s, n, r = 1) {
@@ -708,7 +708,7 @@ function yt(e, t, i, o, s, n, r) {
     e.beginPath(), e.roundRect(w * l.x - x / 2, g - O / 2, x, O, S);
   }, k = (w, g = w) => {
     const x = e.createLinearGradient(0, -0.4, 0, 0.42);
-    x.addColorStop(0, w), x.addColorStop(1, g), e.fillStyle = r.lit ? y.light : x, e.fill(), Nt(e, n, f);
+    x.addColorStop(0, w), x.addColorStop(1, g), e.fillStyle = r.lit ? y.light : x, e.fill(), zt(e, n, f);
   };
   if (It(e, o, s, n, { ...r, ahead: l }), t === "bag") {
     u(0, 0, 0.5, 0.84, 0.09), k(h, c), e.fillStyle = y.light, e.globalAlpha *= 0.9;
@@ -722,9 +722,9 @@ function yt(e, t, i, o, s, n, r) {
     const w = 0.24 + a * 0.16;
     u(w, 0.2, 0.34, 0.14), k(y.light), u(w + 0.15, 0.1, 0.16, 0.34, 0.06), k(y.dark);
   }
-  t === "kicker" && (u(0.33, 0.29, 0.2, 0.08, 0.02), k(y.dark)), e.translate(-0.13 * l.x, 0), e.beginPath(), e.roundRect(-0.3, -0.3, 0.6, 0.6, 0.06), k(c, d), i && (e.save(), e.clip(), st(e, y.light, 0.85, 0.3 - f / n / 2), e.restore()), zt(e, r.lit ? y.dark : y.light, l, -0.1, 0.13, 0.058, r.shut), e.restore(), t === "kicker" && a < 1 && $(e, o + 0.33 * l.x * n, s + 0.1 * n, n, -Math.PI / 2, 0.95);
+  t === "kicker" && (u(0.33, 0.29, 0.2, 0.08, 0.02), k(y.dark)), e.translate(-0.13 * l.x, 0), e.beginPath(), e.roundRect(-0.3, -0.3, 0.6, 0.6, 0.06), k(c, d), i && (e.save(), e.clip(), st(e, y.light, 0.85, 0.3 - f / n / 2), e.restore()), Nt(e, r.lit ? y.dark : y.light, l, -0.1, 0.13, 0.058, r.shut), e.restore(), t === "kicker" && a < 1 && $(e, o + 0.33 * l.x * n, s + 0.1 * n, n, -Math.PI / 2, 0.95);
 }
-const kt = () => ({ kind: null, at: -1, by: "mouse", why: "", say: "", blocked: /* @__PURE__ */ new Set(), detour: null, sell: -1, built: -1 }), wt = 0.35, bt = 0.85, Be = 0.5, We = 0.38, mt = 350, xt = 150, J = 28, qe = [[0.5, 0.34], [0.04, 0.34]], G = () => new W(0, 420, 17), jt = [4, 5, 3, 6, 2, 7, 1, 8, 0, 9], Q = (e, t) => ({ x: e ? 22 + N / 2 : -N / 2, y: 1.05 + jt[t] * 1.1 }), B = (e, t, i) => ({ x: e.x + (t.x - e.x) * i, y: e.y + (t.y - e.y) * i });
+const kt = () => ({ kind: null, at: -1, by: "mouse", why: "", say: "", blocked: /* @__PURE__ */ new Set(), detour: null, sell: -1, built: -1 }), wt = 0.35, bt = 0.85, Be = 0.5, We = 0.38, mt = 350, xt = 150, J = 28, qe = [[0.5, 0.34], [0.04, 0.34]], G = () => new W(0, 420, 17), jt = [4, 5, 3, 6, 2, 7, 1, 8, 0, 9], Q = (e, t) => ({ x: e ? 22 + z / 2 : -z / 2, y: 1.05 + jt[t] * 1.1 }), B = (e, t, i) => ({ x: e.x + (t.x - e.x) * i, y: e.y + (t.y - e.y) * i });
 class ss {
   /** A dry scene has no splashes, so a page can hold many of them. */
   constructor(t, i, o = !1) {
@@ -954,7 +954,7 @@ class ss {
       this.banked(t);
       return;
     }
-    this.owed[t] += o, [{ x: t ? 22 + N / 2 : -N / 2, y: 0.2 }, ...Array.from({ length: n }, (l, a) => Q(t, a))].forEach((l, a) => {
+    this.owed[t] += o, [{ x: t ? 22 + z / 2 : -z / 2, y: 0.2 }, ...Array.from({ length: n }, (l, a) => Q(t, a))].forEach((l, a) => {
       const h = this.layout.at(l.x, l.y);
       this.flights.push({ what: "cheer", team: t, pod: 0, from: h, to: () => this.purse[t] ?? h, born: this.clock.now + 120 + a * 26, ms: 560 + a % 3 * 60, high: 0, done: a ? void 0 : () => {
         this.owed[t] = 0, this.banked(t);
@@ -1356,10 +1356,10 @@ function Ie(e, t, i) {
 function os(e, t) {
   if (e.phase === "over" || e.phase === "try" || --t.wait > 0) return [];
   t.wait = m(t.style.think);
-  const i = Ne(e, t);
+  const i = ze(e, t);
   return i ? Ie(e, t.team, i) : [];
 }
-function Ne(e, t) {
+function ze(e, t) {
   const { team: i, style: o, plan: s } = t, n = e.sides[i];
   if (s) {
     const l = tt(e, i, s.kind);
@@ -1398,7 +1398,7 @@ function Xt(e, t) {
   for (const r of e.pods) if (r.team === t) for (const l of r.runners) o(ot(e.steps[t], t, l.cell, r.lean), 2);
   return i;
 }
-function ze(e, t) {
+function Ne(e, t) {
   const i = e.defenders.filter((o) => o.team !== t && o.kind !== "bag");
   return Z.map((o) => {
     const s = new Set(Vt(e, t, o));
@@ -1406,7 +1406,7 @@ function ze(e, t) {
   });
 }
 function Ue(e, t) {
-  const i = ze(e, t.team).map((s, n) => s + t.style.middle * Math.abs(n - 5.5) * 0.4), o = Math.min(...i);
+  const i = Ne(e, t.team).map((s, n) => s + t.style.middle * Math.abs(n - 5.5) * 0.4), o = Math.min(...i);
   return $t(t, Z.filter((s) => i[s] <= o + 1));
 }
 const Mt = (e, t) => Z.reduce((i, o) => {
@@ -1496,7 +1496,7 @@ export {
   nt as order,
   ot as route,
   M as row,
-  ze as rows,
+  Ne as rows,
   ae as sell,
   oe as send,
   _ as start,
