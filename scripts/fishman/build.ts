@@ -1,0 +1,83 @@
+// Everything the two minigame articles and /games take from FISH MAN. The game has a repo of its own: check it out beside this
+// one as `fish-man`. Its rules and drawing code are copied as they are, so the pictures play the real game, and the numbers come
+// from fights between its fish and a computer player.
+// Run: node scripts/fishman/build.ts [fights at each setting]   (1,000 takes about ten seconds)
+//   -> src/lib/fishman/ and src/articles/fishing-minigame/data.json
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
+const GAME = "../fish-man/web/src", HERE = "src/lib/fishman";
+for (const file of ["rules/rng.ts", "rules/fishing.ts", "rules/bot.ts", "play/clock.ts", "draw/theme.ts", "draw/shapes.ts", "draw/surface.ts", "draw/liquid.ts", "draw/scene.ts"]) {
+  mkdirSync(dirname(`${HERE}/${file}`), { recursive: true });
+  writeFileSync(`${HERE}/${file}`, `// Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.\n${readFileSync(`${GAME}/${file}`, "utf8").replaceAll(".log.at(-1)!", ".log[s.log.length - 1]")}`);
+}
+
+// everything below runs on the copies the site ships
+const { EASIER, FISH, NORMAL, Reel, Session } = await import(`../../${HERE}/rules/fishing.ts`) as typeof import("../../src/lib/fishman/rules/fishing.ts");
+const { Rng } = await import(`../../${HERE}/rules/rng.ts`) as typeof import("../../src/lib/fishman/rules/rng.ts");
+const { Bot } = await import(`../../${HERE}/rules/bot.ts`) as typeof import("../../src/lib/fishman/rules/bot.ts");
+const { odds } = await import("../../src/components/fishman/odds.ts");
+// @ts-ignore a listing for the page, so it has no types
+const { fight } = await import("../../src/articles/fishing-minigame/fightStep.js");
+const { LATE } = await import("../../src/articles/fishing-minigame/facts.ts");
+
+// the article prints a fight of its own to copy, which has to go exactly as the game's does
+for (const kind of FISH) {
+  const reel = new Reel(kind, NORMAL, new Rng(7)), bot = new Bot(0.2), liquid = { low: 0, speed: 0, tall: reel.span }, mine = { height: 0, caught: NORMAL.startProgress };
+  for (let i = 0, how = ""; !how && i < 1e5; i++) {
+    const held = bot.reel(reel);
+    how = reel.step(1 / 60, held);
+    mine.height = reel.fish;
+    fight(liquid, mine, held, 1 / 60);
+    if (liquid.low !== reel.zone || (!how && mine.caught !== reel.progress)) throw new Error(`fightStep.js and the game part ways on step ${i} with the ${kind.name}`);
+  }
+}
+
+const FIGHTS = Number(process.argv[2]) || 1000;
+/** How late the computer player acts, in seconds, and which fish it plays. */
+const LATES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2], SHOWN = ["perch", "eel", "swordfish", "whale"];
+const kind = (id: string) => FISH.find((f) => f.id === id)!, pct = (v: number) => Math.round(v * 1000) / 10;
+const everyone = [NORMAL, EASIER].map((t) => SHOWN.map((id) => ({ id, name: kind(id).name, pts: LATES.map((late) => [late, pct(odds(kind(id), t, late, FIGHTS))]) })));
+
+/** A real trip of three casts for the picture about saving: the first one where the computer lands two different fish and loses one in between. */
+function trip() {
+  for (let seed = 1; seed < 1e5; seed++) {
+    const s = new Session({ ...NORMAL, casts: 3 }, new Rng(seed)), bot = new Bot(0.2), far = [0.4, 0.98, 0.7];
+    const out: { from: number; state: string }[] = [{ from: 0, state: "ready" }];
+    let t = 0;
+    for (; s.state !== "over" && t < 60; t += 1 / 60) if (s.step(1 / 60, bot.hold(s, far[s.log.length] ?? 0.4)).length && s.state !== out[out.length - 1].state) out.push({ from: Math.round(t * 100) / 100, state: s.state });
+    const [a, b, c] = s.log;
+    if (a?.fish && !b?.fish && c?.fish && b.why === "lost" && a.fish !== c.fish && c.fish.size > a.fish.size && t < 50) return { ends: Math.round(t * 100) / 100, states: out, log: s.log.map((e) => ({ fish: e.fish?.id ?? null, points: e.points })) };
+  }
+  throw new Error("no such trip");
+}
+/** The share of Moss Perch landed by someone who hooks one and never presses again, when no fish ever makes a dash. */
+function idle() {
+  let won = 0;
+  for (let seed = 1; seed <= FIGHTS; seed++) {
+    const reel = new Reel(kind("perch"), { ...NORMAL, restless: Infinity }, new Rng(seed));
+    let how = "";
+    for (let i = 0; !how && i < 3600; i++) how = reel.step(1 / 60, false);
+    won += Number(how === "caught");
+  }
+  return won / FIGHTS;
+}
+/** The furthest a fish ever looks for its next height, as a share of the depth. */
+function reach(id: string) {
+  const reel = new Reel(kind(id), { ...NORMAL, restless: Infinity }, new Rng(1));
+  let far = 0;
+  for (let i = 0; i < 1e5; i++) { const at = reel.fish, was = reel.target; reel.step(1 / 60, false); if (reel.target !== was) far = Math.max(far, Math.abs(reel.target - at)); }
+  return far;
+}
+// what the article says in words, so nothing else would notice a change
+const says: [string, boolean][] = [
+  ["the computer lands every Moss Perch on FISH MAN's own settings", odds(kind("perch"), NORMAL, LATE, 200) === 1],
+  ["without the dash, a player who hooks a Moss Perch and never presses again lands three in four", Math.abs(idle() - 0.75) < 0.04],
+  ["the easiest fish look up to 27% of the depth away", FISH.filter((f) => f.hard === 1).every((f) => Math.round(reach(f.id) * 100) === 27)],
+  ["a new liquid is { tall: 0.26 }, and a new fish is { height: 0.13, caught: 0.25 }", NORMAL.zoneSize === 0.26 && new Reel(kind("perch"), NORMAL, new Rng(1)).fish === 0.13 && NORMAL.startProgress === 0.25],
+  ["the fish dash once nobody has pressed for two seconds, and a result waits a second", NORMAL.restless === 2 && NORMAL.resultHold === 1],
+  ["up to three nibbles, and three quarters of a second to press", NORMAL.nibblesMax === 3 && NORMAL.hookWindow === 0.75],
+  ["on Easier the bite waits for ever, the liquid is taller and the fish is slower", EASIER.hookWindow === Infinity && EASIER.zoneSize > NORMAL.zoneSize && EASIER.fishSpeed < NORMAL.fishSpeed],
+];
+for (const [line, ok] of says) if (!ok) console.error("REWRITE:", line);
+writeFileSync("src/articles/fishing-minigame/data.json", `${JSON.stringify({ fights: FIGHTS, whale: Math.round(odds(kind("whale"), NORMAL, LATE, 200) * 100), everyone: { normal: everyone[0], easier: everyone[1] }, trip: trip() })}\n`);

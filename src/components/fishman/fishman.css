@@ -1,0 +1,76 @@
+/* the drawings on the pages about minigames: FISH MAN's own scene in a frame, one wide button and listings */
+.fm-lake { position: relative; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.fm-lake.play { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.fm-lake canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fm-go { min-width: 11rem; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* the states of a cast, in the order they come */
+.fm-states { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 20px 0 12px; list-style: none; font-size: .9375rem; }
+.fm-states li { position: relative; padding: 7px 12px; border: 1.5px solid var(--ink); border-radius: 2px; color: var(--mute); }
+.fm-states li + li::before { content: ""; position: absolute; right: 100%; top: 50%; width: 22px; border-top: 1.5px solid var(--ink); margin-right: 1.5px; }
+.fm-states .on { background: var(--ink); color: var(--bg); font-weight: 600; }
+@media (max-width: 410px) { .fm-lake ~ .sq-acts.mid .chip { min-width: 11rem; justify-content: center; } .fp-world.row .sq-acts.mid { flex-wrap: nowrap; } .fp-world.row .fm-lake ~ .sq-acts.mid .chip { min-width: 0; flex: 1; padding: 0 2px; } }
+@media (max-width: 760px) { .fm-go { min-width: 9.5rem; } .fm-states { gap: 8px; } .fm-states li + li::before { display: none; } }
+
+/* a fish as a small picture */
+.fm-fish { display: block; } .fm-fish path, .fm-fish circle { fill: #F2FBFE; stroke: var(--ink); stroke-width: 3.4px; stroke-linejoin: round; stroke-linecap: round; } .fm-fish .mark { fill: none; } .fm-fish circle { fill: var(--ink); stroke: none; }
+.chip.on .fm-fish path { stroke: var(--ink); }
+
+/* the lake beside its controls */
+.fm-side { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 28px; align-items: start; } .fm-side > * { min-width: 0; }
+.fm-side .slider { position: static; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 0; margin-bottom: 6px; } .fm-side .slider input { order: 1; flex: 1 0 100%; } .fm-side .slider b { min-width: 0; }
+.sq-acts.fm-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; } .sq-acts.fm-pick .chip { justify-content: center; padding: 0 3px; min-height: 48px; } .fm-pick .fm-fish { flex: 0 1 46px; min-width: 0; height: auto; }
+.fm-name { margin-bottom: 12px; font-size: .9375rem; color: var(--mute); } .fm-name b { color: var(--ink); font-weight: 600; margin-right: 8px; }
+.fm-key { margin-top: 8px; font-size: .8125rem; line-height: 1.4; color: var(--mute); }
+.fm-out { margin: 16px 0; font-size: .9375rem; line-height: 1.45; } .fm-out b { display: block; font-size: 2rem; line-height: 1.15; letter-spacing: -.03em; font-weight: 600; }
+@media (max-width: 900px) { .fm-side { display: block; } .fm-side > div:last-child { padding-top: 6px; } }
+/* on a phone the lake stays in view while its sliders move, where the screen has room for both */
+@media (min-width: 366px) and (max-width: 900px) and (min-height: 600px) {
+  .fm-side > div:first-child { position: sticky; top: 75px; z-index: 2; margin-inline: -3px; padding: 0 3px 12px; background: var(--bg); }   /* a little wider than the buttons that pass behind it */
+  .fm-side > div:last-child :is(button, input) { scroll-margin-top: 430px; }   /* so the keyboard never lands on a control behind the lake */
+}
+@media (min-width: 366px) and (max-width: 480px) and (min-height: 600px) { .fm-side > div:last-child :is(button, input) { scroll-margin-top: 340px; } }
+
+/* the reader's presses on a scale of time */
+.fm-strip { margin: 20px 0 8px; } .fm-strip + .slider { flex-wrap: wrap; justify-content: space-between; } .fm-strip + .slider input { order: 1; flex: 1 0 100%; } .fm-strip + .slider b { min-width: 0; } .fm-lane { fill: none; stroke: var(--ink); stroke-width: 1.5px; } .fm-open { fill: var(--or-2); stroke: var(--ink); stroke-width: 1.5px; }
+.sq-line.fm-lab { stroke-width: 1.5px; stroke-dasharray: 4 3; } .fm-dot { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5px; } .fm-dot.on { fill: var(--ink); }
+
+.fm-lake ~ .sq-acts.mid + .sq-say { margin-top: 18px; }
+/* room kept for one line of words, or for as many as they take on a phone */
+.sq-say.short { min-height: 1.5em; } @media (max-width: 760px) { .sq-say.short { min-height: 3em; } } @media (max-width: 370px) { .sq-say.short { min-height: 4.5em; } }
+ .fm-save + .slider { margin-top: 18px; }
+
+/* rows of choices over a chart */
+.sq-acts.fm-ways { gap: 8px; margin-bottom: 16px; } @media (max-width: 760px) { .sq-acts.fm-ways .chip { padding: 0 12px; } }
+
+.fm-ways [role="switch"] b, .fm-only b { margin-left: 8px; font-weight: 600; }
+/* how the button works is a setting, so it stands back from the button */
+.sq-acts .chip.fm-only { background: none; border-color: transparent; box-shadow: none; color: var(--mute); } .fm-only b { color: var(--ink); }
+
+/* a trip cut short */
+.fm-cast { fill: #C5D2D6; stroke: var(--ink); stroke-width: 1.5px; } .sq-svg .fm-n { fill: var(--ink); font-weight: 600; } .fm-side .chip[aria-disabled="true"] { opacity: .45; cursor: default; }
+.fm-later > .fm-cast, foreignObject.fm-later { opacity: .35; }
+.fm-plug { fill: none; stroke: var(--ste-secondary); stroke-width: 3px; }
+.fm-save { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; gap: 10px 24px; margin-top: 14px; }
+.fm-save dt { font-size: .8125rem; color: var(--mute); } .fm-save dd { font-size: 1.0625rem; font-weight: 600; min-height: 1.5em; }
+@media (max-width: 760px) { .fm-save { grid-template-columns: auto minmax(0, 1fr); } .fm-save.even { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 370px) { .fm-save:not(.even) > div:nth-child(2) dd { min-height: 3em; } }   /* room for two fish */
+
+/* two sliders side by side under a picture */
+.fm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 18px; } .fm-two .slider { position: static; padding: 0; } @media (max-width: 1000px) { .fm-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* the minigame opens over the world it belongs to, which stops behind it */
+.fp-world { position: relative; } .fp-world + .sq-say { margin-top: 18px; } .fp-in { position: absolute; inset: 0; } .fp-in::before { content: ""; position: absolute; inset: 0 0 auto; height: 300px; background: rgba(29, 36, 33, .45); border-radius: 4px; }
+.fp-in.under::before { display: none; } .fp-in.under .fm-lake { margin: 0; border-radius: 0 0 4px 4px; }
+.fp-in:not(.under) .fm-lake { margin: 15px 22px; } .fp-in .sq-acts.mid { margin-top: 0; padding-top: 18px; background: var(--bg); }
+@media (max-width: 760px) { .fp-in:not(.under) .fm-lake { margin: 15px 8px; } }
+.fp-in .fm-lake { background: var(--bg); } .fp-world > .sq-acts { transition: none; } .fp-under { visibility: hidden; }   /* with a fade, a button isn't there yet when the keyboard comes back to it */
+@media (prefers-reduced-motion: no-preference) { .fp-in .fm-lake { animation: fp-up .3s var(--out); } } @keyframes fp-up { from { transform: translateY(40px); opacity: 0; } }
+
+/* listings: on a phone each line wraps under itself, so its note is never off the edge */
+.code code > span { display: block; } @media (max-width: 760px) { .ar-body .code { white-space: pre-wrap; } .code code > span { padding-left: calc((var(--in) + 4) * 1ch); text-indent: calc((var(--in) + 4) * -1ch); } }
+
+/* the pictures on the two articles' cards: each part ends where it began */
+.fm-slosh { animation: fm-slosh 3.2s ease-in-out infinite; } @keyframes fm-slosh { 50% { transform: translateX(33px); } }
+.fm-drip { animation: fm-drip 3.2s ease-in infinite; } @keyframes fm-drip { 0%, 12% { transform: none; opacity: 1; } 30% { transform: translateY(78px); opacity: 1; } 31%, 88% { transform: translateY(-10px); opacity: 0; } 100% { opacity: 1; } }
+.fm-bob { animation: fm-bob 3.2s ease-in-out infinite; } @keyframes fm-bob { 30% { transform: translateY(-14px); } 65% { transform: translateY(8px); } }
