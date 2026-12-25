@@ -1,0 +1,36 @@
+import type { ReactNode } from "react";
+import Box from "../../components/Box";
+import { DEFENDERS, type DefenderId, RUNNERS, type RunnerId } from "../../components/scrum/game.js";
+import { Piece } from "../../components/scrum/Pitch";
+
+const DOES: [DefenderId, string][] = [
+  ["bag", "Fills a square, so runners have to go round it."],
+  ["tackler", "Grabs a runner next to it and wears its stamina down."],
+  ["punter", "Boots a runner next to it two squares back."],
+  ["kicker", "Kicks a ball up to three squares, and it takes stamina from everyone near where it lands."],
+];
+const PODS: [RunnerId, string][] = [
+  ["winger", "Wingers"],
+  ["forward", "Forwards"],
+  ["flyhalf", "Fly-halves"],
+  ["number8", "Number 8s"],
+];
+const Named = ({ art, name }: { art: ReactNode; name: string }) => <th scope="row"><span className="sc-made">{art}<b>{name}</b></span></th>;
+
+export const Defence = () => (
+  <Box title="What each defender costs and does">
+    <table className="sc-pairs sc-units">
+      <thead><tr><th scope="col">Defender</th><th scope="col">Price, cheers</th><th scope="col">What it does</th></tr></thead>
+      <tbody>{DOES.map(([kind, does]) => <tr key={kind}><Named art={<Piece kind={kind} size={44} />} name={DEFENDERS[kind].name} /><td>{DEFENDERS[kind].cost}</td><td>{does}</td></tr>)}</tbody>
+    </table>
+  </Box>
+);
+
+export const Attack = () => (
+  <Box title="Price, speed and stamina of each kind of runner">
+    <table className="sc-pairs sc-units four">
+      <thead><tr><th scope="col">Runners</th><th scope="col">Price, cheers a pod</th><th scope="col">Speed, squares a second</th><th scope="col">Stamina a runner</th></tr></thead>
+      <tbody>{PODS.map(([kind, name]) => <tr key={kind}><Named art={<Piece kind={kind} size={44} />} name={name} /><td>{RUNNERS[kind].cost}</td><td>{RUNNERS[kind].speed}</td><td>{RUNNERS[kind].stamina}</td></tr>)}</tbody>
+    </table>
+  </Box>
+);

@@ -13,7 +13,7 @@ const ADDS: [name: string, say: string][] = [
   ["Stamina", "The liquid in a runner is the stamina it has left."],
   ["Balls", "The white ovals are balls, and every pod has one."],
   ["Routes", "Each team's next pod starts at the square with a ball on it. Red's takes the dashed line and navy's the dotted one."],
-  ["Everything", "The faces at each end are the fans who pay each team, and three tacklers have hold of a runner."],
+  ["Everything", "Red is the home team and navy, with white stripes, is away. Solid players defend, glass ones run, and the white ovals are balls."],
 ];
 
 /** The match as it stood, with everybody on the pitch or with nobody. */
@@ -32,9 +32,9 @@ function scene(all: boolean): Match {
 const FULL = scene(true), BARE = scene(false);
 
 export function Moment() {
-  const [box, { w }] = useSize<HTMLDivElement>(), step = useRef(0), [n, setN] = useState(0);
+  const [box, { w }] = useSize<HTMLDivElement>(), step = useRef(5), [n, setN] = useState(5);
   const [show] = useState(() => {
-    const s = new Show(BARE, false, (o) => { o.way = (_, t) => (step.current > 3 ? route(FULL.steps[t], t, cell(start(t), FULL.sides[t].row)) : []); });
+    const s = new Show(FULL, false, (o) => { o.way = (_, t) => (step.current > 3 ? route(FULL.steps[t], t, cell(start(t), FULL.sides[t].row)) : []); });
     s.over = (ctx, L) => {
       if (step.current > 4) return;
       const { c } = L, size = c * 0.66;
@@ -69,9 +69,9 @@ export function Moment() {
       <div className="sq-acts mid top sc-steps">
         {ADDS.map(([name], i) => <button key={name} type="button" className={n === i ? "chip on" : "chip"} aria-pressed={n === i} onClick={() => pick(i)}>{name}</button>)}
       </div>
-      <p className="sq-say" aria-live="polite" aria-atomic="true">{ADDS[n][1]}</p>
+      <p className="sq-say" aria-live="polite" aria-atomic="true">{ADDS[n][1]}{up && n > 4 && " The pitch stands on its end here, with red at the bottom."}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={frame} />}</div>
-      <p className="sr-only">The pitch has {players} players and {bags} tackle bags on it, and at first they are all plain squares, in red or in navy with white stripes. Then each gets the shape of its job, solid for a defender and glass for a runner. Then come the runners' stamina as liquid, the balls, both teams' routes, and last the fans at each end.</p>
+      <p className="sr-only">The pitch has {players} players and {bags} tackle bags on it, with each team's fans behind its try line. The buttons build it up from plain squares, in red or in navy with white stripes. Then each gets the shape of its job, solid for a defender and glass for a runner. Then come the runners' stamina as liquid, the balls and both teams' routes.</p>
     </Box>
   );
 }

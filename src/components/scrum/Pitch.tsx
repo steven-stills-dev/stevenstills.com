@@ -163,20 +163,20 @@ export function Pitch({ show, frame, whole, children }: { show: Show; frame: Fra
 
 const WAYS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 /** The squares home can build on, as buttons over a pitch that lies down. One of them takes the Tab key and the arrow keys move between them. */
-export function Ground({ c, what, taken, pick }: { c: number; what: string; taken: (at: number) => boolean; pick: (at: number) => void }) {
-  const [at, setAt] = useState<[x: number, y: number]>([4, 5]), box = useRef<HTMLDivElement>(null);
+export function Ground({ c, wide = ZONE, high = ROWS, what, taken, pick }: { c: number; wide?: number; high?: number; what: string; taken: (at: number) => boolean; pick: (at: number) => void }) {
+  const [at, setAt] = useState<[x: number, y: number]>([4, Math.floor(high / 2) - 1]), box = useRef<HTMLDivElement>(null);
   const key = (e: KeyboardEvent) => {
     const way = WAYS[e.key];
     if (!way || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
-    const x = Math.max(1, Math.min(ZONE, at[0] + way[0])), y = Math.max(0, Math.min(ROWS - 1, at[1] + way[1]));
+    const x = Math.max(1, Math.min(wide, at[0] + way[0])), y = Math.max(0, Math.min(high - 1, at[1] + way[1]));
     setAt([x, y]);
-    box.current!.querySelectorAll("button")[y * ZONE + x - 1].focus();
+    box.current!.querySelectorAll("button")[y * wide + x - 1].focus();
   };
   return (
-    <div ref={box} className="sc-ground" role="group" aria-label={`Red's half, ${ROWS} rows by ${ZONE} columns. Each square is a button that puts ${what} up or takes it down. Arrow keys move between squares.`} onKeyDown={key} style={{ left: c, width: ZONE * c, height: ROWS * c }}>
-      {Array.from({ length: ZONE * ROWS }, (_, i) => {
-        const x = (i % ZONE) + 1, y = Math.floor(i / ZONE);
+    <div ref={box} className="sc-ground" role="group" aria-label={`Red's half, ${high} rows by ${wide} columns. Each square is a button that puts ${what} up or takes it down. Arrow keys move between squares.`} onKeyDown={key} style={{ left: c, width: wide * c, height: high * c, gridTemplateColumns: `repeat(${wide}, minmax(0, 1fr))` }}>
+      {Array.from({ length: wide * high }, (_, i) => {
+        const x = (i % wide) + 1, y = Math.floor(i / wide);
         return <button key={i} type="button" tabIndex={at[0] === x && at[1] === y ? 0 : -1} aria-pressed={taken(cell(x, y))} aria-label={`Row ${y + 1}, column ${x}`} onClick={() => { setAt([x, y]); pick(cell(x, y)); }} />;
       })}
     </div>

@@ -137,5 +137,5 @@ async function main() {
   writeFileSync(`${site}src/articles/double-ended-tower-defence/data.json`, JSON.stringify(data, null, 1).replace(/([[{])\s+([^[\]{}]+?)\s+([\]}])/g, (_, a: string, l: string, b: string) => `${a} ${l.replace(/\s*\n\s*/g, " ")} ${b}`) + "\n");
   console.log(JSON.stringify({ ...data, moment: moment.tick }));
   // the article says these in words
-  if (data.swap.game !== data.matches || data.swap.sameOrder || data.beat.packSunday !== 100) console.log("REWRITE the swap test under 'How to make both ends fair', or the article's last line");
+  if (data.swap.game !== data.matches || data.swap.sameOrder || data.beat.packSunday !== 100) console.log("REWRITE the swap test under 'Making both ends fair', or the article's last line");
 }

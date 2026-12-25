@@ -42,6 +42,11 @@
 @media (max-width: 760px) { .sc-pairs { font-size: .9375rem; } .sc-pairs td { padding-right: 10px; } .sc-made { flex-direction: column; align-items: flex-start; gap: 6px; } }
 .sc-means { margin-top: 12px; text-align: center; font-size: .9375rem; } .sc-means em { font-style: normal; } .sc-means span { display: inline-block; margin-left: 12px; } .sc-means b { font-weight: 600; } .sc-means .on b { box-shadow: 0 2px 0 var(--ste-secondary); }
 
+/* the two tables of players */
+.sc-units td, .sc-units.sc-pairs tbody th { width: auto; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); font-size: inherit; color: var(--ink); vertical-align: middle; } .sc-units thead th { vertical-align: bottom; }
+.sc-units .sc-made { grid-template-columns: 56px 1fr; }
+@media (max-width: 760px) { .sc-units.four { font-size: .875rem; } .sc-units.four th, .sc-units.four td, .sc-units.four.sc-pairs tbody th { padding-right: 8px; } .sc-units.four thead th { font-size: .75rem; } }
+
 /* the picture on the card: they push, neither gives way, and they end where they began */
 .sc-m-push { animation: sc-push 3.2s ease-in-out infinite; } .sc-m-rock { animation: sc-rock 3.2s ease-in-out infinite; }
 @keyframes sc-push { 0%, 12%, 88%, 100% { transform: none; } 24% { transform: translateX(9px); } 40% { transform: translateX(-7px); } 54% { transform: translateX(6px); } 68% { transform: translateX(-4px); } 78% { transform: translateX(2px); } }
