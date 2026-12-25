@@ -9,4 +9,4 @@
 .mp-sheet svg { display: block; overflow: visible; }
 .mp-sheet text.on { fill: var(--ink); font-weight: 500; } .mp-sheet text.now { font-weight: 700; }
 @media (max-width: 900px) { .mp-pair { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .mp-ctl { position: sticky; top: 75px; z-index: 2; padding: 8px 0; background: var(--bg); } .mp-ctl .slider { position: static; padding: 0; } .mp-chips { width: 100%; } .mp-chips .chip { flex: 1; justify-content: center; } }
+@media (max-width: 760px) { .mp-ctl { position: sticky; top: var(--under-nav); z-index: 2; padding: 8px 0; background: var(--bg); } .mp-ctl .slider { position: static; padding: 0; } .mp-chips { width: 100%; } .mp-chips .chip { flex: 1; justify-content: center; } }

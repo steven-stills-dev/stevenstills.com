@@ -21,7 +21,7 @@
 /* phones: the year slider keeps its own line and stays in view while the panels under it move */
 @media (max-width: 760px) {
   .bc-bar { display: contents; } .bc-modes { margin: 4px 0 16px; }
-  .bc-controls { flex: none; position: sticky; top: 75px; z-index: 2; padding: 8px 0; background: var(--bg); }
+  .bc-controls { flex: none; position: sticky; top: var(--under-nav); z-index: 2; padding: 8px 0; background: var(--bg); }
 }
 /* what the days look like, beside what they did year by year */
 .bc-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; } .bc-pair > * { min-width: 0; }
