@@ -19,11 +19,11 @@ const BAIT = 8, END = Math.ceil(ends);
 export default function Saving() {
   const [box, { w }] = useSize<HTMLDivElement>(), [at, setAt] = useState(30), [each, setEach] = useState(true);
   // the plug stands over the slider's thumb, which is 16 pixels wide
-  const X = (t: number) => 8 + (t / END) * (w - 16), over = at >= ends, mid = Math.max(66, Math.min(w - 66, X(at)));
+  const X = (t: number) => 8 + (t / END) * (w - 16), over = at >= ends, mid = Math.max(92, Math.min(w - 92, X(at)));
   const kept = each || over ? CASTS.filter((c) => at >= c.done) : [], spent = each ? CASTS.filter((c) => at >= c.from).length : over ? CASTS.length : 0;
   const fish = kept.flatMap((c) => (c.fish ? [c] : [])), gone = CASTS.filter((c) => c.fish && at >= c.done && !kept.includes(c)), points = fish.reduce((a, c) => a + c.points, 0);
   return (
-    <Box title="What is saved, by when the plug is pulled" sub="seconds">
+    <Box title="Saving each fish as it's caught">
       <div className="sq-acts fm-ways">{["Save at every step", "Save once, at the end"].map((name, i) => <button type="button" key={name} className={each === !i ? "chip on" : "chip"} aria-pressed={each === !i} onClick={() => setEach(!i)}>{name}</button>)}</div>
       <div ref={box}>
         {w > 0 && (
@@ -36,10 +36,10 @@ export default function Saving() {
               </g>
             ))}
             <path className="sq-line" d={`M0 102H${w}`} />
-            {[0, 10, 20, 30].map((t) => Math.abs(X(t) - mid) > 78 && <text key={t} x={X(t)} y={124} textAnchor={t ? "middle" : "start"} dx={t ? 0 : -8}>{t}</text>)}
+            {[0, 10, 20, 30].map((t) => Math.abs(X(t) - mid) > 104 && <text key={t} x={X(t)} y={124} textAnchor={t ? "middle" : "start"} dx={t ? 0 : -8}>{t}</text>)}
             {/* the plug's own time takes the place of any number it would cover */}
             <path className="fm-plug" d={`M${X(at)} 52V108`} />
-            <text className="fm-n" x={mid} y={124} textAnchor="middle">{`Plug pulled at ${fmt(at, 1)}`}</text>
+            <text className="fm-n" x={mid} y={124} textAnchor="middle">{`Plug pulled at ${fmt(at, 1)} seconds`}</text>
           </svg>
         )}
       </div>

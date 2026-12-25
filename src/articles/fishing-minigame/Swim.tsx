@@ -32,7 +32,7 @@ export default function Swim() {
   const fish = useMemo(() => made(way, hard), [way, hard]), run = useMemo(() => watch(fish, seed), [fish, seed]);
   const won = useMemo(() => Math.round(odds(fish, NORMAL, LATE, FIGHTS) * 100), [fish]);
   return (
-    <Box title="Height of the fish over eight seconds of a fight" sub="%">
+    <Box title="Making a fish drift, dart, float or sink">
       <div className="sq-acts fm-ways">{WAYS.map(([id, name]) => <button type="button" key={id} className={id === way ? "chip on" : "chip"} aria-pressed={id === way} onClick={() => setWay(id)}>{name}</button>)}</div>
       <Slider label="Difficulty" min={1} max={5} value={hard} onChange={setHard} unit="of 5" />
       <Quant h={340} x={{ min: 0, max: LONG, step: 1, minor: 2, title: "Time in the fight, seconds", unit: "seconds", digits: 1 }}

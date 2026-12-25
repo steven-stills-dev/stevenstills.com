@@ -1,8 +1,9 @@
 // Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.
 import { Clock, Spring, back, inOut, into, out } from "../play/clock.ts";
 import { FISH, type Ev, type Fish, type Session } from "../rules/fishing.ts";
+import { Angler } from "./angler.ts";
 import { Liquid, type Ball, type Slab } from "./liquid.ts";
-import { ANGLER, SHAPES } from "./shapes.ts";
+import { SHAPES } from "./shapes.ts";
 import { Surface } from "./surface.ts";
 import { theme } from "./theme.ts";
 
@@ -20,10 +21,14 @@ export interface Place {
   near: number; far: number; net: number;
 }
 
+/** From the water to the tip of his rod at the top of a swing, in his own size. */
+const SWING = 4.2;
 export function lay(w: number, h: number, box: { x: number; y: number; w: number; h: number }): Place {
   const tall = box.h > box.w * 1.1, end = box.y + box.h;
-  const u = Math.max(34, Math.min(108, box.w * (tall ? 0.138 : 0.125), box.h * 0.142));
-  const level = box.y + Math.max(box.h * (tall ? 0.36 : 0.42), u * 3);
+  // the rod never leaves the screen, and it keeps clear of the site's header or, on a phone, of the casts over his head
+  const lid = Math.max(0, box.y - (tall && w <= 760 ? 14 : 70)), sky = box.y + box.h * (tall ? 0.38 : 0.47) - lid;
+  const u = Math.max(34, Math.min(108, box.w * (tall ? 0.138 : 0.125), box.h * 0.142, sky / SWING));
+  const level = Math.max(box.y + box.h * (tall ? 0.36 : 0.42), box.y + u * 3, lid + u * SWING);
   const step = Math.max(7, Math.min(22, (end - level) * 0.055));
   const jetty = box.x + Math.max(box.w * 0.2, u * 1.78);
   return {
@@ -34,16 +39,19 @@ export function lay(w: number, h: number, box: { x: number; y: number; w: number
 
 interface Drop { x: number; y: number; vx: number; vy: number; r: number; water: boolean }
 /** One of the shapes that swim in the lake until they are hooked. Height is 0 at the bed and 1 at the top. */
-interface Swimmer { kind: Fish; x: number; v: number; /** The height it keeps to. */ lane: number; dir: number; turn: number; speed: number; phase: number }
-interface Stamp { text: string; sub: string; x: number; y: number; age: number; life: number; size: number }
+interface Swimmer { kind: Fish; x: number; v: number; /** The height it keeps to. */ lane: number; dir: number; turn: number; speed: number; phase: number; /** How far it is through a stroke of its tail. */ stroke: number }
+/** The one word the lake says, over the place it is about. */
+interface Word { text: "Hooked" | "Missed" | "And away!"; x: number; age: number }
+/** How long it stays, in milliseconds. */
+const SAID = 1100;
 
 /** What the picture needs of the reel, part of the way between two steps of the rules. */
 interface Fight { zone: number; fish: number; progress: number; span: number; inside: boolean; speed: number; kind: Fish }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const cache = new Map<string, Path2D>();
-const path = (d: string) => { let p = cache.get(d); if (!p) cache.set(d, (p = new Path2D(d))); return p; };
+/** How long he keeps hold of a fish while he throws it back, as a share of its flight. */
+const THROW = 0.39;
 /** Pull of the earth on a drop of water, in pixels a second each second. */
 const FALL = 1500;
 
@@ -60,20 +68,13 @@ export class Scene {
   private time = 0;
   private drops: Drop[] = [];
   private beads: number[] = [];
-  private stamps: Stamp[] = [];
+  private word: Word | null = null;
   private swimmers: Swimmer[];
   private trauma = 0;
 
-  // the angler
-  private lean = new Spring(0, 190, 15);
-  private squash = new Spring(1, 340, 15);
-  private hop = new Spring(0, 260, 17);
-  private rod = new Spring(0.95, 150, 14);
-  private bend = new Spring(0, 260, 13);
-  private hat = new Spring(0, 300, 11);
+  /** The fisherman. */
+  man = new Angler();
   private swing = new Spring(0, 60, 3.2);
-  private blink = 2;
-  private gaze: At = { x: 1, y: 0 };
 
   // the float, the fish on the hook and the liquid round it
   private float: At = { x: 0, y: 0 };
@@ -96,6 +97,8 @@ export class Scene {
   private last: Slab | null = null;
   private before: Fight | null = null;
   private dripped = 0;
+  /** Where the tip of the rod was when the float last hung from it. */
+  private hung = 0;
 
   constructor(canvas: HTMLCanvasElement, look: Look) {
     this.canvas = canvas;
@@ -103,7 +106,7 @@ export class Scene {
     this.look = look;
     // each keeps to a height of its own, so their shapes stay apart
     const lanes = [0.06, 0.38, 0.66, 0.94, 0.14, 0.46, 0.8, 0.28, 0.93, 0.63];
-    this.swimmers = FISH.map((kind, i) => ({ kind, x: -1, v: lanes[i], lane: lanes[i], dir: i % 2 ? 1 : -1, turn: 1, speed: 0.14 + (i % 3) * 0.06, phase: i * 1.7 }));
+    this.swimmers = FISH.map((kind, i) => ({ kind, x: -1, v: lanes[i], lane: lanes[i], dir: i % 2 ? 1 : -1, turn: 1, speed: 0.14 + (i % 3) * 0.06, phase: i * 1.7, stroke: i }));
   }
 
   resize(w: number, h: number, box: { x: number; y: number; w: number; h: number }): void {
@@ -111,6 +114,7 @@ export class Scene {
     this.canvas.width = Math.round(w * this.scale);
     this.canvas.height = Math.round(h * this.scale);
     this.place = lay(w, h, box);
+    this.man.stand(this.place);
     this.liquid.resize(w, h, this.scale);
     this.surface.resize(w);
     for (const s of this.swimmers) { const [a, b] = this.range(s.kind.size); s.x = s.x < 0 ? mix(a, b, (s.phase * 0.61) % 1) : clamp(s.x, a, b); }
@@ -155,14 +159,13 @@ export class Scene {
     this.time += dt;
     this.trauma = Math.max(0, this.trauma - dt * 1.9);
     this.pose(s);
-    for (const p of [this.lean, this.squash, this.hop, this.rod, this.bend, this.hat, this.swing, this.dip, this.mark, this.fill, this.pour, this.turned, this.tilt, this.jelly]) p.step(ms);
+    this.man.step(ms, s, this.down, calm);
+    for (const p of [this.swing, this.dip, this.mark, this.fill, this.pour, this.turned, this.tilt, this.jelly]) p.step(ms);
     for (const b of this.trail) b.r -= dt * u * 0.13;
     this.trail = this.trail.filter((b) => b.r > 0.8);
     this.surface.swell = calm ? 0 : u * 0.026;
     this.surface.step(ms);
-    this.blink = this.blink < -0.12 ? 2 + ((this.time * 7.3) % 3) : this.blink - dt;
-    for (const st of this.stamps) st.age += ms;
-    this.stamps = this.stamps.filter((st) => st.age < st.life);
+    if (this.word && (this.word.age += ms) > SAID) this.word = null;
     for (const d of this.drops) {
       d.vy += FALL * dt;
       d.x += d.vx * dt;
@@ -173,10 +176,14 @@ export class Scene {
     this.beads = this.beads.map((t) => t + dt * 1.9).filter((t) => t < 1);
     if (this.flight) this.flight.t += dt;
     if (this.prize) {
-      const p = this.prize, over = p.home ? p.t >= 1 : this.held(p).y > this.place.level;
-      p.t += dt / 0.6;
-      // the bigger the fish, the harder it comes down on the hat
-      if (!p.home && !calm && p.t >= 1 && p.t - dt / 0.6 < 1) { const m = p.kind.size / 3; this.squash.kick(-3 - m * 5); this.hat.kick(-2 - m * 5); this.shake(0.12 + m * 0.35); }
+      // a throw is quicker than a haul
+      const p = this.prize, over = p.home ? p.t >= 1 : this.held(p).y > this.place.level, on = dt / (p.home ? 0.42 : 0.6);
+      p.t += on;
+      // it stays in his hands until they have swung it round
+      if (p.home && p.t < 0) p.from = this.above(p.kind, this.way(p));
+      if (p.home && p.t >= 0 && p.t - on < 0) this.word = { text: "And away!", x: this.home(p.kind), age: 0 };
+      // the bigger the fish, the harder it comes down
+      if (!p.home && !calm && p.t >= 1 && p.t - on < 1) { const m = p.kind.size / 3; this.man.catch(m); this.shake(0.12 + m * 0.35); }
       // it breaks the surface on the way out, and again on the way home
       if (!p.home && p.wet && !over) { p.wet = false; this.splash(this.held(p).x, 0.5 + (p.kind.size / 3) * 0.4); }
       if (over && p.home) { this.splash(this.held(p).x, 0.45); this.prize = null; }
@@ -186,29 +193,18 @@ export class Scene {
     return ms;
   }
 
-  /** Where each spring heads in each state. The angler's body tells you what is going on before any words do. */
+  /** Where each spring heads in each state. */
   private pose(s: Session): void {
-    const { lean, squash, rod, bend, hop, hat } = this, r = s.reel;
-    [lean.to, squash.to, rod.to, bend.to, hop.to, hat.to] = [0, 1, 0.95, 0, 0, 0];
+    const r = s.reel;
     this.pour.to = 0;
-    if (s.state === "charge") [lean.to, squash.to, rod.to, bend.to] = [-0.06 - s.power * 0.16, 1 - s.power * 0.17, 1.1 + s.power * 0.6, -0.1 - s.power * 0.35];
-    if (s.state === "fly") [lean.to, rod.to] = [0.1, 0.6];
-    if (s.state === "wait") [rod.to, bend.to] = [0.8, 0.05];
-    if (s.state === "bite") [rod.to, bend.to, lean.to] = [0.72, 0.55, 0.07];
     if (s.state === "reel" && r) {
-      const pull = this.down ? 1 : 0;
-      [lean.to, rod.to, squash.to] = [-0.06 - pull * 0.17, r.inside ? 0.85 + pull * 0.42 : 0.72 + pull * 0.24, 1 - pull * 0.05];
-      bend.to = r.inside ? 0.32 + r.kind.size * 0.14 + pull * 0.3 : 0.16;
       this.pour.to = this.dive > 0.35 ? 1 : 0;
       this.fill.to = r.inside ? 1 : 0.08;
       this.turned.to = r.inside ? 1 : -1;
       // it noses the way it is going, which is the one hint of where it will be
       this.tilt.to = clamp(r.fishV * 0.5, -0.24, 0.24) / (1 + r.kind.size * 0.3);
     }
-    if (s.state === "caught") [rod.to, hat.to, squash.to] = [1.35, 0.08, this.prize && this.prize.t >= 1 ? 1 - this.prize.kind.size * 0.047 : 1];
-    if (s.state === "lost") [squash.to, rod.to, hat.to, lean.to] = [0.84, 0.55, -0.1, 0.05];
-    this.dip.to = s.state === "bite" ? 1 : 0;
-    this.mark.to = s.state === "bite" ? 1 : 0;
+    this.dip.to = this.mark.to = s.state === "bite" ? 1 : 0;
   }
   /** Is the button down? The game says so on each step. */
   down = false;
@@ -217,6 +213,8 @@ export class Scene {
   private swim(dt: number, s: Session): void {
     for (const f of this.swimmers) {
       f.phase += dt * 2;
+      // the bigger it is, the slower it swims, and one on the hook swims for its life
+      f.stroke += dt * (9 - f.kind.size * 1.6) * (f.kind === s.kind && (s.state === "reel" || s.state === "caught") ? 1.9 : 1);
       const [a, b] = this.range(f.kind.size), mine = f.kind === s.kind;
       if (mine && (s.state === "wait" || s.state === "bite")) {
         // it eases in, hangs back, and darts at the float on each nibble
@@ -241,20 +239,18 @@ export class Scene {
   /** Answer something the rules just said. The louder the moment, the bigger the answer. */
   on(ev: Ev, s: Session): void {
     const { u, level } = this.place, { calm } = this.look, x = this.float.x;
-    if (ev === "ready" && this.prize) this.prize = { kind: this.prize.kind, from: this.above(this.prize.kind), t: 0, home: true, wet: false };
-    if (ev === "ready" || ev === "early") this.flight = { from: { ...this.float }, to: { x: 0, y: 0 }, t: 0, off: 0 };
-    if (ev === "early") { this.splash(x, 0.12); this.bend.kick(4); }
+    this.man.on(ev, s, calm);
+    if (ev === "hooked" || ev === "missed" || ev === "early" || ev === "lost") this.word = { text: ev === "hooked" ? "Hooked" : "Missed", x: ev === "lost" ? this.place.w : x, age: 0 };
+    // the next swing clears it away
+    if (ev === "charge" && this.word && !this.prize) this.word.age = Math.max(this.word.age, SAID - 160);
+    if (ev === "ready" && this.prize) this.prize = { kind: this.prize.kind, from: this.above(this.prize.kind), t: -THROW, home: true, wet: false };
+    if (ev === "early" || (ev === "ready" && s.last?.why === "missed")) this.flight = { from: { ...this.float }, to: { x: 0, y: 0 }, t: 0, off: 0 };
+    if (ev === "early") this.splash(x, 0.12);
     if (ev === "charge") this.flight = null;
-    if (ev === "cast") {
-      this.flight = { from: { ...this.float }, to: { x: this.reach(s.power), y: level }, t: 0, off: 0 };
-      this.lean.kick(calm ? 0 : 3 + s.power * 3);
-      this.squash.kick(calm ? 0 : 3 + s.power * 3);
-      this.bend.kick(-6);
-      this.hat.kick(calm ? 0 : -3 * s.power);
-    }
+    if (ev === "cast") this.flight = { from: { ...this.float }, to: { x: this.reach(s.power), y: level }, t: 0, off: 0 };
     if (ev === "land") { this.flight = null; this.splash(this.reach(s.power), 0.22 + s.power * 0.16); }
-    if (ev === "nibble") { this.dip.kick(9); this.bend.kick(2.2); this.surface.poke(x, 70, u * 0.3); }
-    if (ev === "bite") { this.splash(x, 0.3); this.squash.kick(calm ? 0 : 4); this.hat.kick(calm ? 0 : 4); }
+    if (ev === "nibble") { this.dip.kick(9); this.surface.poke(x, 70, u * 0.3); }
+    if (ev === "bite") this.splash(x, 0.3);
     if (ev === "hooked") {
       this.hooked = { x, y: level + u * 0.5 };
       this.dive = 0;
@@ -265,21 +261,16 @@ export class Scene {
       this.shake(0.4);
       this.clock.freeze(calm ? 0 : 70);
     }
-    if (ev === "missed") { this.stamp("Missed", "It took the bait", x, level - u * 1.1); this.splash(x, 0.2); }
-    if (ev === "lost") { this.stamp("Got away", "It slipped out of the liquid", this.place.w - u * 1.9, level - u * 1.1); this.bend.kick(-7); this.splash(this.place.w - u * 0.7, 0.35); }
+    if (ev === "missed") this.splash(x, 0.2);
+    if (ev === "lost") this.splash(this.place.w - u * 0.7, 0.35);
     if (ev === "caught") {
       const f = s.kind!, weight = f.size / 3;
       this.prize = { kind: f, from: { x: this.out(1, this.size(f).w / 2 + u * 0.24), y: this.deep(s.reel!.fish, this.size(f).h) }, t: 0, home: false, wet: true };
       if (!calm) this.burst(f.size);
       this.shake(0.35 + weight * 0.5);
       this.clock.freeze(calm ? 0 : 50 + weight * 90);
-      if (!calm) { this.hop.kick(5 + weight * 2); this.squash.kick(4); }
       this.beads = [];
     }
-  }
-
-  stamp(text: string, sub: string, x: number, y: number, size = 30, life = 1500): void {
-    this.stamps.push({ text, sub, x, y, age: 0, life, size: size * Math.max(0.72, this.place.u / 98) });
   }
 
   private shake(t: number): void {
@@ -318,28 +309,36 @@ export class Scene {
     c.translate(shake * Math.sin(this.time * 71), shake * Math.sin(this.time * 53 + 1) * 0.7);
     c.lineJoin = c.lineCap = "round";
 
-    const body = this.stance(), hand = body.transformPoint({ x: 48, y: -20 });
-    const rod = this.bow(hand), fight = this.fight(s, part);
-    this.bob(s, rod.tip, part);
+    const { tip } = this.man.rod(), fight = this.fight(s, part);
+    this.bob(s, tip, part);
     const balls: Ball[] = this.drops.map((d) => ({ x: d.x, y: d.y, r: d.r, water: d.water })), slabs: Slab[] = [];
     if (s.state === "charge") this.meter(s, balls);
-    const caught = fight && this.zone(fight, slabs, balls, rod.tip);
+    const caught = fight && this.zone(fight, slabs, balls, tip);
     this.liquid.paint(c, balls, slabs, this.surface, P.level, P.bed + P.step * 3, lw);
     // a shake must not show the sky past the ends of the lake
     if (shake) { c.fillStyle = theme.water; c.fillRect(-20, P.level + 4, 21, P.h); c.fillRect(P.w - 1, P.level + 4, 21, P.h); }
 
     this.shadows(s, slabs[0]);
     this.land(lw);
-    this.angler(body, s, lw);
-    this.tackle(s, rod, hand, caught, lw);
+    // a fish is in front of the rod, and his hands are in front of the fish until it leaves them
+    const prize = this.prize, away = prize?.home && prize.t > 0, behind = this.man.parked && prize?.home;
+    if (this.man.parked) this.man.pole(c, lw);
+    if (behind) this.tackle(s, tip, caught, lw);
+    if (!away) this.flying(lw);
+    if (this.word?.text === "And away!") this.say(this.word, lw);
+    const look = s.state === "caught" ? { x: this.man.palms().x + 9, y: P.top - P.u } : prize?.home ? this.held(prize) : caught ?? this.float;
+    const [along, , wide] = prize ? this.grip(prize.kind) : [0, 0, 0];
+    // a big fish near the edge of a small screen is held to one side
+    this.man.draw(c, s, look, lw, wide, prize ? clamp(this.above(prize.kind, this.way(prize)).x + along * this.way(prize) - this.man.palms().x, 0, P.u * 0.25) : 0);
+    if (!behind) this.tackle(s, tip, caught, lw);
+    if (away) this.flying(lw);
     if (caught) this.fish(fight.kind, caught.x, caught.y, this.turned.x, this.tilt.x, 1, lw);
-    this.flying(lw);
     this.signs(s, lw);
   }
 
   private put(d: string, m: DOMMatrix, fill: string, lw: number, line = theme.line): void {
     const p = new Path2D(), { ctx: c } = this;
-    p.addPath(path(d), m);
+    p.addPath(new Path2D(d), m);
     if (fill) { c.fillStyle = fill; c.fill(p); }
     if (!lw) return;
     c.strokeStyle = line;
@@ -349,21 +348,18 @@ export class Scene {
 
   /** Draw one fish. `way` runs from 1, facing the rod, to -1, facing away. */
   private fish(kind: Fish, x: number, y: number, way: number, tilt: number, k: number, lw: number, fill = theme.fish): void {
-    const s = SHAPES[kind.id], z = this.size(kind).k * k, beat = this.beat(kind), m = this.pin(kind, x, y, way, tilt, k), t = m.translate(s.hinge, 0).scale(1 + beat * 0.12, 1 - beat * 0.08).translate(-s.hinge, 0);
-    // a shadow is one shape, so its tail and body don't darken each other
-    if (!lw) { const p = new Path2D(); if (s.tail) p.addPath(path(s.tail), t); p.addPath(path(s.body), m); this.ctx.fillStyle = fill; this.ctx.fill(p); return; }
-    if (s.tail) this.put(s.tail, t, fill, lw);
-    this.put(s.body, m, fill, lw);
-    if (s.marks) this.put(s.marks, m, "", lw);
-    const e = m.transformPoint({ x: s.eye[0], y: s.eye[1] });
-    this.dot(e.x, e.y, Math.max(1.8, 4.6 * z), theme.line);
+    const s = SHAPES[kind.id], z = this.size(kind).k * k, m = this.pin(kind, x, y, way, tilt, k), [body, marks] = s.swim(this.stroke(kind));
+    this.put(body, m, fill, lw);
+    if (!lw) return;
+    this.put(marks, m, "", lw);
+    for (const [ex, ey, r] of s.eyes) { const e = m.transformPoint({ x: ex, y: ey }); this.dot(e.x, e.y, Math.max(1.5, r * z), theme.line); }
   }
 
-  private beat(kind: Fish): number { return this.look.calm ? 0 : Math.sin(this.time * (9 - kind.size * 1.6) + kind.hard); }
+  private stroke(kind: Fish): number { return this.look.calm ? 0 : this.swimmers.find((f) => f.kind === kind)!.stroke; }
   /** Where a fish's outline goes when its middle is at x and y. */
   private pin(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): DOMMatrix {
     const { wide } = SHAPES[kind.id], z = this.size(kind).k * k;
-    return new DOMMatrix().translate(x, y).scale(Math.sign(way || 1) * Math.max(0.12, Math.abs(way)) * z, z).rotate((tilt * 180) / Math.PI + this.beat(kind) * 1.5).translate(-(wide[0] + wide[1]) / 2, 0);
+    return new DOMMatrix().translate(x, y).scale(Math.sign(way || 1) * Math.max(0.12, Math.abs(way)) * z, z).rotate((tilt * 180) / Math.PI + Math.sin(this.stroke(kind)) * 1.5).translate(-(wide[0] + wide[1]) / 2, 0);
   }
   /** The end of the line, however the fish is turned. */
   private mouth(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): At { const [mx, my] = SHAPES[kind.id].mouth, p = this.pin(kind, x, y, way, tilt, k).transformPoint({ x: mx, y: my }); return { x: p.x, y: p.y }; }
@@ -426,15 +422,21 @@ export class Scene {
     balls.push({ x, y: level - u * 0.07 + this.surface.at(x), r: u * 0.17, water: false });
   }
 
+  /** Trace the top of the water and close it off at a height, above it or below. */
+  private shoreline(y: number): void {
+    const { ctx: c, place: { w, level }, surface } = this;
+    c.moveTo(-9, y);
+    surface.top.forEach((h, i) => c.lineTo(i * surface.gap, level + h));
+    c.lineTo(w + 9, y);
+  }
+
   /** Shapes in the water, darker than it, so a player can see where each size lives and what is coming. */
   private shadows(s: Session, zone?: Slab): void {
     const { ctx: c, place: P, surface } = this, busy = s.state === "reel" || this.drops.some((d) => !d.water), due = s.state === "wait" || s.state === "bite";
     c.save();
     // nothing of them shows above the water
     c.beginPath();
-    c.moveTo(-9, P.h + 9);
-    surface.top.forEach((y, i) => c.lineTo(i * surface.gap, P.level + y));
-    c.lineTo(P.w + 9, P.h + 9);
+    this.shoreline(P.h + 9);
     c.clip();
     // nothing but the fish on the hook shows inside the zone
     if (zone) { c.beginPath(); c.rect(-9, -9, P.w + 18, P.h + 18); c.roundRect(zone.x - zone.w, zone.y - zone.h, zone.w * 2, zone.h * 2, 12); c.clip("evenodd"); }
@@ -467,55 +469,30 @@ export class Scene {
     c.closePath();
     c.fill();
     c.stroke();
+    // the rod stands in this while his hands are full
+    c.beginPath();
+    c.rect(jetty - u * 0.13, deck - u * 0.24, u * 0.09, u * 0.24);
+    c.fill();
+    c.stroke();
     c.beginPath();
     c.rect(-9, deck, jetty + 9, plank);
     c.fill();
     c.stroke();
   }
 
-  // ── the angler ─────────────────────────────────────────────
-
-  private stance(): DOMMatrix {
-    const { angler, deck, u } = this.place, q = clamp(this.squash.x, 0.6, 1.4), rest = this.look.calm ? 0 : Math.sin(this.time * 2.1) * 0.008;
-    return new DOMMatrix().translate(angler, deck - Math.max(0, this.hop.x) * u).rotate((this.lean.x * 180) / Math.PI).scale((u / 100) * (1 / Math.sqrt(q)), (u / 100) * (q + rest));
-  }
-
-  private angler(m: DOMMatrix, s: Session, lw: number): void {
-    const { u } = this.place, look = { x: this.float.x, y: this.float.y }, head = m.transformPoint({ x: 14, y: -70 });
-    if (s.state === "caught" && this.prize) look.y = head.y - u * 2;
-    const d = Math.hypot(look.x - head.x, look.y - head.y) || 1;
-    this.gaze.x += ((look.x - head.x) / d - this.gaze.x) * 0.16;
-    this.gaze.y += ((look.y - head.y) / d - this.gaze.y) * 0.16;
-    const wag = this.look.calm ? 0 : Math.sin(this.time * (s.state === "reel" ? 11 : 3)) * (s.state === "reel" ? 13 : 6);
-    this.put(ANGLER.tail, m.translate(-46, -26).rotate(wag).translate(46, 26), theme.body, lw);
-    this.put(ANGLER.body, m, theme.body, lw);
-    const shut = this.blink < 0 || (s.state === "lost" && s.clock < 1.2);
-    for (const x of [2, 32]) {
-      const e = m.transformPoint({ x: x + this.gaze.x * 7, y: -72 + this.gaze.y * 7 });
-      if (shut) { const { ctx: c } = this; c.beginPath(); c.moveTo(e.x - u * 0.06, e.y); c.lineTo(e.x + u * 0.06, e.y); c.strokeStyle = theme.line; c.lineWidth = lw * 1.3; c.stroke(); } else this.dot(e.x, e.y, u * 0.062, theme.line);
-    }
-    this.put(ANGLER.moustache, m.translate(20, -42).rotate(this.hat.x * 30).translate(-20, 42), theme.hat, 0);
-    const cap = m.translate(0, -100 - Math.max(0, -this.squash.v * 1.2)).rotate(-this.hat.x * 57).translate(0, 100);
-    this.put(ANGLER.hat, cap, theme.hat, lw);
-    this.put(ANGLER.brim, cap, theme.hat, lw);
-  }
-
-  /** The rod is one curve. The harder something pulls, the more its tip follows. */
-  private bow(hand: At): { mid: At; tip: At } {
-    const len = this.place.u * 2.1, a = this.rod.x - this.lean.x, b = a - this.bend.x * 1.25;
-    const mid = { x: hand.x + Math.cos(a) * len * 0.55, y: hand.y - Math.sin(a) * len * 0.55 };
-    return { mid, tip: { x: mid.x + Math.cos(b) * len * 0.5, y: mid.y - Math.sin(b) * len * 0.5 } };
-  }
+  // ── the tackle ─────────────────────────────────────────────
 
   /** Move the float: hanging from the rod, through the air, or on the water. */
   private bob(s: Session, tip: At, part: number): void {
     const { u, level } = this.place, hang = { x: tip.x + Math.sin(this.swing.x) * u * 0.6, y: tip.y + Math.cos(this.swing.x) * u * 0.6 };
-    this.swing.to = 0;
+    // it swings behind the rod
+    this.swing.kick(clamp((this.hung - tip.x) / u, -0.3, 0.3) * 9);
+    this.hung = tip.x;
     const f = this.flight;
     if (s.state === "fly" && f) {
       const now = s.clock + (part - 1) / 60;
       // it hangs from the rod until the rod has come far enough round to throw it
-      if (!f.off && this.rod.x > Math.PI / 4 && now < 0.2) { this.float = { x: tip.x - u * 0.12, y: tip.y + u * 0.3 }; f.from = { ...this.float }; return; }
+      if (!f.off && this.man.at.rod.x > 0.85 && now < 0.24) { this.float = { x: tip.x - u * 0.12, y: tip.y + u * 0.3 }; f.from = { ...this.float }; return; }
       f.off ||= Math.max(0.001, now);
       const t = clamp((now - f.off) / (s.t.flyTime - f.off), 0, 1), lift = Math.max(u * 0.25, Math.min((f.to.x - f.from.x) * 0.3, f.from.y - this.place.top - u * 0.1));
       this.float = { x: mix(f.from.x, f.to.x, t), y: mix(f.from.y, f.to.y, t * t) - Math.sin(t * Math.PI) * lift };
@@ -530,27 +507,19 @@ export class Scene {
     } else this.float = hang;
   }
 
-  private tackle(s: Session, rod: { mid: At; tip: At }, hand: At, hook: At | null | undefined, lw: number): void {
-    const { ctx: c, place: { u, level } } = this, { tip, mid } = rod;
+  private tackle(s: Session, tip: At, hook: At | null | undefined, lw: number): void {
+    const { ctx: c, place: { u, level } } = this;
     // pale against a dark sky, dark against the water
     const string = c.createLinearGradient(0, level - 1, 0, level + 1);
     string.addColorStop(0, theme.text);
     string.addColorStop(1, theme.line);
-    c.strokeStyle = theme.text;
-    c.beginPath();
-    c.moveTo(hand.x - (mid.x - hand.x) * 0.16, hand.y - (mid.y - hand.y) * 0.16);
-    c.quadraticCurveTo(mid.x, mid.y, tip.x, tip.y);
-    c.lineWidth = Math.max(3.5, u * 0.055);
-    c.stroke();
-    this.dot(hand.x, hand.y, u * 0.09, theme.body);
-    c.beginPath();
-    c.arc(hand.x, hand.y, u * 0.09, 0, 7);
-    c.lineWidth = lw;
-    c.strokeStyle = theme.line;
-    c.stroke();
     let end: At = this.float;
     if (hook && s.reel) end = this.mouth(s.reel.kind, hook.x, hook.y, this.turned.x, this.tilt.x, 1);
-    else if (s.state === "caught" && this.prize && this.prize.t < 1) { const p = this.prize, at = this.held(p); end = this.mouth(p.kind, at.x, at.y, 1, Math.sin(p.t * Math.PI) * 0.9, mix(1, this.fit(p.kind), p.t)); }
+    else if (s.state === "caught" && this.prize && this.prize.t < 0.57) {
+      // when he takes the fish, the hook springs back to the rod
+      const p = this.prize, at = this.held(p), m = this.mouth(p.kind, at.x, at.y, 1, Math.sin(p.t * Math.PI) * 0.9, 1), k = clamp((p.t - 0.45) / 0.12, 0, 1);
+      end = { x: m.x + (tip.x - m.x) * k, y: m.y + (tip.y - m.y) * k };
+    }
     else if (s.state === "caught" || (s.state === "lost" && s.last!.why === "lost")) return;
     c.beginPath();
     c.moveTo(tip.x, tip.y);
@@ -583,31 +552,43 @@ export class Scene {
     return s.state === "wait" || s.state === "fly" ? Math.min(u * 0.55, Math.hypot(end.x - tip.x, end.y - tip.y) * 0.16) : 0;
   }
 
-  /** How far a caught fish shrinks to fit between the edge of the screen and its card. */
-  private fit(kind: Fish): number { const { net, u } = this.place; return Math.min(1, (net + u * 0.4 - 24) / this.size(kind).w); }
-  /** Where a caught fish is held up. */
-  private above(kind: Fish): At {
-    const { angler, deck, u } = this.place, k = this.fit(kind), w = this.size(kind).w * k, h = this.size(kind).h * k;
-    return { x: Math.max(angler, w / 2 + 8), y: Math.max(h / 2 + 6, deck - u * 1.52 * Math.min(1, this.squash.x) - Math.max(0, this.hop.x) * u - h / 2) };
+  /** Where his hands meet a fish, from its middle: how far along, how far down and how far each is to the side. */
+  private grip(kind: Fish): [number, number, number] {
+    const { wide: [a, b], grip } = SHAPES[kind.id], { k, w, h } = this.size(kind), { u } = this.place;
+    return grip ? [(grip[0] - (a + b) / 2) * k, grip[1] * k, grip[2] * k] : [0, h * 0.42, clamp(w * 0.3, u * 0.17, u * 0.46)];
   }
+
+  /** Where a caught fish is held up, facing one way or the other. */
+  private above(kind: Fish, way = 1): At {
+    const { w, h } = this.size(kind), { x, y } = this.man.palms(), [along, down] = this.grip(kind);
+    return { x: Math.max(x - along * way, w / 2 + 8), y: Math.max(h / 2 + 6, y - down) };
+  }
+
+  /** He turns a fish to face the lake before he lets it go. */
+  private way(p: NonNullable<Scene["prize"]>): number { return p.home ? mix(1, -1, inOut(clamp(p.t / THROW + 1, 0, 1))) : 1; }
+
+  /** Where a fish lands when he throws it back. A small one flies further. */
+  private home(kind: Fish): number { return this.reach(0.42 - kind.size * 0.09); }
 
   /** Where the caught fish is on its way: straight up out of the water and over to the hat, or in an arc back to the lake. */
   private held(p: NonNullable<Scene["prize"]>): At {
-    const { u, level, near } = this.place, t = Math.min(1, p.t), up = this.above(p.kind);
-    if (p.home) return { x: mix(p.from.x, near + u * 0.4, t), y: mix(p.from.y, level, into(t) * 0.5 + t * 0.5) - Math.sin(t * Math.PI) * u * 0.7 };
+    const { u, level } = this.place, t = clamp(p.t, 0, 1), up = this.above(p.kind);
+    if (p.home) return { x: mix(p.from.x, this.home(p.kind), t), y: mix(p.from.y, level, t * t) - t * (1 - t) * u * 1.8 };
     return { x: mix(p.from.x, up.x, inOut(clamp((t - 0.3) / 0.7, 0, 1))), y: mix(p.from.y, up.y, out(t)) - Math.sin(t * Math.PI) * u * 0.35 };
   }
 
   private flying(lw: number): void {
     const p = this.prize;
     if (!p) return;
-    const { x, y } = this.held(p), t = Math.min(1, p.t);
-    this.fish(p.kind, x, y, p.home ? -1 : 1, p.home ? 0.9 * t : Math.sin(t * Math.PI) * 0.9, mix(1, this.fit(p.kind), p.home ? 1 - t : t), lw);
+    const { x, y } = this.held(p), t = clamp(p.t, 0, 1), { u, level } = this.place;
+    // it follows its nose down
+    if (p.home) this.fish(p.kind, x, y, this.way(p), -Math.atan2(2 * t * (level - p.from.y) - (1 - 2 * t) * u * 1.8, this.home(p.kind) - p.from.x) * clamp(t * 8, 0, 1), 1, lw);
+    else this.fish(p.kind, x, y, 1, Math.sin(t * Math.PI) * 0.9, 1, lw);
   }
 
-  /** The bite's mark, and words that pop up over the lake. */
+  /** The bite's mark, and the word that follows it. */
   private signs(s: Session, lw: number): void {
-    const { ctx: c, place: { u, level, w } } = this, pop = this.mark.x;
+    const { ctx: c, place: { u, level } } = this, pop = this.mark.x;
     if (pop > 0.03) {
       const x = this.reach(s.power), y = level - u * 0.95, r = u * 0.36 * pop;
       this.dot(x, y, r, theme.yours[1]);
@@ -618,27 +599,46 @@ export class Scene {
       c.stroke();
       // the time left runs round it
       if (s.state === "bite" && s.t.hookWindow < 60) { c.beginPath(); c.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, 1 - s.clock / s.t.hookWindow)); c.lineWidth = 4; c.strokeStyle = theme.text; c.stroke(); }
-      this.words("!", x, y + r * 0.02, r * 1.35, theme.on, "");
+      c.font = `600 ${r * 1.35}px Geist, system-ui, sans-serif`;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillStyle = theme.on;
+      c.fillText("!", x, y + r * 0.02);
     }
-    for (const st of this.stamps) {
-      const inn = Math.min(1, st.age / 260), gone = clamp((st.life - st.age) / 260, 0, 1), size = st.size * (this.look.calm ? 1 : back(inn));
-      c.globalAlpha = gone;
-      // whichever line is longer keeps both on the screen
-      const small = Math.max(14, st.size * 0.5), wide = (text: string, px: number) => { c.font = `600 ${px}px Geist, system-ui, sans-serif`; return c.measureText(text).width / 2 + 10; };
-      const half = Math.max(wide(st.text, st.size), wide(st.sub, small)), x = clamp(st.x, half, w - half);
-      this.words(st.text, x, st.y - (1 - gone) * 8, size, theme.text, theme.page);
-      if (st.sub) this.words(st.sub, x, st.y + st.size * 0.95, small, theme.text, theme.page);
-      c.globalAlpha = 1;
-    }
+    if (this.word && this.word.text !== "And away!") this.say(this.word, lw);
   }
 
-  private words(text: string, x: number, y: number, size: number, fill: string, halo: string): void {
-    const { ctx: c } = this;
-    c.font = `600 ${size}px Geist, system-ui, sans-serif`;
+  /** It leaps out of the lake and sinks back in. Your liquid floods it when a fish is hooked or goes home, and runs out of it when one is missed. */
+  private say({ text, x, age }: Word, lw: number): void {
+    const { ctx: c, place: { u, level, jetty, w }, look: { calm } } = this, won = text !== "Missed", t = age / 1000;
+    const up = calm ? 1 : back(clamp(t / 0.28, 0, 1)) - into(clamp((age - SAID) / 200 + 1, 0, 1)), full = calm ? Number(won) : won ? out(clamp((t - 0.08) / 0.4, 0, 1)) : 1 - inOut(clamp((t - 0.15) / 0.45, 0, 1));
+    c.save();
+    c.beginPath();
+    this.shoreline(-9);
+    c.clip();
+    c.font = `600 ${u}px Geist, system-ui, sans-serif`;
     c.textAlign = "center";
-    c.textBaseline = "middle";
-    if (halo) { c.strokeStyle = halo; c.lineWidth = 7; c.strokeText(text, x, y); }
-    c.fillStyle = fill;
-    c.fillText(text, x, y);
+    c.textBaseline = "alphabetic";
+    const long = c.measureText(text).width / 2, fit = Math.min(1, (w - jetty - 16) / (long * 2)), half = long * fit;
+    c.translate(clamp(x, jetty + half + 6, w - half - 10), level - u * (0.62 - (1 - up) * 1.6));
+    c.scale(fit, fit);
+    // an empty word sags
+    if (!won) c.rotate((1 - full) * -0.05);
+    for (const [colour, wide] of [[theme.page, 14], [theme.text, lw * 2.4]] as const) { c.strokeStyle = colour; c.lineWidth = wide; c.strokeText(text, 0, 0); }
+    c.fillStyle = theme.page;
+    c.fillText(text, 0, 0);
+    // the liquid in it has a surface of its own
+    const wet = u * (0.12 - full * 0.98), rough = calm ? 0 : u * 0.05 * Math.sin(full * Math.PI), end = long + 9;
+    c.beginPath();
+    c.moveTo(-end, u * 0.3);
+    for (let i = -1; i <= 1; i += 0.1) c.lineTo(i * end, wet + Math.sin((i * end * 5) / u + this.time * 14) * rough);
+    c.lineTo(end, u * 0.3);
+    c.clip();
+    const pour = c.createLinearGradient(0, -u * 0.8, 0, u * 0.1);
+    pour.addColorStop(0, theme.yours[0]);
+    pour.addColorStop(1, theme.yours[1]);
+    c.fillStyle = pour;
+    c.fillText(text, 0, 0);
+    c.restore();
   }
 }

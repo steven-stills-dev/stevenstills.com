@@ -1,4 +1,6 @@
 // Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.
+import type { Rarity } from "../rules/fishing.ts";
+
 /** Every colour in the game, for one look. Shapes, sizes and movement stay the same in all of them. */
 export interface Theme {
   id: string;
@@ -78,11 +80,13 @@ export function wear(id?: string): void {
 const parts = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 /** A colour part of the way to another. */
 export const mix = (a: string, b: string, t: number): string => `#${parts(a).map((v, i) => Math.round(v + (parts(b)[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
+/** The colour of a card, by how rare the fish on it is: the Godot game's four, with a paler grey. They're the same in every theme, so nobody learns them twice. */
+export const CARD: Record<Rarity, string> = { common: "#A9B4AE", uncommon: "#3F8FE0", rare: "#E0662A", legendary: "#EBAE2A" };
 /** The water from its lit edge to its deepest part. */
 export const depths = (t: Theme): [string, string, string] => [mix(t.water, t.light, 0.55), t.water, mix(t.water, t.hat, 0.3)];
 
 /** The page's own variables for every theme. The build writes them into index.html, so the first paint has them. */
 export const css = (): string => THEMES.map((t, i) => {
-  const vars = { bg: t.page, ink: t.text, mute: t.mute, line: t.line, dark: t.dark, light: t.light, on: t.on, water: t.water, land: t.land, body: t.body, hat: t.hat, fish: t.fish, "or-1": t.yours[0], "or-2": t.yours[1], "or-3": t.yours[2] };
+  const vars = { bg: t.page, ink: t.text, mute: t.mute, line: t.line, dark: t.dark, light: t.light, on: t.on, water: t.water, land: t.land, body: t.body, hat: t.hat, fish: t.fish, "or-1": t.yours[0], "or-2": t.yours[1], "or-3": t.yours[2], ...(i ? {} : CARD) };
   return `${i ? `[data-theme="${t.id}"]` : ":root"}{${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
 }).join("\n");

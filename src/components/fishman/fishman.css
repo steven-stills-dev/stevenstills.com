@@ -21,29 +21,25 @@
 .fm-side .slider { position: static; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 0; margin-bottom: 6px; } .fm-side .slider input { order: 1; flex: 1 0 100%; } .fm-side .slider b { min-width: 0; }
 .sq-acts.fm-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; } .sq-acts.fm-pick .chip { justify-content: center; padding: 0 3px; min-height: 48px; } .fm-pick .fm-fish { flex: 0 1 46px; min-width: 0; height: auto; }
 .fm-name { margin-bottom: 12px; font-size: .9375rem; color: var(--mute); } .fm-name b { color: var(--ink); font-weight: 600; margin-right: 8px; }
-.fm-key { margin-top: 8px; font-size: .8125rem; line-height: 1.4; color: var(--mute); }
 .fm-out { margin: 16px 0; font-size: .9375rem; line-height: 1.45; } .fm-out b { display: block; font-size: 2rem; line-height: 1.15; letter-spacing: -.03em; font-weight: 600; }
 @media (max-width: 900px) { .fm-side { display: block; } .fm-side > div:last-child { padding-top: 6px; } }
 /* on a phone the lake stays in view while its sliders move, where the screen has room for both */
 @media (min-width: 366px) and (max-width: 900px) and (min-height: 600px) {
   .fm-side > div:first-child { position: sticky; top: var(--under-nav); z-index: 2; margin-inline: -3px; padding: 0 3px 12px; background: var(--bg); }   /* a little wider than the buttons that pass behind it */
-  .fm-side > div:last-child :is(button, input) { scroll-margin-top: 430px; }   /* so the keyboard never lands on a control behind the lake */
+  .fm-side > div:last-child :is(button, input) { scroll-margin-top: 450px; }   /* so the keyboard never lands on a control behind the lake */
 }
-@media (min-width: 366px) and (max-width: 480px) and (min-height: 600px) { .fm-side > div:last-child :is(button, input) { scroll-margin-top: 340px; } }
+@media (min-width: 366px) and (max-width: 480px) and (min-height: 600px) { .fm-side > div:last-child :is(button, input) { scroll-margin-top: 380px; } }
 
 /* the reader's presses on a scale of time */
 .fm-strip { margin: 20px 0 8px; } .fm-strip + .slider { flex-wrap: wrap; justify-content: space-between; } .fm-strip + .slider input { order: 1; flex: 1 0 100%; } .fm-strip + .slider b { min-width: 0; } .fm-lane { fill: none; stroke: var(--ink); stroke-width: 1.5px; } .fm-open { fill: var(--or-2); stroke: var(--ink); stroke-width: 1.5px; }
 .sq-line.fm-lab { stroke-width: 1.5px; stroke-dasharray: 4 3; } .fm-dot { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5px; } .fm-dot.on { fill: var(--ink); }
 
-.fm-lake ~ .sq-acts.mid + .sq-say { margin-top: 18px; }
-/* room kept for one line of words, or for as many as they take on a phone */
-.sq-say.short { min-height: 1.5em; } @media (max-width: 760px) { .sq-say.short { min-height: 3em; } } @media (max-width: 370px) { .sq-say.short { min-height: 4.5em; } }
  .fm-save + .slider { margin-top: 18px; }
 
 /* rows of choices over a chart */
-.sq-acts.fm-ways { gap: 8px; margin-bottom: 16px; } @media (max-width: 760px) { .sq-acts.fm-ways .chip { padding: 0 12px; } }
+.sq-acts.fm-ways { gap: 8px; margin-bottom: 16px; } @media (max-width: 760px) { .sq-acts.fm-ways .chip { padding: 0 12px; } .sq-acts.fm-four .chip { flex: 1 1 3.7rem; justify-content: center; padding: 0 2px; } } @media (max-width: 350px) { .sq-acts.fm-four .chip { flex-basis: 40%; } }   /* four in a row, or two by two */
 
-.fm-ways [role="switch"] b, .fm-only b { margin-left: 8px; font-weight: 600; }
+.fm-only b { margin-left: 8px; font-weight: 600; }
 /* how the button works is a setting, so it stands back from the button */
 .sq-acts .chip.fm-only { background: none; border-color: transparent; box-shadow: none; color: var(--mute); } .fm-only b { color: var(--ink); }
 
@@ -60,7 +56,7 @@
 .fm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 18px; } .fm-two .slider { position: static; padding: 0; } @media (max-width: 1000px) { .fm-two { grid-template-columns: minmax(0, 1fr); } }
 
 /* the minigame opens over the world it belongs to, which stops behind it */
-.fp-world { position: relative; } .fp-world + .sq-say { margin-top: 18px; } .fp-in { position: absolute; inset: 0; } .fp-in::before { content: ""; position: absolute; inset: 0 0 auto; height: 300px; background: rgba(29, 36, 33, .45); border-radius: 4px; }
+.fp-world { position: relative; } .fp-in { position: absolute; inset: 0; } .fp-in::before { content: ""; position: absolute; inset: 0 0 auto; height: 300px; background: rgba(29, 36, 33, .45); border-radius: 4px; }
 .fp-in.under::before { display: none; } .fp-in.under .fm-lake { margin: 0; border-radius: 0 0 4px 4px; }
 .fp-in:not(.under) .fm-lake { margin: 15px 22px; } .fp-in .sq-acts.mid { margin-top: 0; padding-top: 18px; background: var(--bg); }
 @media (max-width: 760px) { .fp-in:not(.under) .fm-lake { margin: 15px 8px; } }
@@ -74,3 +70,5 @@
 .fm-slosh { animation: fm-slosh 3.2s ease-in-out infinite; } @keyframes fm-slosh { 50% { transform: translateX(33px); } }
 .fm-drip { animation: fm-drip 3.2s ease-in infinite; } @keyframes fm-drip { 0%, 12% { transform: none; opacity: 1; } 30% { transform: translateY(78px); opacity: 1; } 31%, 88% { transform: translateY(-10px); opacity: 0; } 100% { opacity: 1; } }
 .fm-bob { animation: fm-bob 3.2s ease-in-out infinite; } @keyframes fm-bob { 30% { transform: translateY(-14px); } 65% { transform: translateY(8px); } }
+/* the line stays tied to the rod at one end and to the fish at the other */
+.fm-taut { transform-origin: 188.8px 20.7px; animation: fm-taut 3.2s ease-in-out infinite; } @keyframes fm-taut { 30% { transform: scaleY(.9302); } 65% { transform: scaleY(1.0399); } }
