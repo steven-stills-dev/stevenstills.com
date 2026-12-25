@@ -51,7 +51,7 @@ export default function DoubleEnded() {
       <Wide><Defence /></Wide>
 
       <Section title="Attack units" />
-      <p>Tower defences send enemies in waves, and SCRUM sends runners in threes, called pods. The four kinds are named after rugby players, and differ in price, speed and stamina, which is their health. A tackler holds on to a runner until its stamina has gone, though fly-halves sidestep each tackler once and Number 8s can break free.</p>
+      <p>Tower defences send enemies in waves, and SCRUM sends runners in threes, called pods. The four kinds differ in price, speed and stamina, which is their health. A tackler holds on to a runner until its stamina has gone, though dodgers sidestep each tackler once and breakers can break free.</p>
       <Wide><Attack /></Wide>
 
       <Section title="Passing the ball backwards" />
@@ -70,7 +70,7 @@ export default function DoubleEnded() {
       <p>Sunday League, the easy coach, runs the same code on 55% of the cheers, thinks every 2.6 seconds instead of every 0.6, and makes 60% of its choices at random. Two coaches playing each other send about {sends.paid} pods a match between them, and when I stopped the fans paying, that fell to {sends.unpaid}.</p>
 
       <Section title="Showing attack and defence on one screen" />
-      <p>In most tower defences whatever's moving is an enemy, but here both teams do both jobs, with {data.crowd.middle} players on the pitch at a typical moment. Home is red, and away is navy with white stripes for anyone who can't tell the colours apart. Defenders are solid, runners are glass with their stamina as the liquid inside, and anything white and oval is a ball.</p>
+      <p>In most tower defences whatever's moving is an enemy, but here both teams do both jobs, with {data.crowd.middle} players on the pitch at a typical moment. Home is red, and away is blue with white stripes for anyone who can't tell the colours apart. Defenders are solid, runners are glass with their stamina as the liquid inside, and anything white and oval is a ball.</p>
       <Wide><Moment /></Wide>
 
       <Section title="Adding a scrum in midfield" />

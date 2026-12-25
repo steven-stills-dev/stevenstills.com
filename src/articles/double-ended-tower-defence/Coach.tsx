@@ -8,18 +8,18 @@ import { quietRow } from "./quietRow.js";
 
 const LINES = Array.from({ length: ROWS }, (_, y) => y), CELLS = Array.from({ length: COLS * ROWS }, (_, c) => c);
 const POSTS: [number, number][] = [[3, 2], [6, 3], [4, 5], [7, 6], [5, 9]];
-/** What the coach reads: navy's route from each row, and the squares each of red's tacklers can reach. */
+/** What the coach reads: blue's route from each row, and the squares each of red's tacklers can reach. */
 const read = (m: Match) => ({
   routes: LINES.map((y) => route(m.steps[1], 1, cell(start(1), y))),
   tacklers: m.defenders.map((d) => ({ reach: new Set(CELLS.filter((c) => apart(centre(c), centre(d.cell)) <= DEFENDERS.tackler.reach)) })),
 });
-/** Only navy attacks here, so red's kick-off spot stays off the picture. */
+/** Only blue attacks here, so red's kick-off spot stays off the picture. */
 const ready = (last?: Match, keep?: boolean) => { const m = open(last, keep); m.sides[0].row = -5; return m; };
 const few = (n: number) => (n === 0 ? "no tackler can" : n === 1 ? "one tackler can" : `${n} tacklers can`);
 
 export function Coach() {
   const [box, { w }] = useSize<HTMLDivElement>(), timer = useRef(0), picked = useRef(-1), [, redraw] = useState(0);
-  const [say, setSay] = useState<ReactNode>("You're red, and navy attacks from the right. Each number is how many of your tacklers can reach a runner starting in that row, and the computer picks from the white rows, which have the fewest or one more.");
+  const [say, setSay] = useState<ReactNode>("You're red, and blue attacks from the right. Each number is how many of your tacklers can reach a runner starting in that row, and the computer picks from the white rows, which have the fewest or one more.");
   const [show] = useState(() => {
     const s = new Show(build(ready(), 0, "tackler", ...POSTS), true, (o) => { o.lanes = [0, 0]; const usual = o.way; o.way = (m, t) => (t && picked.current >= 0 ? usual(m, t) : []); });
     s.over = (ctx, L) => {
@@ -81,7 +81,7 @@ export function Coach() {
   const words = <p className="sq-say left sc-long" aria-live="polite" aria-atomic="true">{say}</p>;
   return (
     <Box title="Tacklers who can reach a runner starting in each row" sub="tacklers">
-      <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays navy and attacks from the right, and beside each of the 12 rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
+      <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays blue and attacks from the right, and beside each of the 12 rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
       <div ref={box} className={wide ? "sq-pick wide" : "sq-pick"}>{w > 0 && <>
         {!wide && words}
         <div className="sc-edge"><Pitch show={show} frame={{ cols: [0, 11], rows: [0, ROWS], c }}><Ground c={c} what="a tackler" taken={(at) => show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>

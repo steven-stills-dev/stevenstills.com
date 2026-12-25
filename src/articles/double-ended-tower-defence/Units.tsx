@@ -12,8 +12,8 @@ const DOES: [DefenderId, string][] = [
 const PODS: [RunnerId, string][] = [
   ["winger", "Wingers"],
   ["forward", "Forwards"],
-  ["flyhalf", "Fly-halves"],
-  ["number8", "Number 8s"],
+  ["flyhalf", "Dodgers"],
+  ["number8", "Breakers"],
 ];
 const Named = ({ art, name }: { art: ReactNode; name: string }) => <th scope="row"><span className="sc-made">{art}<b>{name}</b></span></th>;
 
