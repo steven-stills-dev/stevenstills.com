@@ -23,7 +23,7 @@ const level = (v: number) => MOUTH + TALL * (1 - v / FULL);
 export function Questions() {
   const [t, setT] = useState(8), [off, setOff] = useState(false);
   const [ref, { w }] = useSize<HTMLDivElement>();
-  const small = w < 520, L = small ? 46 : 58, R = small ? 1 : 18, c = (w - L - R) / 6;
+  const small = w < 520, L = small ? 54 : 58, R = small ? 1 : 18, c = (w - L - R) / 6;
   const pick = tubeFor(t, off), tw = Math.min(92, c - 10), X = (columns: number) => L + c * columns;
   const first: Pt = [X(3.5), 44], cold: Pt = [X(2), 130];
   const last = [1, 3, 5].map((k): Pt => [X(k), 216]);
@@ -33,9 +33,9 @@ export function Questions() {
   const pipes = `M${first[0]} 0V38` + forks.map(([a, b]) => `M${a[0]} ${a[1]}${bend(a, b)}`).join("");
   const run = `M${first[0]} 0V38${route.slice(1).map((p, i) => bend(route[i], p)).join("")}V${level(TUBES[pick].says)}`;
   const asks: [Pt, string, number[]][] = [[first, "Colder than 11.0 °C?", through(0, 1, 2, 3, 4, 5)], [cold, "Colder than 5.6 °C?", through(0, 1, 2, 3)], ...last.map((p, k): [Pt, string, number[]] => [p, "Working day?", through(2 * k, 2 * k + 1)])];
-  const rows: [string, (k: number) => string][] = [[small ? "GW" : "Forecast", (k) => fmt(TUBES[k].says, 1) + (small ? "" : " GW")], ["Days", (k) => fmt(TUBES[k].gw.length)], [small ? "SD, GW" : "SD", (k) => fmt(TUBES[k].sd, 1) + (small ? "" : " GW")]];
+  const rows: [string, (k: number) => string][] = [["Forecast", (k) => fmt(TUBES[k].says, 1) + (small ? "" : " GW")], ["Days", (k) => fmt(TUBES[k].gw.length)], [small ? "SD, GW" : "SD", (k) => fmt(TUBES[k].sd, 1) + (small ? "" : " GW")]];
   return (
-    <Box title="A Tree With Six Answers" className="tf">
+    <Box title="Decision Tree With Six Demand Forecasts" className="tf">
       <div className="mp-ctl">
         <Slider label="Temperature" min={-3} max={24} step={0.5} value={t} onChange={setT} digits={1} unit="°C" />
         <div className="mp-chips" role="group" aria-label="Type of day">
@@ -86,14 +86,14 @@ export function Staircase() {
   const [i, setI] = useState(2);
   const s = data.one[i], best = data.one.reduce((a, o) => (o.after < a.after ? o : a)), all = data.one.map((o) => ({ ...o, n: o.questions }));
   return (
-    <Box title="One Tree's Forecast" className="tf">
+    <Box title="Decision Tree Forecast by Number of Questions" className="tf">
       <Steps label="Questions" stops={data.one.map((o) => o.questions)} i={i} onChange={setI} />
       <div className="mp-pair top">
         <DayCloud days="working" top={46} table={scoreTable(s)} foot={SCORED} lines={[{ name: "Forecast", values: s.values, at: s.at, fits: "work", fitted: s.fitted }]}
-          alt={`The working days with a tree's forecast as a staircase, and the miss on each day underneath. After ${plural(s.questions, "question")} its average miss is ${pc(s.seen)} of demand on the year it learned from and ${pc(s.after)} on the year after.`} />
-        <Curve runs={all} now={s.questions} noun="question" label={[best.questions, 16, -64]} y={{ min: 0, max: 8, step: 2, minor: 4 }} gap={6} rules={[{ y: data.refs.line, text: `Straight line, ${pc(data.refs.line)}`, end: true }]}
-          foot="Hidden days are scored by trees of the same size grown without them, about two months hidden at a time. The gap is the year after minus the year learned from, in percentage points, and the straight line is scored on the year after."
-          alt={`Average miss against the number of questions, as a share of demand. ${data.one.map((o) => `${plural(o.questions, "question")}: ${pc(o.seen)} on the year learned from, ${pc(o.hidden)} on hidden days, ${pc(o.after)} on the year after.`).join(" ")}`} />
+          alt={`The working days with a tree's forecast as a staircase, and the error on each day underneath. After ${plural(s.questions, "question")} its average error is ${pc(s.seen)} of demand on the year it learned from and ${pc(s.after)} on the year after.`} />
+        <Curve runs={all} now={s.questions} noun="question" label={[best.questions, 16, -64]} y={{ min: 0, max: 8, step: 2, minor: 4 }} gap={6} rules={[{ y: data.refs.line, text: `Straight regression, ${pc(data.refs.line)}`, end: true }]}
+          foot="Hidden days are scored by trees of the same size grown without them, about two months hidden at a time. The difference is the year after minus the year learned from, in percentage points, and the straight regression is scored on the year after."
+          alt={`Average error against the number of questions, as a share of demand. ${data.one.map((o) => `${plural(o.questions, "question")}: ${pc(o.seen)} on the year learned from, ${pc(o.hidden)} on hidden days, ${pc(o.after)} on the year after.`).join(" ")}`} />
       </div>
     </Box>
   );
@@ -101,7 +101,7 @@ export function Staircase() {
 
 const MONTHS = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"];
 const SQUARES = DAYS.map((d) => { const [day, m] = d.date.split(" "); return { x: Number(day) - 1, y: MONTHS.indexOf(m.slice(0, 3)) }; });
-const ROW = 13, LEFT = 32, TIMES = ["Never", "Once", "Twice", "More"], SHADE = ["var(--qt-bg)", "#C3CBC6", TONE.mid, "var(--ink)"];
+const ROW = 13, LEFT = 32, TIMES = ["Never", "Once", "Twice", "3 or more"], SHADE = ["var(--qt-bg)", "#C3CBC6", TONE.mid, "var(--ink)"];
 
 // DayCloud draws one path a line, so the older trees go down as one, there and back again along the same steps
 const older = (n: number) => {
@@ -116,19 +116,19 @@ export function Forest() {
   const f = data.forest[i], c = (w - LEFT) / 31, times = [...f.saw].map((n) => Math.min(Number(n), 3)), count = TIMES.map((_, k) => times.filter((n) => n === k).length);
   const last = data.grow[data.grow.length - 1], nine = data.one.find((o) => o.questions === 9)!, [best, worst] = data.alone;
   return (
-    <Box title="A Forest's Forecast" className="tf">
+    <Box title="Random Forest Forecast by Number of Trees" className="tf">
       <Steps label="Trees" stops={data.forest.map((o) => o.trees)} i={i} onChange={setI} />
       <div className="mp-pair top">
-        <DayCloud days="working" h={590} top={46} table={scoreTable(f)} foot={SCORED} lines={[{ name: f.trees > 20 ? "Twenty older trees" : "Older trees", ...older(f.trees), tone: "pale" }, { name: "Newest tree", ...f.newest, tone: "ink" }, { name: "Average", ...f.average, fits: "work", fitted: f.fitted }]}
-          alt={i ? `The working days with the staircase of tree ${f.trees} in black, ${Math.min(f.trees - 1, 20)} of the trees before it in grey, and the average of all ${f.trees} in orange, with that average's miss on each day underneath. The more trees there are, the smoother the average.` : "The working days with one tree's forecast, a jagged staircase, and its miss on each day underneath."} />
+        <DayCloud days="working" h={590} top={46} table={scoreTable(f)} foot={SCORED} lines={[{ name: f.trees > 20 ? "Twenty older trees" : "Older trees", ...older(f.trees), tone: "pale" }, { name: "Newest tree", ...f.newest, tone: "ink" }, { name: "Average of all trees", ...f.average, fits: "work", fitted: f.fitted }]}
+          alt={i ? `The working days with the staircase of tree ${f.trees} in black, ${Math.min(f.trees - 1, 20)} of the trees before it in grey, and the average of all ${f.trees} in orange, with that average's error on each day underneath. The more trees there are, the smoother the average.` : "The working days with one tree's forecast, a jagged staircase, and its error on each day underneath."} />
         <div className="tf-side">
-          <Curve h={300} runs={data.grow} now={f.trees} noun="tree" label={[last.n, -14, -14]} y={{ min: 2.5, max: 5.4, step: 0.5, minor: 5 }} luck={{ name: "19 in 20 picks", pts: data.grow.map((g) => [g.n, g.low, g.high]), alone: data.alone }}
-            rules={[{ y: nine.after, text: `Nine-question tree, ${pc(nine.after)}`, end: true }, { y: data.refs.bent, text: `Bent line, ${pc(data.refs.bent)}`, end: true, low: true }]}
+          <Curve h={300} runs={data.grow} now={f.trees} noun="tree" label={[last.n, -14, -14]} y={{ min: 2.5, max: 5.4, step: 0.5, minor: 5 }} luck={{ name: "Range of 19 in 20 random picks", pts: data.grow.map((g) => [g.n, g.low, g.high]), alone: data.alone }}
+            rules={[{ y: nine.after, text: `Nine-question tree, ${pc(nine.after)}`, end: true }, { y: data.refs.bent, text: `Bent regression, ${pc(data.refs.bent)}`, end: true, low: true }]}
             foot="Each marker averages the first trees grown, and the band holds 19 in 20 of 2,000 random picks of that many, so its height is luck. Hidden days are scored by the trees that never saw them, once every day has one. The dashed lines, a single tree and a regression with one bend in it, are scored on the year after."
-            alt={`Average miss against the number of trees. One tree alone misses the year after by anything from ${pc(best)} to ${pc(worst)} of demand; the average of all ${last.n} misses it by ${pc(last.after)}.`} />
+            alt={`Average error against the number of trees. One tree alone misses the year after by anything from ${pc(best)} to ${pc(worst)} of demand; the average of all ${last.n} misses it by ${pc(last.after)}.`} />
           <figure className="qt tf-days">
-            <p>Days Shown to Tree {f.trees}</p>
-            <ul className="qt-key" aria-hidden="true">{TIMES.map((n, k) => <li key={n}><i style={{ background: SHADE[k] }} />{n}, {count[k]}</li>)}</ul>
+            <p>Times Each Day Was Shown to Tree {f.trees}</p>
+            <ul className="qt-key" aria-hidden="true">{TIMES.map((n, k) => <li key={n}><i style={{ background: SHADE[k] }} />{n}, {plural(count[k], "day")}</li>)}</ul>
             <div ref={ref}>
               {w > 0 && (
                 <svg width={w} height={ROW * 12 + 38} aria-hidden="true">

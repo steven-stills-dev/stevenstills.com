@@ -89,7 +89,7 @@ known = json.loads((RES / "boost.json").read_text())
 scores = json.loads((RES / "scores.json").read_text())
 two, seven = scores["two_inputs"]["models"], scores["seven_inputs"]["models"]
 against = [{"name": name, "learned": learned, "mape": m["mape"], "low": m["mape_ci95"][0], "high": m["mape_ci95"][1], "mae": m["mae_gw"]} for name, learned, m in (
-    ("Same day last week", None, two["last_week"]), ("Regression, two facts", 366, two["line_with_bend"]), ("Boosting, two facts", 366, two["boosting"]),
+    ("Repeating last week", None, two["last_week"]), ("Regression, two facts", 366, two["line_with_bend"]), ("Boosting, two facts", 366, two["boosting"]),
     ("Regression, seven facts", 1096, seven["line_with_bend"]), ("Boosting, seven facts", 1096, seven["boosting"]))]
 sixty = next(r for r in runs[0] if r["rounds"] == 60)
 assert round(sixty["after"], 2) == two["boosting"]["mape"] and sixty["onAfter"]["mae"] == two["boosting"]["mae_gw"]

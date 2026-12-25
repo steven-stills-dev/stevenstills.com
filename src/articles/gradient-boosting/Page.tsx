@@ -9,7 +9,7 @@ export default function Page() {
       <p>I ran it on the year of demand I've already put through <a href="/linear-regression">a straight line</a> and <a href="/trees-and-forests">a decision tree</a>. The flat amount here is 29.6 gigawatts (GW), the average of all 366 days, and to begin with every day gets it. Then the model grows a very small tree, no more than two yes or no questions about each day, and the tree's whole job is to forecast the misses.<Fn n={1} /></p>
       <Wide><SixDays /></Wide>
 
-      <Section title="What each small tree puts right" />
+      <Section title="What each small tree corrects" />
       <p>On 17 January 2024 it averaged −1.4 °C and the country used 38.8 GW, so the flat amount left that day 9.2 GW short. The first tree put it in with the other days below 5.6 °C, which were 5.0 GW short on average, and I let the model keep a tenth of that, so its forecast went up by 0.5 GW. The second tree was grown on whatever was still missing, and so on, and after 60 of them 17 January was 0.7 GW short. The last day of that January is still 2.5 GW short, because nothing the model was told about it (how cold it was, and that it was a working day) explains the rest.</p>
       <p>The gradient in the name is the direction that shrinks the misses fastest, which here is simply towards what each day really used, so every tree is grown on the misses. Boosting is building something strong out of a lot of weak pieces.<Fn n={2} /> A random forest uses lots of trees as well, but that's 500 people answering at once, and this is one person correcting the same answer 60 times.</p>
 
@@ -18,7 +18,7 @@ export default function Page() {
       <Wide><Rounds /></Wide>
       <p>Knowing when to stop is harder, because on the year it learns from, every extra tree makes the misses smaller, all the way down to 1.7% after 2,000 of them. On the year after, they stopped shrinking at about 60 trees and had crept back up to 4.4% by the end, since the later trees were only learning the accidents of one particular year. You can find that point without waiting for next year to happen: hide a slice of the days you've got, and stop when the misses on the hidden slice stop falling. I hid two months at a time, and that said about 60 trees as well.</p>
 
-      <Section title="Whether it beats a simple regression" />
+      <Section title="How boosting compares with a simple regression" />
       <p>Given only the temperature and the type of day, boosting loses. A regression line with one bend in it, sloping while it's cold and flat once it's mild, missed the following year by 3.8% of demand and boosting by 4.0%, which is roughly what you'd get by copying the same day last week, so those 60 trees bought me nothing.</p>
       <p>Boosting needs more to work with, so I gave both of them three years of days and five more facts about each: yesterday's temperature, the day of the week, the hours of daylight, whether it was the Christmas break, and demand a week earlier. The regression missed by 2.2% and boosting by 1.9%. I scored them 4,000 times on weeks picked at random from that year, and 19 times in 20 boosting won by between 0.07 and 0.51 of a percentage point, so it's a real win and a modest one. (Both scores lean on knowing the day's real temperature, so a live forecast would do worse.)</p>
       <Wide><Against /></Wide>

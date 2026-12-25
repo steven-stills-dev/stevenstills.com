@@ -50,23 +50,23 @@ function Strip({ days, ink, model, now }: { days: number; ink: string[]; model?:
 /** Fitting your own model beside borrowing one: one history gone over many times, or many histories and then yours. */
 export function TwoWays() {
   const seen = useSeen<HTMLDivElement>();
-  const next = <div className="af-next"><p><span>Your numbers</span><b>Next</b></p><Strip days={7} ink={follow(yours, 7, 0, 5)} model={follow(yours, 7, 5, 7)} now={5} /></div>;
+  const next = <div className="af-next"><p><span>Your numbers</span><b>Forecast</b></p><Strip days={7} ink={follow(yours, 7, 0, 5)} model={follow(yours, 7, 5, 7)} now={5} /></div>;
   return (
-    <Box title="Your Own Model and a Pretrained One">
+    <Box title="Training of Fitted and Pretrained Models">
       <div ref={seen} className="qt" aria-hidden="true">
         <ul className="qt-key">
-          <li><svg width={26} height={12}><path className="qt-line" stroke={TONE.ink} d="M0 6H26" /></svg>What happened</li>
+          <li><svg width={26} height={12}><path className="qt-line" stroke={TONE.ink} d="M0 6H26" /></svg>Actual values</li>
           <li><svg width={26} height={12}><path className="qt-line" stroke={TONE.mark} d="M0 6H26" /></svg>The model's line</li>
-          <li><i className="af-miss" />Its miss</li>
+          <li><i className="af-miss" />Gap between the two lines</li>
         </ul>
         <div className="af-ways">
           <div className="af-way">
-            <p className="af-name">Your own</p>
+            <p className="af-name">Fitted to your own numbers</p>
             <div className="af-tries">{TRIES.map((f, i) => <div key={i}><span>Try {i + 1}</span><div><Strip days={5} ink={follow(yours, 5)} model={follow(f, 5)} /></div></div>)}</div>
             {next}
           </div>
           <div className="af-way">
-            <p className="af-name">Pretrained</p>
+            <p className="af-name">Pretrained on other people's numbers</p>
             <div className="af-wall">{OTHERS.map(([name, f]) => <div key={name}><span>{name}</span><Strip days={4} ink={follow(f, 4)} /></div>)}</div>
             {next}
           </div>
@@ -82,19 +82,19 @@ export function TwoWays() {
    By how much: temperature and storms from ECMWF's Technical Memorandum 938, sections 4.1 and 5.2; rain from its review of 2025; the second look at
    wind from Kocsis and Baran, section 4; records from Van Velthoven and others, section 5.1, the fall in the score at 48 hours for each of four models. */
 const CLOSER: [test: string, how: string, rows: [what: string, side: "physics" | "learned" | "split", by: string][]][] = [
-  ["ECMWF's two models", "By how much", [
+  ["ECMWF's two models", "Machine learning against physics", [
     ["Everyday temperature", "learned", "Clear lead at five days out"], ["Rain", "learned", "About 10% better, or half a day to a day further out"], ["Tropical storm path", "learned", "Accurate half a day to a day further out"],
-    ["Everyday wind", "split", "Ahead in ECMWF's checks, 3 to 4% behind in a second study"], ["Tropical storm strength", "physics", "The learned model makes storms too weak"],
+    ["Everyday wind", "split", "Learned model ahead in ECMWF's checks, 3 to 4% behind in a second study"], ["Tropical storm strength", "physics", "The learned model makes storms too weak"],
   ]],
-  ["Newer models, records of 2022", "By how much, across four models", [["Record heat", "learned", "18 to 34% better"], ["Record cold", "learned", "34 to 41% better"], ["Record wind", "split", "From 19% better to 29% worse"]]],
+  ["Newer models, record weather of 2022", "Four learned models against physics", [["Record heat", "learned", "18 to 34% better"], ["Record cold", "learned", "34 to 41% better"], ["Record wind", "split", "Learned models 19% better to 29% worse"]]],
 ];
-const SAYS = { physics: "physics is closer", learned: "machine learning is closer", split: "no clear winner" };
+const SAYS = { physics: "physics is more accurate", learned: "machine learning is more accurate", split: "no clear winner" };
 
 /** One switch for each thing a weather forecast has to get right, thrown to whichever kind of model came closer. */
 export function Closer() {
   const seen = useSeen<HTMLDivElement>();
   return (
-    <Box title="The Closer Weather Forecast">
+    <Box title="More Accurate Model by Type of Weather">
       <div ref={seen} className="qt af-sw">
         {CLOSER.map(([test, how, rows]) => (
           <div key={test}>
@@ -106,25 +106,25 @@ export function Closer() {
             </ul>
           </div>
         ))}
-        <p className="qt-foot">A block in the middle means no clear winner. The records are heat, cold and wind over land that passed anything from 1979 to 2021, forecast two days ahead, and the percentages compare scores for the odds that four models gave. In the second wind study the learned model's average miss was about 3% bigger and its score for the odds about 4% worse.</p>
+        <p className="qt-foot">A block in the middle means no clear winner. The records are heat, cold and wind over land that passed anything from 1979 to 2021, forecast two days ahead, and the percentages compare scores for the odds that four models gave. In the second wind study the learned model's average error was about 3% bigger and its score for the odds about 4% worse.</p>
       </div>
     </Box>
   );
 }
 
-/* Hertel and others, table 4, the TransnetBW columns: average miss in MW, the same as a % of average demand, and RMSE in MW. */
+/* Hertel and others, table 4, the TransnetBW columns: average error in MW, the same as a % of average demand, and RMSE in MW. */
 const GERMAN: [name: string, mae: number, share: number, rmse: number][] = [
-  ["Best neural network", 143.6, 2.22, 191.7], ["Boosted trees", 186, 2.87, 259.8], ["Chronos-2", 186.5, 2.88, 280], ["Linear regression", 237.7, 3.67, 322.2], ["Last similar day", 355.3, 5.49, 487.1],
+  ["Best neural network", 143.6, 2.22, 191.7], ["Boosted trees", 186, 2.87, 259.8], ["Chronos-2", 186.5, 2.88, 280], ["Linear regression", 237.7, 3.67, 322.2], ["Repeating last similar day", 355.3, 5.49, 487.1],
 ];
 
 export function GermanGrid() {
   return (
-    <Box title="Average Miss on a German Grid" sub="MW">
-      <LiquidChart alt={`Average miss when forecasting the demand of the grid in Baden-Württemberg up to four days ahead, in 2024 and 2025. ${GERMAN.map(([name, mae]) => `${name}: ${fmt(mae, 1)} MW.`).join(" ")}`}
+    <Box title="Average Demand Forecast Error on a German Grid" sub="MW">
+      <LiquidChart alt={`Average error when forecasting the demand of the grid in Baden-Württemberg up to four days ahead, in 2024 and 2025. ${GERMAN.map(([name, mae]) => `${name}: ${fmt(mae, 1)} MW.`).join(" ")}`}
         chart={{ kind: "hbars", unit: "MW", mark: 2, items: GERMAN.map(([label, value]) => ({ label, value })) }} />
       <div className="qt">
-        <Table t={{ head: ["", "Average miss, MW", "Share, %", "RMSE, MW"], rows: GERMAN.map(([name, mae, share, rmse]) => [name, fmt(mae, 1), fmt(share, 2), fmt(rmse, 1)]) }} className="under" />
-        <p className="qt-foot">Hourly demand on the TransnetBW grid in Baden-Württemberg through 2024 and 2025, forecast up to four days ahead, from the Karlsruhe test. The last similar day is the latest one of the same kind: working day, Saturday, or Sunday and holiday. Share is the average miss over average demand, and RMSE is a typical miss that counts big ones for more.</p>
+        <Table t={{ head: ["", "Average error, MW", "Average error, % of demand", "RMSE, MW"], rows: GERMAN.map(([name, mae, share, rmse]) => [name, fmt(mae, 1), fmt(share, 2), fmt(rmse, 1)]) }} className="under" />
+        <p className="qt-foot">Hourly demand on the TransnetBW grid in Baden-Württemberg through 2024 and 2025, forecast up to four days ahead, from the Karlsruhe test. The last similar day is the latest one of the same kind: working day, Saturday, or Sunday and holiday. The % of demand is the average error over average demand, and RMSE is a typical error that counts big ones for more.</p>
       </div>
     </Box>
   );
@@ -149,18 +149,18 @@ export function FairTest() {
   const mw = (of: number[], i: number, dy: number) => ({ x: AT[i], y: of[i], text: `${fmt(of[i])} MW`, dx: 0, dy }), pc = (of: number[], i: number, dy: number) => ({ x: AT[i], y: cut(of, i), text: `${fmt(cut(of, i))}%`, dx: 0, dy });
   const row = (name: string, of: number[]) => [name, `${fmt(cut(of, 0))}%`, `${fmt(cut(of, 1))}%`, `${fmt(cut(of, 0) - cut(of, 1), 1)} points`];
   return (
-    <Box title="Average Miss on Victoria's Demand">
+    <Box title="Demand Forecast Error in Victoria, Australia">
       <Quant h={560} near="point" shade={[[2013, 2022]]} x={{ min: 2013, max: 2026.5, step: 1, minor: 1, ticks: [[AT[0], WHEN[0]], [AT[1], WHEN[1]]], title: "Year, fine lines on 1 January" }}
         tip={(x) => WHEN[+(x > 2020)]}
-        foot="Two tests from the paper on t0, of hourly demand forecast a day ahead with three weeks of history and the temperature that turned up: 61 days in 2014 and 62 in 2024, with nothing measured in between. The lower panel and the table show how much smaller each miss is than repeating yesterday's, and a point is one percentage point. t0 may have read anything in the shaded years, up to the end of 2021, and TabICL learned only from computer-made data."
-        alt={`Average miss when forecasting hourly electricity demand in Victoria, Australia, a day ahead. In late 2014, a stretch in t0's training data, t0 missed by ${fmt(T0[0])} MW and repeating yesterday by ${fmt(SIMPLE[0])} MW, so t0's miss was ${fmt(cut(T0, 0))}% smaller. In late 2024, after everything it had read, t0 missed by ${fmt(T0[1])} MW and repeating yesterday by ${fmt(SIMPLE[1])} MW, ${fmt(cut(T0, 1))}% smaller. TabICL, which learned only from computer-made data, went from ${fmt(cut(TABICL, 0))}% smaller to ${fmt(cut(TABICL, 1))}%. Three more models also lost ground: ${RIVALS.map(([n, of]) => `${n} from ${fmt(cut(of, 0))}% to ${fmt(cut(of, 1))}%`).join(", ")}.`}
+        foot="Two tests from the paper on t0, of hourly demand forecast a day ahead with three weeks of history and the actual temperature: 61 days in 2014 and 62 in 2024, with nothing measured in between. The lower panel and the table show how much smaller each error is than repeating yesterday's, and a point is one percentage point. t0 may have read anything in the shaded years, up to the end of 2021, and TabICL learned only from computer-made data."
+        alt={`Average error when forecasting hourly electricity demand in Victoria, Australia, a day ahead. In late 2014, a stretch in t0's training data, t0 missed by ${fmt(T0[0])} MW and repeating yesterday by ${fmt(SIMPLE[0])} MW, so t0's error was ${fmt(cut(T0, 0))}% smaller. In late 2024, after everything it had read, t0 missed by ${fmt(T0[1])} MW and repeating yesterday by ${fmt(SIMPLE[1])} MW, ${fmt(cut(T0, 1))}% smaller. TabICL, which learned only from computer-made data, went from ${fmt(cut(TABICL, 0))}% smaller to ${fmt(cut(TABICL, 1))}%. Three more models also lost ground: ${RIVALS.map(([n, of]) => `${n} from ${fmt(cut(of, 0))}% to ${fmt(cut(of, 1))}%`).join(", ")}.`}
         panels={[
-          { y: { min: 0, max: 900, step: 200, minor: 4, title: "Average miss, MW", unit: "MW", digits: 0 }, rules: [{ x: 2022, text: "1 January 2022", wide: true }],
+          { y: { min: 0, max: 900, step: 200, minor: 4, title: "Average error, MW", unit: "MW", digits: 0 }, rules: [{ x: 2022, text: "1 January 2022", wide: true }],
             series: [{ name: "Room", quiet: true, line: false, mark: "none", pts: Array.from({ length: 21 }, (_, i) => [AT[0] + i / 2, SIMPLE[0] + (i / 20) * (SIMPLE[1] - SIMPLE[0])]) },   // unseen: it keeps the table off the long line
               { name: "Repeating yesterday", dash: true, r: 3, pts: AT.map((x, i) => [x, SIMPLE[i]]) }, { ...RIVAL, name: "TS-ICL, Chronos-2 small and Nori", pts: [] }, ...lines((of, i) => of[i])],   // the empty one puts all three in one line of the key
             notes: [mw(SIMPLE, 0, -10), mw(SIMPLE, 1, -10), mw(T0, 0, 12), mw(T0, 1, 34)],
-            table: { at: "tl", head: ["Smaller by", "2014", "2024", "Fall"], rows: [row("t0", T0), ...RIVALS.map(([n, of]) => row(n, of)), row("TabICL", TABICL)] } },
-          { share: 0.7, y: { min: 0, max: 70, step: 20, minor: 4, title: "Smaller by, %", unit: "%", digits: 0 }, rules: [{ x: 2022, text: "t0 may have read", end: true, low: true }, { x: 2022, text: "Unread", low: true }], series: lines(cut, ", smaller by"),
+            table: { at: "tl", head: ["Error below repeating yesterday", "2014", "2024", "Fall"], rows: [row("t0", T0), ...RIVALS.map(([n, of]) => row(n, of)), row("TabICL", TABICL)] } },
+          { share: 0.7, y: { min: 0, max: 70, step: 20, minor: 4, title: "Error below repeating yesterday, %", unit: "%", digits: 0 }, rules: [{ x: 2022, text: "In t0's training", end: true, low: true }, { x: 2022, text: "Unseen", low: true }], series: lines(cut, ", error below repeating yesterday by"),
             draw: (X, Y) => X(AT[0]) - X(2013) > 110 && RIVALS.map(([name, mw]) => <text key={name} className="qt-lab" x={X(AT[0]) - 10} y={Y(cut(mw, 0)) + 4} textAnchor="end">{name}</text>),
             notes: [pc(T0, 0, -14), pc(T0, 1, -22), pc(TABICL, 0, 12), pc(TABICL, 1, 12)] },
         ]} />

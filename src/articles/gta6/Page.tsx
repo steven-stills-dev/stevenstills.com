@@ -12,7 +12,7 @@ import "./gta6.css";
 
 const HH = Array.from({ length: 48 }, (_, k) => `${String(Math.floor(k / 2)).padStart(2, "0")}:${k % 2 ? "30" : "00"}`);
 const f = data.facts;
-const MAPS = { "Players per 1,000 residents": "per1000", "Extra evening load": "mw" } as const;
+const MAPS = { "Players per 1,000 residents": "per1000", "Extra evening demand": "mw" } as const;
 const ext = { target: "_blank", rel: "noopener" };
 type MapKey = keyof typeof MAPS;
 
@@ -37,19 +37,19 @@ function HomeChart() {
           { y: { min: 0, max: 0.6, step: 0.1, minor: 2, title: "Use, kWh per half hour", unit: "kWh", digits: 2 }, series: pair(home, play),
             bands: [{ pts: home.map((v, t): [number, number, number] => [t, v, play[t]]) }],
             notes: [{ x: top(play), y: play[top(play)], text: `${HH[top(play)]}: ${kwh(play[top(play)], 2)}`, dx: 24, dy: -8 }, { x: top(home), y: home[top(home)], text: `${HH[top(home)]}: ${kwh(home[top(home)], 2)}`, dx: -24, dy: -14 }],
-            table: { at: "tl", head: ["", "Ordinary", "Launch", "Extra"], rows: [
-              ["All day", kwh(used, 2), kwh(usedOnLaunch, 2), `+${kwh(usedOnLaunch - used)}`], ["Average draw", `${fmt((1000 * used) / 24)} W`, `${fmt((1000 * usedOnLaunch) / 24)} W`, `+${fmt(100 * (usedOnLaunch / used - 1))}%`],
-              ["Largest draw", `${fmt(2000 * Math.max(...home))} W`, `${fmt(2000 * Math.max(...play))} W`, `+${fmt(2000 * (Math.max(...play) - Math.max(...home)))} W`], ["Largest at", HH[top(home)], HH[top(play)], `+${(top(play) - top(home)) / 2} hour`], ["Cost", pounds(used), pounds(usedOnLaunch), `+${f.cost_p}p`],
+            table: { at: "tl", head: ["", "Ordinary", "Launch", "Extra use"], rows: [
+              ["Total use", kwh(used, 2), kwh(usedOnLaunch, 2), `+${kwh(usedOnLaunch - used)}`], ["Average power", `${fmt((1000 * used) / 24)} W`, `${fmt((1000 * usedOnLaunch) / 24)} W`, `+${fmt(100 * (usedOnLaunch / used - 1))}%`],
+              ["Peak power", `${fmt(2000 * Math.max(...home))} W`, `${fmt(2000 * Math.max(...play))} W`, `+${fmt(2000 * (Math.max(...play) - Math.max(...home)))} W`], ["Time of peak", HH[top(home)], HH[top(play)], `+${(top(play) - top(home)) / 2} hour`], ["Cost", pounds(used), pounds(usedOnLaunch), `+${f.cost_p}p`],
             ] } },
-          { share: 0.3, y: { min: 0, max: 0.3, step: 0.1, minor: 2, title: "Extra, kWh", unit: "kWh", digits: 2 }, bars: [{ name: "Extra", pts: home.map((v, t): [number, number] => [t, play[t] - v]), w: 0.7, tone: "mark" }],
-            series: [{ name: "Ordinary average", tone: "ink", dash: true, mark: "none", pts: pts(home.map(() => mean(home))) }],
+          { share: 0.3, y: { min: 0, max: 0.3, step: 0.1, minor: 2, title: "Extra use, kWh", unit: "kWh", digits: 2 }, bars: [{ name: "Extra use", pts: home.map((v, t): [number, number] => [t, play[t] - v]), w: 0.7, tone: "mark" }],
+            series: [{ name: "Average use, ordinary day", tone: "ink", dash: true, mark: "none", pts: pts(home.map(() => mean(home))) }],
             draw: (X, Y) => {
               const room = X(LOOPS[1]) - X(LOOPS[0]), one = room < 50;   // on a phone, one label over the first two loops
-              return (one ? [(LOOPS[0] + LOOPS[1]) / 2] : LOOPS).map((t) => <text key={t} className="qt-lab" x={X(t + 2.5)} y={Y(f.slot_kwh) - 7} textAnchor="middle">{kwh(f.loop_kwh)}{one ? " each" : room > 110 ? " in 3 hours" : ""}</text>);
+              return (one ? [(LOOPS[0] + LOOPS[1]) / 2] : LOOPS).map((t) => <text key={t} className="qt-lab" x={X(t + 2.5)} y={Y(f.slot_kwh) - 7} textAnchor="middle">{kwh(f.loop_kwh)}{one ? " per 3 hours" : room > 110 ? " in 3 hours" : ""}</text>);
             } },
           { share: 0.6, y: { min: 0, max: 12, step: 4, minor: 4, title: "Running total, kWh", unit: "kWh", digits: 1 }, rules: [{ y: used, text: `Ordinary day, ${kwh(used, 2)}` }],
-            series: [{ name: "Launch day total", tone: "mark", mark: "square", r: 2, pts: pts(running(play)) }, { name: "Ordinary total", tone: "ink", mark: "box", r: 2, pts: pts(running(home)) }],
-            notes: [{ x: past, y: running(play)[past], text: `${HH[past]}: past an ordinary day`, dx: -24, dy: -12, wide: true }, { x: 47, y: usedOnLaunch, text: kwh(usedOnLaunch, 2), dx: -14, dy: -13 }] },
+            series: [{ name: "Launch day total", tone: "mark", mark: "square", r: 2, pts: pts(running(play)) }, { name: "Ordinary day total", tone: "ink", mark: "box", r: 2, pts: pts(running(home)) }],
+            notes: [{ x: past, y: running(play)[past], text: `${HH[past]}: above an ordinary day's total`, dx: -24, dy: -12, wide: true }, { x: 47, y: usedOnLaunch, text: kwh(usedOnLaunch, 2), dx: -14, dy: -13 }] },
         ]} />
     </Box>
   );
@@ -64,16 +64,16 @@ function NationalChart() {
   const day = sum(before) / 2, extra = sum(added) / 2000;
   return (
     <Box title="National Demand on Launch Day">
-      <Quant h={600} x={DAY} tip={slot} foot={`The ordinary day is Elexon's first count of national demand for Thursday 12 November 2026. Launch day is simulated: that line plus ${f.watts} W for each of the ${fmt(f.gb_players / 1e6, 2)} million players in Great Britain, at the hours the text assumes. The average miss is the day-ahead forecast's over 2024 and 2025, all hours together, as a share of demand.`}
-        alt={`Both days follow almost the same line, lowest at ${gw(before[low(before)])} at ${HH[low(before)]} and highest at ${gw(before[top(before)])} at ${HH[top(before)]}. The simulated launch adds ${fmt(added[N])} MW at most during the working day and ${fmt(added[E])} MW from ${HH[E]} to ${HH[added.lastIndexOf(added[E]) + 1]}, where the forecast's average miss of ${MISS}% would be ${fmt(before[E] * 10 * MISS)} MW at ${HH[E]}.`}
+      <Quant h={600} x={DAY} tip={slot} foot={`The ordinary day is Elexon's first count of national demand for Thursday 12 November 2026. Launch day is simulated: that line plus ${f.watts} W for each of the ${fmt(f.gb_players / 1e6, 2)} million players in Great Britain, at the hours the text assumes. The average error is the day-ahead forecast's over 2024 and 2025, all hours together, as a share of demand.`}
+        alt={`Both days follow almost the same line, lowest at ${gw(before[low(before)])} at ${HH[low(before)]} and highest at ${gw(before[top(before)])} at ${HH[top(before)]}. The simulated launch adds ${fmt(added[N])} MW at most during the working day and ${fmt(added[E])} MW from ${HH[E]} to ${HH[added.lastIndexOf(added[E]) + 1]}, where the forecast's average error of ${MISS}% would be ${fmt(before[E] * 10 * MISS)} MW at ${HH[E]}.`}
         panels={[
           { y: { min: 20, max: 45, step: 5, minor: 5, title: "National demand, GW", unit: "GW", digits: 2 }, series: pair(before, after),
             notes: [{ x: top(before), y: after[top(before)], text: `${HH[top(before)]}: ${gw(before[top(before)])}`, dx: 0, dy: -18 }, { x: low(before), y: before[low(before)], text: `${HH[low(before)]}: ${gw(before[low(before)])}`, dx: 24, dy: 14 }],
-            table: { at: "tl", head: ["", "Ordinary", "Extra", "Rise"], rows: [
+            table: { at: "tl", head: ["", "Ordinary", "Extra demand", "Rise"], rows: [
               ["All day", `${fmt(day, 1)} GWh`, `+${fmt(extra, 1)} GWh`, `+${fmt((100 * extra) / day, 1)}%`], row(low(before), ", low"), row(N), row(top(before), ", peak"), row(E),
             ] } },
-          { share: 0.5, y: { min: 0, max: 1200, step: 400, minor: 4, title: "Extra, MW", unit: "MW", digits: 0 }, bars: [{ name: "Extra", pts: pts(added), w: 0.7, tone: "mark" }],
-            series: [{ name: `Average forecast miss, ${MISS}%`, tone: "ink", dash: true, mark: "none", pts: pts(before.map((v) => v * 10 * MISS)) }],
+          { share: 0.5, y: { min: 0, max: 1200, step: 400, minor: 4, title: "Extra demand, MW", unit: "MW", digits: 0 }, bars: [{ name: "Extra demand", pts: pts(added), w: 0.7, tone: "mark" }],
+            series: [{ name: `Average forecast error, ${MISS}% of demand`, tone: "ink", dash: true, mark: "none", pts: pts(before.map((v) => v * 10 * MISS)) }],
             notes: [{ x: E, y: added[E], text: `${HH[E]}: ${fmt(added[E])} MW`, dx: 0, dy: -22 }, { x: N, y: added[N], text: `${HH[N]}: ${fmt(added[N])} MW`, dx: 0, dy: -18 }] },
         ]} />
     </Box>
@@ -91,7 +91,7 @@ function PlayersMap({ h }: { h?: number }) {
   const domain: [number, number] = [Math.floor(Math.min(...vals) / 5) * 5 - 5, Math.ceil(Math.max(...vals) / 5) * 5];
   const ends = [Math.max, Math.min].map((f) => data.table.find((r) => r[key] === f(...vals))!);
   return (
-      <Box title={key === "mw" ? "Extra Evening Load by GSP Group" : "Launch-day Players by GSP Group"} sub={key === "mw" ? "MW" : "per 1,000 residents"} h={h}>
+      <Box title={key === "mw" ? "Extra Evening Demand by GSP Group" : "Launch-day Players by GSP Group"} sub={key === "mw" ? "MW" : "per 1,000 residents"} h={h}>
         <div className="gta6-chips" role="group" aria-label="Measure">
           {(Object.keys(MAPS) as MapKey[]).map((o) => (
             <button key={o} aria-pressed={m === o} className={"chip" + (m === o ? " on" : "")} onClick={() => setM(o)}>{o}</button>
@@ -106,11 +106,11 @@ function PlayersMap({ h }: { h?: number }) {
 
 function GroupTable() {
   return (
-    <Box title="Launch Day by GSP Group">
-      <DataTable sortBy="per1000" caption="Estimated launch-day players and extra evening load by GSP group"
-        columns={[{ key: "name", label: "GSP group" }, { key: "young", label: "Aged 18 to 34", unit: "%", digits: 1 },
-          { key: "players", label: "Players", unit: "thousand", digits: 0 }, { key: "per1000", label: "Per 1,000 residents", digits: 0, tint: true },
-          { key: "mw", label: "Extra evening load", unit: "MW", digits: 0 }]}
+    <Box title="Launch-day Players and Extra Demand by GSP Group">
+      <DataTable sortBy="per1000" caption="Estimated launch-day players and extra evening demand by GSP group"
+        columns={[{ key: "name", label: "GSP group" }, { key: "young", label: "People aged 18 to 34", unit: "%", digits: 1 },
+          { key: "players", label: "Players", unit: "thousand", digits: 0 }, { key: "per1000", label: "Players per 1,000 residents", digits: 0, tint: true },
+          { key: "mw", label: "Extra evening demand", unit: "MW", digits: 0 }]}
         rows={data.table} />
     </Box>
   );

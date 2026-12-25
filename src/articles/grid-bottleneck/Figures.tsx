@@ -5,7 +5,7 @@ import { useSize } from "../../lib/useSize";
 import "./grid-bottleneck.css";
 
 const COIN = 25;   // £m
-const SIDES = [{ key: "wind", name: "Wind switched off", m: 369 }, { key: "gas", name: "Gas switched on", m: 916 }];
+const SIDES = [{ key: "wind", name: "Paid to wind farms to switch off", m: 369 }, { key: "gas", name: "Paid to gas plants to switch on", m: 916 }];
 const NUDGE = [0, 2, -1.5, 1, -2, .5, 1.5, -1];   // nobody stacks coins straight
 
 /** A turbine at rest and a gas plant at work, each drawn standing on the point 0,0. */

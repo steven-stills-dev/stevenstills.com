@@ -62,7 +62,7 @@ const LAST = data.years.length - 1, FIRST = data.years[0];
 /** The last day of data, in full. */
 export const END = new Date(data.last).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const RATE = 1;  // years per second
-const MODES: { key: Mode; label: string }[] = [{ key: "mean", label: "Mean" }, { key: "max", label: "Max" }, { key: "min", label: "Min" }];
+const MODES: { key: Mode; label: string }[] = [{ key: "mean", label: "Daily mean" }, { key: "max", label: "Daily high" }, { key: "min", label: "Daily low" }];
 const Z = Array.from({ length: data.grid.n }, (_, g) => data.grid.z0 + g * data.grid.dz);
 const HALF = data.modes.mean.bins[0].map((_, k) => -3.75 + k / 2);   // the middle of each half σ the days are counted in
 const tail = (y: number) => (y === LAST && !data.last.endsWith("-12-31") ? `to ${dlabel(data.last)}` : "");
@@ -156,12 +156,12 @@ const Years = memo(function Years({ mode, y }: { mode: Mode; y: number }) {
           ),
         },
         {
-          share: 0.5, y: { min: 0, max: 4, step: 1, minor: 2, title: "Gap, °C", unit: "°C", digits: 2 },
+          share: 0.5, y: { min: 0, max: 4, step: 1, minor: 2, title: "Gap to normal, °C", unit: "°C", digits: 2 },
           series: [{ name: "Average gap to normal", pts: at((k) => m.shift[k]) }, { name: `${year} gap`, quiet: true, line: false, tone: "mark", r: 5, pts: [[year, m.shift[y]]] }],
           rules: [{ y: usual, text: `Average, ${signed(usual)} °C`, low: true, end: true }],
           table: { head: ["", ...both.map((k) => String(data.years[k]))], rows: [
-            row("Days counted", (k) => String(m.n[k])), row("Average gap", (k) => `${signed(m.shift[k], 2)} °C`), row("Average gap, in SDs", (k) => `${signed(m.mean[k], 2)} SD`), row("Spread of the gaps", (k) => `${fmt(m.sd[k], 2)} SD`),
-            row("Warmer than normal", (k) => `${fmt(part(m, k, 4, 7))}%`), row("Colder than normal", (k) => `${fmt(part(m, k, 0, 3))}%`), row("Beyond ±2 SD", (k) => `${fmt(part(m, k, 0, 2) + part(m, k, 5, 7), 1)}%`),
+            row("Days counted", (k) => String(m.n[k])), row("Average gap to normal", (k) => `${signed(m.shift[k], 2)} °C`), row("Average gap, in SDs", (k) => `${signed(m.mean[k], 2)} SD`), row("Spread of the gaps", (k) => `${fmt(m.sd[k], 2)} SD`),
+            row("Days warmer than normal", (k) => `${fmt(part(m, k, 4, 7))}%`), row("Days colder than normal", (k) => `${fmt(part(m, k, 0, 3))}%`), row("Days beyond ±2 SD", (k) => `${fmt(part(m, k, 0, 2) + part(m, k, 5, 7), 1)}%`),
           ] },
         },
       ]} />
@@ -204,7 +204,7 @@ export default function BellFigure() {
   };
 
   return (
-    <Box title="Distribution of Daily Temperature">
+    <Box title="Daily Temperature Against the 1961 to 1990 Average">
       <div className="bc-bar">
         <div className="bc-controls">
           <button type="button" className="bc-play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
@@ -221,14 +221,14 @@ export default function BellFigure() {
       </div>
       <ul className="qt-key" aria-hidden="true">
         {CATS.map((c, k) => <li key={c.name}><i className={k === 3 ? "bc-ring" : undefined} style={{ background: c.color }} />{c.name}</li>)}
-        <li><svg width={10} height={12}><circle cx={5} cy={6} r={3} /></svg>Days counted</li>
+        <li><svg width={10} height={12}><circle cx={5} cy={6} r={3} /></svg>Days in each half SD</li>
         <li><svg width={26} height={12}><path className="qt-line" stroke={TONE.ink} strokeDasharray="4 3" d="M0 6H26" /></svg>{FIRST}</li>
       </ul>
       <div className="bc-pair">
         <div ref={plot}><Days mode={mode} t={t} /></div>
         <Years mode={mode} y={y} />
       </div>
-      <p className="qt-foot">Every day from 1 January {FIRST} to {END} in the Met Office's Central England series. Normal is the 1961 to 1990 average for the date, give or take 0.43 of a standard deviation (SD), which is the usual spread around it. The bars at the top are each year's average gap, give or take one SD. The curve smooths the days counted, and the average gap in the last panel leaves out the unfinished year.</p>
+      <p className="qt-foot">Every day from 1 January {FIRST} to {END} in the Met Office's Central England series. Normal is the 1961 to 1990 average for the date, give or take 0.43 of a standard deviation (SD), which is the usual spread around it. The bars at the top are each year's average gap, give or take one SD. The curve smooths the dots, the two dated labels are the coldest and warmest days for the time of year, and the average gap in the last panel leaves out the unfinished year.</p>
     </Box>
   );
 }

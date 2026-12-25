@@ -11,7 +11,7 @@ export default function Page() {
       <Wide><TwoLines /></Wide>
       <p>There are two lines because a good part of the country switches off at weekends and on bank holidays, so those days get the same slope from a lower start. The whole model fits in a sentence: start at 36.9 gigawatts (GW), take off 0.59 GW for every degree above zero, and take off another 3.47 GW if it's a day off. Give it a temperature and a day of the week, and it gives you the demand.</p>
 
-      <Section title="How the line finds its place" />
+      <Section title="How a regression chooses its line" />
       <p>Any straight line you draw will miss most of the dots. The gap between a dot and the line is called a residual, which is a polite word for a miss, and all the regression does is look for the line with the smallest misses. It squares each one before adding them up, so being 2 GW out on one day hurts four times as much as being 1 GW out, and a miss above the line can't cancel one below it.</p>
       <Wide><Misses /></Wide>
       <p>I find the search easier to see than to describe, so here it is with a slider. Tilt the line, score it by the average of its squared misses, and the score rolls round a bowl. A bowl has one lowest point, which is why two people with the same days and the same recipe always end up with the same line.</p>
@@ -21,10 +21,10 @@ export default function Page() {
       <p>The bottom of that bowl is at a slope of −0.59 GW a degree, and unlike most of what comes out of a bigger model, that number means something on its own. One degree colder adds 0.59 GW to the average day, which I make about what 1.9 million typical homes draw between them.<Fn n={2} /> When someone asks why tomorrow's forecast has gone up, you can answer them in one breath. (Some of the 0.59 GW belongs to the short days that tend to come with the cold. Tell the model about <Link to="/statistical-models">daylight</Link> and it comes down to 0.41 GW a degree.)</p>
       <p>The same days will also tell you how sure to be of that 0.59 GW. I refitted the line 4,000 times on weeks picked at random from the same year, and 19 times in 20 the slope came out between 0.53 and 0.65 GW a degree, so I'd say "about 0.6 GW" out loud and not lose any sleep over the second decimal place.</p>
 
-      <Section title="Where a straight line goes wrong" />
+      <Section title="How a straight line and a bent line fit warm days" />
       <p>Past about 14.5 °C the dots stop falling, because by then most of the heating is off and a warmer day has little left to turn down, but the line carries on regardless. On 1 August 2024 it came in 2.3 GW too low. Ask it about a day at 63 °C and it will tell you, with a straight face, that demand has gone below zero.</p>
       <Wide><Bend /></Wide>
-      <p>The cure is to give the line a hinge, so that it falls as far as 14.5 °C and runs flat from there. I tried both on the following year, which neither of them had seen, and the average miss went from 5.1% of demand with the straight line to 3.8% with the bent one. Both were handed each day's real temperature, so with only a weather forecast to go on I'd expect both to do worse.</p>
+      <p>The cure is to give the line a hinge, so that it falls as far as 14.5 °C and runs flat from there. I tried both on the following year, which neither of them had seen, and the average error went from 5.1% of demand with the straight line to 3.8% with the bent one. Both were handed each day's real temperature, so with only a weather forecast to go on I'd expect both to do worse.</p>
       <p>I'd want to know what that bent line says before trusting anything cleverer, because it explains itself, it takes an afternoon, and a big model that can't beat it has some questions to answer. You can try it at home with a year of daily readings from a smart meter and the temperature for each day: make a scatter chart, add a trendline and tick the box that shows the equation. The number in front of the x is what one degree does to your house. Excel will do the lot in a few clicks, and I try not to think about that.</p>
 
       <Footnotes notes={[

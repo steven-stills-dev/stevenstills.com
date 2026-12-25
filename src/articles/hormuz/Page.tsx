@@ -54,22 +54,22 @@ export default function Hormuz() {
         <p>I read any count built on AIS as approximate. Ships that switch off their transponders drop out of the data, and jamming can add crossings that never happened.<Fn n={8} /></p>
       </Prose>
 
-      <Section title="Which tankers are in and around the strait" />
+      <Section title="Which ships the tracker follows, and what its status means" />
       <Prose>
         <p>I have the tracker read AIS positions every 15 minutes and keep three kinds of ship: LNG carriers, oil tankers, and chemical and other tankers, which start switched off so the oil and gas trade leads. Every other vessel type is dropped.<Fn n={9} /></p>
         <p>The status under the title is my own signal. It compares the tankers and LNG carriers seen in the strait over the last 24 hours with the median of the previous 14 days, reading below 60% of that median as disrupted and below 25% of it as interrupted. It also reads interrupted whenever no LNG carrier is in the strait or on course for it.</p>
       </Prose>
 
       <Wide>
-        <Box title={view === "live" ? "Live Vessel Map" : "Hormuz Tracker"} h={612} className="hz-box" alt={view === "live" ? "A map of the Gulf, the Strait of Hormuz and the Gulf of Oman, with a dot for every tanker: oil tankers and gas carriers in orange, chemical and other tankers in grey." : undefined}>
-          <div className="hz-chips" role="group" aria-label="Map style">
+        <Box title={view === "live" ? "Live Map of Tankers Around the Strait of Hormuz" : "Screenshot of the Hormuz Tracker"} h={612} className="hz-box" alt={view === "live" ? "A map of the Gulf, the Strait of Hormuz and the Gulf of Oman, with a dot for every tanker: oil tankers and gas carriers in orange, chemical and other tankers in grey." : undefined}>
+          <div className="hz-chips" role="group" aria-label="Live map or app screenshot">
             {(["live", "app"] as const).map((v) => (
-              <button key={v} aria-pressed={view === v} className={"chip" + (view === v ? " on" : "")} onClick={() => setView(v)}>{v === "live" ? "Live map" : "App view"}</button>
+              <button key={v} aria-pressed={view === v} className={"chip" + (view === v ? " on" : "")} onClick={() => setView(v)}>{v === "live" ? "Live map" : "App screenshot"}</button>
             ))}
           </div>
           {view === "live"
             ? <><HormuzMap /><div className="legend" aria-hidden="true">{([["LNG carrier", 12, true], ["Oil tanker", 9, true], ["Chemical or other tanker", 5, false]] as const).map(([name, size, hot]) => <span key={name}><i className={hot ? "hz-hot" : "hz-other"} style={{ width: size, height: size }} />{name}</span>)}</div></>
-            : <div className="mapwrap"><img className="hz-shot" src="/img/hormuz-app.webp" alt="Hormuz Tracker app on a satellite basemap" /></div>}
+            : <div className="mapwrap"><img className="hz-shot" src="/img/hormuz-app.webp" alt="Screenshot of the Hormuz Tracker app, with tankers on a satellite map" /></div>}
         </Box>
       </Wide>
 
@@ -77,7 +77,7 @@ export default function Hormuz() {
         <p>After any headline about the strait, this is the first thing I'd want to know: are tankers and LNG carriers still crossing, and in which direction?</p>
       </Prose>
 
-      <Section title="Where the tankers go after they leave" />
+      <Section title="How the tracker follows tankers beyond the region" />
       <Prose>
         <p>A tanker that clears the Gulf of Oman would normally drop off a regional map. The tracker keeps following tankers and LNG carriers for 45 days after they were last in the region, and picks up any that are bound for a port inside it, from the feed's worldwide directory.<Fn n={9} k="b" /> Those far-off fixes are older, renewed about every three days, so each popup gives the date and time of the last fix.</p>
         <p>That way the map shows where the cargo that did get out is heading, and which ships are on their way back towards the strait.</p>
@@ -120,7 +120,7 @@ export default function Hormuz() {
         <p>For scale, the US Energy Information Administration put oil flow through the strait at 20 million barrels a day in 2024, and estimated that about 2.6 million barrels a day of the Saudi and UAE pipeline capacity could be available to bypass it.<Fn n={11} k="b" /> The lines on the map show where that 2.6 million can go, and the difference between the two figures is the oil that has no other way out.</p>
       </Prose>
 
-      <Section title="Where ship positions can't be trusted" />
+      <Section title="Where GPS jamming may affect ship positions" />
       <Prose>
         <p>The GPS jamming layer, off by default, shades hexagons over the region by the share of aircraft that report they cannot bound their own position, a reading known as an integrity category of 0. Aircraft are the probe here, so the layer marks where GPS is being disrupted, and the effect on any one ship has to be inferred. Red dots mark the aircraft reporting the fault.<Fn n={12} /></p>
         <p>The layer tells me when to doubt my own map: a tanker that appears to jump across a red hexagon, or a crossing logged inside one, is worth a second look before it goes into anyone's count.</p>

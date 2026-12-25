@@ -26,12 +26,12 @@ export function Tanks() {
   let under = Infinity;
   for (const r of [...rows].reverse()) if (r.d <= 18) r.name = (under = Math.min(r.at + r.d - 2, under - 14)) - r.at;
   return (
-    <Box title="Sixteen Storage Projects">
+    <Box title="Power and Running Time of Sixteen Energy Storage Projects">
       <figure className="ls-tanks" ref={fig}>
         <div ref={ref}>
-          <div className="ls-sum" aria-hidden="true"><b>{fmt(GWH)} GWh in all</b><span className="hydro">Pumped hydro</span><span className="lithium">Lithium battery</span><span className="other">Other</span></div>
+          <div className="ls-sum" aria-hidden="true"><b>{fmt(GWH)} GWh of energy</b><span className="hydro">Pumped hydro</span><span className="lithium">Lithium battery</span><span className="other">Other</span></div>
           <svg width={w} height={y + 1} aria-hidden="true">
-            <text x={0} y={13}>{fmt(MW / 1000, 1)} GW in all</text>
+            <text x={0} y={13}>{fmt(MW / 1000, 1)} GW{w > 260 && " of power"}</text>
             <path className="ls-line" d={`M0 26.5H7M3.5 26.5V${y - 0.5}M0 ${y - 0.5}H7`} />
             {w > 0 && [8, 16, 24, 32].map((h) => <path key={h} className="ls-grid" d={`M${L + X(h)} 26V${y}`} />)}
             {w > 0 && rows.map(({ t: [name, kind, , h], at, d, name: base }) => {

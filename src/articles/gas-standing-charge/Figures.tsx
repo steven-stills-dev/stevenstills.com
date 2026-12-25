@@ -16,7 +16,7 @@ export default function Radiators() {
   const wide = w > 440, pitch = w / ROOM, fin = pitch * 0.78, tall = wide ? 118 : 72, pad = wide ? 5 : 3.5;
   const top = 32, row = tall + (wide ? 66 : 60), H = top + 3 * row - 14, X = (k: number) => k * pitch + (pitch - fin) / 2, inside = tall - 2 * pad;
   return (
-    <Box title="Standing Charge Paid by the Unit" sub="£ a home a year">
+    <Box title="Standing Charge Added to the Price of Gas" sub="£ a home a year">
       <div ref={seen} className="gsc">
         <div ref={ref}>
           {w > 0 && (
@@ -42,7 +42,7 @@ export default function Radiators() {
                 );
               })}
               <path className="gsc-line gsc-cost" d={`M${TEN * pitch} 2V${H}`} />
-              <text className="gsc-b" x={TEN * pitch - 9} y={14} textAnchor="end">Fixed cost £{fmt(COST)}</text>
+              <text className="gsc-b" x={TEN * pitch - 9} y={14} textAnchor="end">Standing charge now, £{fmt(COST)}</text>
             </svg>
           )}
         </div>

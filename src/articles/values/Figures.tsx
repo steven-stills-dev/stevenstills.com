@@ -22,7 +22,7 @@ export function FiveVessels() {
   const rows = w < 620 ? [VESSELS.slice(0, 3), VESSELS.slice(3)] : [VESSELS];
   const s = Math.min(8.4, ...rows.map((r) => (w - 8) / (span(r) + 2)));
   return (
-    <Box title="A Litre in Five Vessels">
+    <Box title="One Litre in Each of Five Vessels">
       <figure className="va-fig" ref={seen}>
         <div ref={ref} aria-hidden="true">
           {w > 0 && rows.map((row, k) => {
@@ -53,9 +53,9 @@ export function FiveVessels() {
 
 /* Minutes on the phone in one week, two weeks before and a month after: Grant and others (2007), table 1. */
 const CALLERS = [
-  { who: "Met the student", before: 107.55, after: 260.73 },
-  { who: "Read his letter", before: 143.29, after: 147.05 },
-  { who: "Neither", before: 119.73, after: 178.93 },
+  { who: "Met a scholarship student", before: 107.55, after: 260.73 },
+  { who: "Only read a student's letter", before: 143.29, after: 147.05 },
+  { who: "Carried on as usual", before: 119.73, after: 178.93 },
 ];
 const HANDSET = "M0 17V6L6 0H36L42 6V17H28.500V9.500H13.500V17Z";
 
@@ -81,7 +81,7 @@ export function Cords() {
   const px = (w - x0 - 78) / 4.35;   // pixels to the hour, with room for a label past the longest call week, 4.35 hours
   const G = 112, H = CALLERS.length * G + 22;
   return (
-    <Box title="Time on the Phone in a Week" sub="hours a caller">
+    <Box title="Fundraising Callers' Weekly Time on the Phone" sub="hours a caller">
       <figure className="va-fig" ref={seen}>
         <div ref={ref} aria-hidden="true">
           {w > 0 && (
@@ -107,7 +107,7 @@ export function Cords() {
             </svg>
           )}
         </div>
-        <figcaption className="sr-only">Six telephone cords drawn as long as the average time a caller in each group spent on the phone in a week. The 17 who met the student went from 1 hour 48 minutes to 4 hours 21 minutes a month later, marked in orange. The 12 who only read his letter went from 2 hours 23 minutes to 2 hours 27 minutes, and the 10 who had neither from 2 hours to 2 hours 59 minutes.</figcaption>
+        <figcaption className="sr-only">Six telephone cords drawn as long as the average time a caller in each group spent on the phone in a week. The 17 who met a scholarship student went from 1 hour 48 minutes to 4 hours 21 minutes a month later, marked in orange. The 12 who only read a student's letter went from 2 hours 23 minutes to 2 hours 27 minutes, and the 10 who carried on as usual from 2 hours to 2 hours 59 minutes.</figcaption>
       </figure>
     </Box>
   );

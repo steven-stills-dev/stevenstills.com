@@ -108,7 +108,7 @@
   .sq-acts.mid { gap: 8px; } .sq-acts.mid .chip { padding: 0 12px; } .sq-acts.sq-modes { max-width: 250px; margin-inline: auto; }   /* two by two, so the order still reads */
   .sq-svg .sq-did { font-size: 1rem; }
 }
-@media (max-width: 370px) { .sq-say { min-height: 6em; } .sq-race { font-size: .75rem; } }
+@media (max-width: 370px) { .sq-say { min-height: 6em; } }
 
 /* the card's picture */
 .sq-slosh { animation: sq-slosh 5s linear infinite; }
@@ -122,6 +122,7 @@
 .sq-race { display: grid; grid-template-columns: auto repeat(2, minmax(0, 9.5rem)); justify-content: center; align-items: center; gap: 8px 10px; margin-bottom: 14px; font-size: .875rem; line-height: 1.25; }
 .sq-race b { font-weight: 600; text-align: center; text-wrap: balance; } .sq-race b:nth-of-type(n + 3) { text-align: left; }
 .sq-race .chip { justify-content: center; height: 44px; padding: 0 8px; font-size: .9375rem; border-color: transparent; box-shadow: var(--raise-s); }
+@media (max-width: 370px) { .sq-race { font-size: .78rem; gap: 8px; } }
 @media (max-width: 760px) { .sq-near-edge { margin: 0 -8px; } }
 
 /* the computer's scores */

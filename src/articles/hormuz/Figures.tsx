@@ -20,7 +20,7 @@ const row = (name: string, f: (v: number[]) => string, a: number[], b: number[])
 const TIME: Axis = { min: -1, max: LAST + 1, step: 7, minor: 1, ticks: GAS.flatMap((_, i): [number, string][] => (i % 14 ? [] : [[i, day(i)]])), title: "Date, 2026" };
 /** Whether a week is wide enough for a long label. Where it isn't, the table under the plot says the same. */
 const roomy = (X: (v: number) => number, px = 60) => X(7) - X(0) > px;
-const STRIKES = { x: EVENT, text: `${day(EVENT)}: strikes` };
+const STRIKES = { x: EVENT, text: `${day(EVENT)}: strikes on Iran` };
 /** A period's average as a dashed line across the days it covers. */
 const level = (v: number[], from: number): QSeries => ({ name: `average ${from}`, quiet: true, dash: true, mark: "none", pts: [[from, mean(v)], [from + v.length - 1, mean(v)]] });
 
@@ -70,7 +70,7 @@ export function MoveSizes() {
         alt={`The share of days that moved by at least each amount. Up to 27 February half of the ${sizes[0].length} moves were under ${p(med[0])} a therm, ${pc(over(sizes[0]))} were above 5p and the largest was ${p(Math.max(...sizes[0]))}. From 28 February half of the ${sizes[1].length} moves were under ${p(med[1])}, ${pc(over(sizes[1]))} were above 5p and the largest was ${p(Math.max(...sizes[1]))}. Of all ${fmt(PAST.n)} moves from January 2018 to 27 February 2026, ${pc(PAST.over5)} were above 5p.`}
         foot="Every marker is one day's change in the System Average Price, up or down, in pence (p) a therm. The 90th percentile is the size nine days in ten stayed within. The last two rows take each move as a share of the price the day before."
         panels={[
-          { y: { min: 0, max: 104, step: 25, minor: 5, title: "Days that moved at least this much, %", unit: "%", digits: 0 },
+          { y: { min: 0, max: 104, step: 25, minor: 5, title: "Share of days with a move of at least this size, %", unit: "%", digits: 0 },
             series: [{ name: "All days, January 2018 to 27 February 2026", tone: "mid", dash: true, mark: "none", pts: PAST.size.map((s, i): [number, number] => [s, PAST.share[i]]) },
               ...PERIODS.flatMap(({ name, tone, mark, days }): QSeries[] => [
                 { name: `${name} line`, quiet: true, tone, mark: "none", pts: [[0, 100], ...days.flatMap((d): [number, number][] => [[d.size, d.share], [d.size, d.share - 100 / days.length]])] },
@@ -83,11 +83,11 @@ export function MoveSizes() {
                 {(k > 0 || X(5) - X(0) > 50) && <text className="qt-lab" x={X(x) + (k ? 8 : -6)} y={Y(y) + (k ? (y === 10 && X(5) - X(0) < 50 ? -22 : -8) : 17)} textAnchor={k ? "start" : "end"}>{p(x)}</text>}
               </g>
             ))),
-            table: { at: "tr", head: ["Daily moves", "All", "2–27 Feb", "From 28 Feb"], rows: [
+            table: { at: "tr", head: ["Daily moves", "2018 to Feb 2026", "2–27 Feb", "From 28 Feb"], rows: [
               ["Days", fmt(PAST.n), ...sizes.map((v) => fmt(v.length))], ["Median", p(PAST.median), ...med.map((v) => p(v))], ["90th percentile", p(PAST.p90), ...far.map((v) => p(v))],
               ["Largest", p(PAST.max), ...sizes.map((v) => p(Math.max(...v)))], ["Days above 5p", pc(PAST.over5), ...sizes.map((v) => pc(over(v)))], ["Days above 5%", pc(PAST.over5Pct), ...[pct0, pct1].map((v) => pc(over(v)))], ["Median, %", pc(PAST.medianPct, 1), ...[pct0, pct1].map((v) => pc(quantile(v.map(Math.abs), 0.5), 1))],
             ] } },
-          { share: 0.28, y: { min: 0, max: 10, step: 5, minor: 5, title: "Days per 1p/therm", unit: "days" },
+          { share: 0.28, y: { min: 0, max: 10, step: 5, minor: 5, title: "Days per 1p step", unit: "days" },
             bars: PERIODS.map(({ name, tone }, k) => ({ name, tone, quiet: true, w: 0.36, pts: Array.from({ length: 35 }, (_, b): [number, number] => [b + 0.31 + 0.38 * k, sizes[k].filter((s) => Math.floor(s) === b).length]) })) },
         ]} />
     </Box>
@@ -100,10 +100,10 @@ const week = SHIPS.flatMap((_, i): [number, number][] => (i < 6 ? [] : [[i, mean
 export function Transits() {
   const average: QSeries = { name: "7-day average", tone: "mark", mark: "none", pts: week }, days = pts(SHIPS);
   return (
-    <Box title="Daily Tanker Transits">
+    <Box title="Daily Tanker Transits Through the Strait of Hormuz">
       <Quant h={560} x={TIME} tip={day}
         alt={`Tankers a day through the strait, 1 February to 16 April 2026. February averaged ${fmt(mean(ships0), 1)} a day, between ${Math.min(...ships0)} and ${Math.max(...ships0)}. The count fell from ${SHIPS[EVENT]} on 28 February to ${SHIPS[EVENT + 1]} on 1 March, and from then averaged ${fmt(mean(ships1), 1)} a day, with none at all on ${ships1.filter((v) => !v).length} of ${ships1.length} days.`}
-        foot="Counts from IMF PortWatch, approximate because ships with transponders off are missed. The strikes began on 28 February, when 36 tankers still crossed, so that day is counted with February. Each 7-day average covers the day and the six before it. SD is the standard deviation, a day's usual distance from the average."
+        foot="Counts from IMF PortWatch, approximate because ships with transponders off are missed. The strikes on Iran began on 28 February, when 36 tankers still crossed, so that day is counted with February. Each 7-day average covers the day and the six before it. SD is the standard deviation, a day's usual distance from the average."
         panels={[
           { y: { min: 0, max: 80, step: 20, minor: 4, title: "Tankers a day", digits: 0 },
             series: [{ name: "Tankers", tone: "ink", pts: days, tag: true }, average, level(ships0, 0), level(ships1, EVENT + 1)],

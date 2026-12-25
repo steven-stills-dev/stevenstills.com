@@ -22,7 +22,7 @@ export default function Decades() {
   return (
     <Box title="Normal Temperature by Decade">
       <Quant h={560} near="point" x={{ min: 1940, max: 2030, step: 10, minor: 1, ticks: D.map((d) => [d.decade + 5, `${d.decade}s`]), title: "Decade" }} tip={(x, name) => `8 to 22 ${name} ${Math.floor(x)}`}
-        alt={`Average temperature in the middle of January and the middle of July, by decade. ${D.map((d) => `${d.decade}s: ${fmt(d.jan, 1)} and ${fmt(d.jul, 1)} °C.`).join(" ")} A normal averaged over 1990 to 2019 is ${fmt(data.normal.jan, 1)} °C in January and ${fmt(data.normal.jul, 1)} °C in July. Single years run from ${fmt(coldest.y, 1)} °C in January ${Math.floor(coldest.x)} to ${fmt(hottest.y, 1)} °C in July ${Math.floor(hottest.x)}. A second panel shows the change on the decade before, with one standard error either side.`}
+        alt={`Average temperature in the middle of January and the middle of July, by decade. ${D.map((d) => `${d.decade}s: ${fmt(d.jan, 1)} and ${fmt(d.jul, 1)} °C.`).join(" ")} A normal averaged over 1990 to 2019 is ${fmt(data.normal.jan, 1)} °C in January and ${fmt(data.normal.jul, 1)} °C in July. Single years run from ${fmt(coldest.y, 1)} °C in January ${Math.floor(coldest.x)} to ${fmt(hottest.y, 1)} °C in July ${Math.floor(hottest.x)}. A second panel shows the change from the decade before, with one standard error either side.`}
         panels={[
           {
             y: { min: -6, max: 23, step: 5, minor: 5, title: "Temperature, °C", unit: "°C", digits: 1 },
@@ -42,14 +42,14 @@ export default function Decades() {
               ));
             },
             table: { head: ["", "January", "July"], rows: [
-              row("1990 to 2019 normal", (m) => `${fmt(data.normal[m], 2)} °C`), row("SD of its 30 years", (m) => `${fmt(sd(within(m, ...OLD)), 2)} °C`), row("2020s so far", (m) => `${fmt(now[m], 2)} °C`),
-              row("Gap to that normal", (m) => `${signed(now[m] - data.normal[m], 2)} °C`), row("Standard error of that gap", (m) => `${fmt(both(within(m, 2020), within(m, ...OLD)), 2)} °C`), row("Trend per decade, 1940 to 2026", (m) => `${signed(line(m), 2)} °C`),
+              row("1990 to 2019 normal", (m) => `${fmt(data.normal[m], 2)} °C`), row("SD of single years, 1990 to 2019", (m) => `${fmt(sd(within(m, ...OLD)), 2)} °C`), row("2020s so far", (m) => `${fmt(now[m], 2)} °C`),
+              row("2020s minus 1990 to 2019 normal", (m) => `${signed(now[m] - data.normal[m], 2)} °C`), row("Standard error of the difference", (m) => `${fmt(both(within(m, 2020), within(m, ...OLD)), 2)} °C`), row("Trend per decade, 1940 to 2026", (m) => `${signed(line(m), 2)} °C`),
             ] },
           },
           {
             share: 0.4, y: { min: -4, max: 5, step: 2, minor: 4, title: "Change, °C", unit: "°C", digits: 1, fmt: (v) => signed(v, 0) },
             bars: months.map((m) => ({ w: 3.4, tone: m === "jan" ? "ink" as const : "mid" as const, pts: change(m).map((c): [number, number] => [c.x, c.v]) })), rules: [{ y: 0, solid: true }],
-            draw: (X, Y) => <><text className="qt-lab" x={X(1940) + 14} y={Y(5) + 17}>On the decade before</text><path className="qt-rule" d={months.flatMap(change).map((c) => `M${X(c.x)} ${Y(c.v - c.e)}V${Y(c.v + c.e)}M${X(c.x) - 3} ${Y(c.v - c.e)}h6M${X(c.x) - 3} ${Y(c.v + c.e)}h6`).join("")} /></>,
+            draw: (X, Y) => <><text className="qt-lab" x={X(1940) + 8} y={Y(5) + 17}>Change from decade before</text><path className="qt-rule" d={months.flatMap(change).map((c) => `M${X(c.x)} ${Y(c.v - c.e)}V${Y(c.v + c.e)}M${X(c.x) - 3} ${Y(c.v - c.e)}h6M${X(c.x) - 3} ${Y(c.v + c.e)}h6`).join("")} /></>,
           },
         ]} />
       <p className="qt-foot">Each mark is one year's average over 8 to 22 January or 8 to 22 July, from ERA5 weather data for 12 towns and cities weighted by population. SD, the standard deviation, is a single year's usual distance from that normal. A column runs from its decade's January average up to its July one, and the 2020s have seven years so far. The thin lines mark one standard error either side of each change, roughly how far luck alone would move it.</p>

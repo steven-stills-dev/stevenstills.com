@@ -17,7 +17,7 @@ export function Buzzers() {
           const c = kind(Math.floor(k / 4), k % 4);
           return <span key={k} className={`ed-b ${c}`}><i>{!c && <s style={{ width: `${WIDTHS[(k * 7) % WIDTHS.length]}%` }} />}</i><u /></span>;
         })}
-        <div className="ed-h ed-anon"><b>£1.1bn to £1.7bn</b>No name</div>
+        <div className="ed-h ed-anon"><b>£1.1bn to £1.7bn</b>Owed on accounts with no name</div>
       </div>
     </Box>
   );

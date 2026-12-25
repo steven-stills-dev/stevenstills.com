@@ -5,9 +5,9 @@ import "./empathy.css";
 
 const WEEK = 0.8;                                  // illustrative levels, as shares of a person
 const READINGS = [
-  { name: "Estimated", from: "Last spring", to: "Now", other: 0.38, read: 0.38 },
-  { name: "Crossed", from: "You", to: "Them", other: 0.2, read: 0.2 },
-  { name: "Checked", from: "You", to: "Them", other: 0.2, read: WEEK },
+  { name: "From their past", from: "Last spring", to: "Now", other: 0.38, read: 0.38 },
+  { name: "From your week", from: "You", to: "Them", other: 0.2, read: 0.2 },
+  { name: "By asking them", from: "You", to: "Them", other: 0.2, read: WEEK },
 ];
 const top = (level: number) => 146 - level * 110;  // where a level sits in the drawing
 
@@ -26,7 +26,7 @@ function Person({ x, level, id, them }: { x: number; level: number; id: string; 
 export function Readings() {
   const seen = useSeen<HTMLDivElement>();
   return (
-    <Box title="Three Readings of One Person">
+    <Box title="Three Ways to Judge How Heavy Someone's Week Is">
       <div ref={seen} className="em-rd" aria-hidden="true">
         {READINGS.map((r, i) => {
           const own = r.read === WEEK, dot = own ? 90 : 30;   // the reading is taken where the dot is
@@ -44,8 +44,8 @@ export function Readings() {
           );
         })}
       </div>
-      <div className="legend" aria-hidden="true"><span><i style={{ background: "var(--orange)" }} />Their week</span><span><svg className="em-mark" width="26" height="10"><path className="em-line" d="M5 5H26" /><circle className="em-dot" cx="5" cy="5" r="4.5" /></svg>Your reading</span></div>
-      <p className="sr-only">Three pairs of people drawn as vessels. In each, the one on the right is someone whose week is four fifths full. Estimated: your reading is taken from their last spring, which was lower, so it misses. Crossed: your reading is taken from your own week, which is lower again, so it misses by more. Checked: your reading is taken from them, so it matches, and your own level stays where it was.</p>
+      <div className="legend" aria-hidden="true"><span><i style={{ background: "var(--orange)" }} />Their week</span><span><svg className="em-mark" width="26" height="10"><path className="em-line" d="M5 5H26" /><circle className="em-dot" cx="5" cy="5" r="4.5" /></svg>Your judgement</span></div>
+      <p className="sr-only">Three pairs of people drawn as vessels. In each, the one on the right is someone whose week is four fifths full. From their past: your judgement is taken from their last spring, which was lower, so it misses. From your week: your judgement is taken from your own week, which is lower again, so it misses by more. By asking them: your judgement is taken from them, so it matches, and your own level stays where it was.</p>
     </Box>
   );
 }
@@ -60,7 +60,7 @@ export function Pairs() {
   const per = w > 640 ? 25 : 10, col = w / per, t = col * 0.25, tall = col * 0.95, low = tall * 0.45;
   const row = tall + col * 0.38, gap = 40, half = (50 / per) * row, height = (100 / per) * row + gap;
   return (
-    <Box title="Listening and Performance" sub="pairs in 100">
+    <Box title="Listening and Performance in Working Relationships" sub="pairs in 100">
       <div ref={seen} className="em-pairs" aria-hidden="true">
         <div ref={ref}>
           {w > 0 && (
@@ -74,8 +74,8 @@ export function Pairs() {
                   })}
                 </g>
               ))}
-              <text x={0} y={half + gap / 2 - col * 0.18 + 4}>50, a coin toss</text>
-              <path className="em-coin" d={`M104 ${half + gap / 2 - col * 0.18}H${w}`} />
+              <text x={0} y={half + gap / 2 - col * 0.18 + 4}>50 by chance</text>
+              <path className="em-coin" d={`M90 ${half + gap / 2 - col * 0.18}H${w}`} />
             </svg>
           )}
         </div>
@@ -84,7 +84,7 @@ export function Pairs() {
         <span><svg width="20" height="26"><g strokeWidth="7"><path className="em-better" d="M4 26V1" /><path className="em-less" d="M15 26V14" /></g></svg>Better listening, better work<b>{WINS}</b></span>
         <span><svg width="20" height="26"><g strokeWidth="7"><path className="em-less" d="M4 26V14" /><path className="em-worse" d="M15 26V1" /></g></svg>Better listening, worse work<b>{100 - WINS}</b></span>
       </div>
-      <p className="sr-only">A hundred pairs of working relationships. In {WINS} the one with the better listening also had the better work, and in {100 - WINS} it had the worse work. A coin toss would give 50 of each.</p>
+      <p className="sr-only">A hundred pairs of working relationships. In {WINS} the one with the better listening also had the better work, and in {100 - WINS} it had the worse work. Chance alone would give 50 of each.</p>
     </Box>
   );
 }
