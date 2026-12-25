@@ -1,4 +1,4 @@
-// Write dist/<path>.html for every article, /articles, /about and /squad: a copy of dist/index.html with its own
+// Write dist/<path>.html for every article, /articles, /about, /games and /squad: a copy of dist/index.html with its own
 // title, description, canonical and Open Graph tags, so link previews and crawlers see the page without running
 // the app. GitHub Pages serves dist/<path>.html at /<path> with a 200. Old /examples links are served too.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -37,6 +37,8 @@ const home = html.match(/<meta property="og:image" content="https:\/\/stevenstil
 if (!home) throw new Error("index.html needs an og:image");
 render({ path: "about", title: "About", type: "website", image: home,
   description: "I give you clean insights into your data, helping you understand your domain, de-risk your margin and open up new revenue options." });
+render({ path: "games", title: "Games", type: "website", image: home,
+  description: "Two games I've built, SQUAD and FISH MAN. Both open in the browser on a phone or a laptop, with nothing to install." });
 render({ path: "squad", title: "SQUAD", type: "website", image: home,
   description: "A two-player grid battler I'm building in Godot, inspired by classic puzzle battle games I used to play with my wife." });
 const articles = { path: "articles", title: "Articles", type: "website", image: home,
@@ -69,4 +71,4 @@ render({ ...list.find((x) => x.path === "game-mechanics"), file: "escalation.htm
 const headline = readFileSync("src/pages/Home.tsx", "utf8").match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
 if (!headline) throw new Error("Home.tsx has no plain headline");
 writeFileSync("dist/index.html", html.replace('<div id="root"></div>', `<div id="root"><noscript><div class="page"><h1 class="h1">${esc(headline)}</h1><p class="lede">${html.match(/<meta name="description" content="([^"]*)"/)[1]}</p><p>${NAME}, <a href="mailto:stevenprusinskistills@proton.me">stevenprusinskistills@proton.me</a>, <a href="https://www.linkedin.com/in/steven-stills">LinkedIn</a>. The articles need JavaScript.</p></div></noscript></div>`));
-console.log(`prerendered ${list.length} articles, /articles, /about and /squad`);
+console.log(`prerendered ${list.length} articles, /articles, /about, /games and /squad`);

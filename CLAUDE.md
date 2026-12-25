@@ -30,6 +30,7 @@ uv run --with playwright scripts/og_images.py [slug ...]    # link-preview image
 uv run --with playwright scripts/shoot.py <path> [width ...]   # a page and each of its figures in Chrome, into review/
 uv run --with playwright scripts/labels.py http://localhost:5173 1440,390,320 [slug ...]   # labels that touch or leave their frame
 node scripts/squad/build.ts       # the numbers, boards and colours in the two pages about SQUAD, from the game's own rules
+node scripts/fishman/build.ts     # the rules, drawing and numbers in the fishing article, from FISH MAN's own code
 ```
 
 Push to `main` deploys via `.github/workflows/deploy.yml`.
@@ -44,10 +45,11 @@ Push to `main` deploys via `.github/workflows/deploy.yml`.
 - `/` first screen: hero beside the photo, then four tiles (leadership, data, articles, games), each named at the top with
   an arrow at the bottom right. The leadership tile opens Personal Reflections. Below them, the seven latest articles, led
   by the newest one that isn't about an app or a game. No tags, chips or numbers in the hero: Steven had them removed.
-- `/articles` every article in its section. `/<slug>` one article. `/about` (Steven's paragraphs, verbatim). `/squad` says what
-  the game is and has a board to practise on (the line under its title is Steven's, verbatim), and `/game-mechanics` is the
-  article "Building game mechanics that scale well" (Steven's title, verbatim), with SQUAD as its example. `/examples` and
-  `/escalation` addresses redirect to the articles that replaced them. Any other address says there's no page there.
+- `/articles` every article in its section. `/<slug>` one article. `/about` (Steven's paragraphs, verbatim). `/games` lists the
+  games, and the header's Games link opens it. `/squad` says what that game is and has a board to practise on (the line under its
+  title is Steven's, verbatim), and `/game-mechanics` is the article "Building game mechanics that scale well" (Steven's title,
+  verbatim), with SQUAD as its example. `/examples` and `/escalation` addresses redirect to the articles that replaced them. Any
+  other address says there's no page there.
 - `src/App.tsx` gives each address its own error boundary and Suspense, so a tap answers at once and a page whose file
   can't be fetched says so under the header. `Arrive` runs once a page is really here: it moves the keyboard to `<main>`,
   or to the section asked for, and Back, Forward or a reload returns to the same place and the link that was followed.
@@ -55,8 +57,8 @@ Push to `main` deploys via `.github/workflows/deploy.yml`.
 
 ## Articles (revived 24 December 2026)
 
-Steven asked for the articles back: "it turns out I really like writing and tweaking what we write together". The cap is
-30, in five sections: Quick Hits, Apps and Programmes, Personal Reflections, Industry Insights, The Maths.
+Steven asked for the articles back: "it turns out I really like writing and tweaking what we write together". There are five
+sections: Quick Hits, Apps and Programmes, Personal Reflections, Industry Insights, The Maths. There is no limit on how many.
 
 - One folder each, `src/articles/<slug>/`: `meta.ts` (section, title, date, standfirst, `replyTo` for a counter article),
   `Page.tsx` (text and figures), `Art.tsx` (the wordless picture on its card and header). The folder registers itself.
@@ -93,24 +95,26 @@ Steven asked for the articles back: "it turns out I really like writing and twea
 6. Run the style scan, the leak scan and `npm run build`. Then run `shoot.py` and look at every picture it takes, and run
    `labels.py`.
 7. Run `og_images.py <slug>` for the picture people see when it is shared.
-8. There are 30 live, so ask which one makes way. Move it to `archive/`, and send its address on in both `src/App.tsx` and
-   `scripts/prerender-meta.mjs`.
 
 ## Games
 
-SQUAD is Steven's Godot game rebuilt for the browser. It has a repo of its own, checked out beside this one as `../squad`, and is
-served at https://squad.stevenstills.com. That repo's `CLAUDE.md` says how to change the game and how to bring another Godot game
-over in the same style. On this side:
+SQUAD and FISH MAN are Steven's Godot games rebuilt for the browser. SQUAD has a repo of its own, checked out beside this one as
+`../squad`, and is served at https://squad.stevenstills.com. Its `CLAUDE.md` says how to change the game and how to bring another
+Godot game over in the same style. FISH MAN is the `web/` folder of `../fish-man`, served at https://fishman.stevenstills.com. On
+this side:
 
-- After any change to the game, publish it, then run `node scripts/squad/build.ts` here. It reads the rules from `../squad`,
+- After any change to SQUAD, publish it, then run `node scripts/squad/build.ts` here. It reads the rules from `../squad`,
   replays the fights and writes every number, board and colour the two pages use. It prints REWRITE beside any sentence that has
   stopped being true.
+- After any change to FISH MAN, publish it, then run `node scripts/fishman/build.ts` here. It copies the game's rules and drawing
+  into `src/lib/fishman/` (never edit them there), plays 1,000 fights for every point on the chart in "How to build a fishing
+  minigame", and stops if the listing that article prints ever plays differently from the game.
+- `src/components/fishman/Lake.tsx` is the real game in a box, for any figure that needs water, a fish or the angler.
 - `src/components/squad/Parts.tsx` draws a unit, an attack, a wall, a health tube and a board in any of the game's themes. Draw
   the game the way it looks: photograph the real thing first. The reader's attacks are always orange and the enemy is blue, except
   in the figure that shows the themes.
-- A new game gets the same two pages: what it is, with something to try, and an article about one idea from building it that a
-  reader can use elsewhere. Steven turned down "Designing SQUAD" as a title, so ask which idea it is and use their words for it.
-- The header's Games link opens `/squad` while there is only one. A second game needs a `/games` page that lists both.
+- A new game gets a row on `/games` and an article about one idea from building it that a reader can use elsewhere. Steven turned
+  down "Designing SQUAD" as a title, so ask which idea it is and use their words for it.
 
 ## Look (liquid, 21 December 2026)
 

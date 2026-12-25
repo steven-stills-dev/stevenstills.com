@@ -55,11 +55,11 @@ export default function Home() {
         <span className="tile-s">Energy, leadership and maths</span>
       </Link>
 
-      <Link to="/squad" className="panel tile t-games" data-pour>
+      <Link to="/games" className="panel tile t-games" data-pour>
         <span className="tile-t">My games</span>
         <Fight />
         <span className="tile-go quiet" aria-hidden="true"><ArrowUpRight /></span>
-        <span className="tile-s">SQUAD, a grid battler</span>
+        <span className="tile-s">SQUAD and FISH MAN</span>
       </Link>
       </div>
 

@@ -8,14 +8,14 @@ export const LINKEDIN = "https://www.linkedin.com/in/steven-stills";
 const LINKS = [
   { to: "/", label: "Home" },
   { to: "/articles", label: "Articles" },
-  { to: "/squad", label: "Games" },
+  { to: "/games", label: "Games" },
   { to: "/about", label: "About" },
 ];
 
 /** The floating pill at the top of every page; a raised knob slides like a drop to the page in view. */
 export default function Nav() {
   const { pathname } = useLocation();
-  const path = ARTICLES.some((a) => `/${a.slug}` === pathname) ? "/articles" : pathname;   // an article sits under Articles
+  const path = ARTICLES.some((a) => `/${a.slug}` === pathname) ? "/articles" : pathname === "/squad" ? "/games" : pathname;   // an article sits under Articles, and a game under Games
   const at = LINKS.findIndex((l) => (l.to === "/" ? path === "/" : path.startsWith(l.to)));
   const well = useRef<HTMLElement>(null);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);

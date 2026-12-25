@@ -5,6 +5,7 @@ import { ARTICLES } from "./articles";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Articles from "./pages/Articles";
+import Games from "./pages/Games";
 import Squad from "./pages/Squad";
 import Nav, { Foot } from "./components/Nav";
 import { GooDefs, Pour, Stage } from "./components/Liquid";
@@ -119,6 +120,7 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/articles" element={<Articles />} />
               <Route path="/about" element={<About />} />
+              <Route path="/games" element={<Games />} />
               <Route path="/squad" element={<Squad />} />
               <Route path="/examples" element={<Navigate to="/articles" replace />} />
               <Route path="/examples/:slug" element={<OldExample />} />

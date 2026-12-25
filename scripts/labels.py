@@ -65,8 +65,10 @@ def scan(slug):
                     name = ""
                     if c >= 0:
                         q = box.locator("button.chip").nth(c)
-                        if not q.is_enabled(): continue
-                        q.click(); pg.wait_for_timeout(120); name = q.inner_text()[:20]; look(i, f" {name}")
+                        # a button can open something over the ones after it
+                        try: q.click(timeout=1500)
+                        except Exception: continue
+                        pg.wait_for_timeout(120); name = q.inner_text()[:20]; look(i, f" {name}")
                     for k in range(ranges):
                         for f in (0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1): v = pg.evaluate(STEP, [i, k, f]); pg.wait_for_timeout(45); look(i, f" {name} at {v}")
             pg.close()
