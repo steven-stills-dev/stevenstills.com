@@ -114,7 +114,8 @@ https://scrum.stevenstills.com. On this side:
   stopped being true.
 - After any change to FISH MAN, publish it, then run `node scripts/fishman/build.ts` here. It copies the game's rules and drawing
   into `src/lib/fishman/` (never edit them there), plays 1,000 fights for every point on the chart in "How to build a fishing
-  minigame", and stops if the listing that article prints ever plays differently from the game.
+  minigame", and stops if the listing that article prints ever plays differently from the game or its Godot code carries a
+  different number.
 - `src/components/fishman/Lake.tsx` is the real game in a box, for any figure that needs water, a fish or the angler.
 - After any change to SCRUM, publish it, then run `node scripts/scrum/build.ts 60` here. It bundles the game's rules and drawing
   into `src/components/scrum/game.js` (never edit it there), plays the matches behind every number in "Building a double-ended

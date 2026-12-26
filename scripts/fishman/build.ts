@@ -1,6 +1,7 @@
 // Everything the two minigame articles and /games take from FISH MAN. The game has a repo of its own: check it out beside this
 // one as `fish-man`. Its rules and drawing code are copied as they are, so the pictures play the real game, and the numbers come
-// from fights between its fish and a computer player.
+// from fights between its fish and a computer player. It stops if the code the fishing
+// article prints no longer matches the game.
 // Run: node scripts/fishman/build.ts [fights at each setting]   (1,000 takes about ten seconds)
 //   -> src/lib/fishman/ and src/articles/fishing-minigame/data.json
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -32,6 +33,21 @@ for (const kind of FISH) {
     if (liquid.low !== reel.zone || (!how && mine.caught !== reel.progress)) throw new Error(`fightStep.js and the game part ways on step ${i} with the ${kind.name}`);
   }
 }
+
+// the Godot blocks at the end of the article carry the same numbers, and nothing here can run them, so each one is looked up
+const GODOT = "src/articles/fishing-minigame/godot", block = (name: string) => readFileSync(`${GODOT}/${name}.gd`, "utf8");
+const n = (x: number) => (x === Infinity ? "INF" : Number.isInteger(x) ? x.toFixed(1) : String(Number(x.toFixed(4)))), N = NORMAL;
+const sets = (t: typeof NORMAL) => ({ meter: t.meterSpeed * 2 * (1 + t.meterRest), hook_window: t.hookWindow, tall: t.zoneSize, lift: t.lift, fall: t.gravity, loss: t.drainRate, speed: t.fishSpeed, speed_step: t.fishSpeedStep, turns: t.fishTurns, turns_step: t.fishTurnsStep });
+const [normal, easier] = block("11-tuning").split("const EASIER");
+const prints: [string, string, string[]][] = [
+  ["11-tuning", normal, Object.entries(sets(NORMAL)).map(([k, x]) => `\\b${k} = ${n(x)},`)],
+  ["11-tuning", easier, Object.entries(sets(EASIER)).map(([k, x]) => `\\b${k} = ${n(x)},`)],
+  ["03-lake", block("03-lake"), [`tuning\\.meter, ${n(1 + N.meterRest)}\\)`, `clock >= ${n(N.flyTime)}: land`, `clock >= ${n(N.resultHold)}: closed`]],
+  ["04-lake", block("04-lake"), [`\\[${N.sizeDepth.map(n).join(", ")}\\]`, `randf_range\\(${n(N.waitMin)}, ${n(N.waitMax)}\\)`, `randi_range\\(0, ${N.nibblesMax}\\)`]],
+  ["05-fight", block("05-fight"), [`DRAG := ${n(N.zoneDrag)}`, `caught := ${n(N.startProgress)}`, `-${n(N.floorBounce)}  # a bounce`, `speed \\*= -${n(N.topBounce)}\\n`, `\\(${n(N.fillRate)} if inside`]],
+  ["06-fight", block("06-fight"), [`tuning\\.tall - ${n(N.zoneShrink)} \\*`, `idle > ${n(N.restless)} and`, `idle = ${n(N.restless - 1)}\\n`]],
+];
+for (const [name, text, wants] of prints) for (const want of wants) if (!new RegExp(want).test(text)) throw new Error(`${GODOT}/${name} no longer has the game's ${want}`);
 
 const FIGHTS = Number(process.argv[2]) || 1000;
 /** How late the computer player acts, in seconds, and which fish it plays. */

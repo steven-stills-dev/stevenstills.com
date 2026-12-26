@@ -16,6 +16,20 @@ import goFishing from "./goFishing.js?raw";
 import "../../components/squad/squad.css";
 
 const ext = { target: "_blank", rel: "noopener" };
+/** The Godot blocks in the order they're printed. Those that name the same file, joined in that order, are that file. */
+const godot: Record<string, string> = import.meta.glob("./godot/*.gd", { query: "?raw", import: "default", eager: true });
+const gd = (name: string) => godot[`./godot/${name}.gd`];
+const SCENES = `# lake.tscn
+Lake      CanvasLayer  lake.gd
+  Water   Node2D       water.gd
+  Float   Polygon2D
+  Liquid  ColorRect
+  Card    ColorRect
+  Fish    Polygon2D
+  Word    Label
+
+# world.tscn
+World     Node2D       world.gd`;
 /** The computer's chance with a Star Whale when it sees the fish a second late. */
 const late = (on: "normal" | "easier") => Math.round(data.everyone[on].find((f) => f.id === "whale")!.pts.find((p) => p[0] === 1)![1]);
 
@@ -73,8 +87,48 @@ export default function FishingMinigame() {
       <Wide><Everyone /></Wide>
       <p>You can also press once to lift the liquid and again to drop it,<Fn n={7} /> switch off the screen shake,<Fn n={8} /> or play Easier by ear, with a screen reader calling "up" and "down" through the fight.<Fn n={9} /></p>
 
-      <Section title="How to put fishing into Halo" />
-      <p>Halo has no fishing so far, though the fish are already there: in Halo: Reach you can kill them and they float to the surface.<Fn n={10} /> All that's missing is a rod. If the job falls to you, pause the aliens before the first cast.</p>
+      <Section title="How to code the fishing in Godot" />
+      <p>FISH MAN was made in Godot, a free tool for making games, before I rebuilt it for the browser, so I'll finish where it started. The code is GDScript, Godot's own language, for version 4.7.<Fn n={10} /> Clear out whatever Godot puts in a new script, then add each block to the bottom of the file it names and expect errors until the last one is in.</p>
+      <p>In the Input Map, where Godot keeps a game's buttons, add an action called <code>fish</code> with a key, a mouse button and a gamepad button. Next build the two files below, which Godot calls scenes,<Fn n={11} /> using exactly these names because the code looks for them. Attach each script to the part it sits beside and make the other three in the FileSystem dock.</p>
+      <Code src={SCENES} label="The two scenes: the name of each part, what kind it is and its script" />
+      <p>Draw the float as a small square around (0, 0), make the card bigger than your fish and put the word wherever you like. The fish needs a colour that shows up on the liquid, the water and the card.</p>
+      <h3>Describing a fish</h3>
+      <p>The Godot version has fifty fish, each in a file that Godot calls a resource,<Fn n={12} /> so a new fish needs no new code. I'd draw each outline as a <code>Polygon2D</code> in the editor and copy its points across. Make at least one of your fish small, because a short cast can't reach anything bigger.</p>
+      <Code src={gd("01-fish_kind")} label="The code that describes a fish" />
+      <h3>Pausing the world</h3>
+      <p>Pausing the tree, Godot's name for everything in your running game, also stops the world hearing the button.<Fn n={13} /> The signal called <code>landed</code> then does what the promise did in the JavaScript. An early press costs no more bait, because losing the fish is the only failure I wanted.</p>
+      <Code src={gd("02-world")} label="The code that opens the fishing in Godot" />
+      <h3>Reading the button</h3>
+      <p>I'd run the lake from <code>_physics_process</code>, which Godot calls 60 times a second on any screen. A quick tap still counts, because <code>is_action_just_pressed</code> says yes even when the button has already come back up.<Fn n={14} /></p>
+      <Code src={gd("03-lake")} label="The code that decides what a press does" />
+      <h3>Timing the bite</h3>
+      <p>Godot's <code>create_timer</code> looks made for the wait, but an early press wouldn't stop that timer and the old bite would turn up in the next cast. I'd count the seconds in <code>clock</code>, which starts again with every state.</p>
+      <Code src={gd("04-lake")} label="The code that picks the fish and the wait" />
+      <h3>Running the fight</h3>
+      <p>I kept the picture out of the fight, because a fight that's only numbers can be played over and over by a computer, which is how I check the difficulty.</p>
+      <Code src={gd("05-fight")} label="The code that runs the fight in Godot" />
+      <h3>Moving the fish</h3>
+      <p>The fish has a small chance of changing its mind at every step. Multiplying <code>turns</code> by <code>delta</code> makes those chances add up to about <code>turns</code> changes a second.</p>
+      <Code src={gd("06-fight")} label="The code that makes the fish swim" />
+      <h3>Saving the catch</h3>
+      <p>I'd write the new save in a second file before replacing the old one, so a power cut halfway through can't spoil both. I'd save each fish by name, because Godot can save whole objects, code and all, then run that code when it loads them.<Fn n={15} /></p>
+      <p>Spent bait never comes back, because earning more is up to your own game. To start again, choose Project &gt; Open User Data Folder and delete <code>fishing.save</code>.</p>
+      <Code src={gd("07-world")} label="The code that saves the bait and the fish" />
+      <h3>Placing the shapes</h3>
+      <p>The <code>remap</code> line does the progress bar's job at every redraw, turning <code>caught</code> into pixels so that the fish comes nearer the jetty as you win. The jetty and the angler are yours to draw, to the left of <code>JETTY</code>.</p>
+      <Code src={gd("08-lake")} label="The code that puts each shape in its place" />
+      <h3>Moving the water</h3>
+      <p>The 1500 pulls neighbouring columns level, the 14 brings them back to rest and the 1.7 wears the wave out. Work out every speed before moving any column, as the two loops do, or one splash throws the water off the screen.</p>
+      <Code src={gd("09-water")} label="The code that moves and draws the water" />
+      <h3>Adding impact to the catch</h3>
+      <p>I'd set effects off in <code>go</code>, because it runs once as the state changes and <code>_physics_process</code> runs 60 times a second. Slowing the engine slows its timers too, so without the last <code>true</code> in <code>create_timer</code> the whale's 140 milliseconds would last nearly three seconds.<Fn n={16} /></p>
+      <Code src={gd("10-lake")} label="The code that answers each change of state" />
+      <h3>Letting everyone play</h3>
+      <p>Easier is the same game with a second set of numbers, so I keep the two sets side by side.</p>
+      <Code src={gd("11-tuning")} label="The numbers for the normal and Easier settings" />
+      <p>The switches below belong in your settings menu, which only has to set <code>Lake.easier</code> to <code>true</code> before the lake opens. With <code>speak</code> on, Godot calls "up" and "down" in a voice the phone or computer already has.<Fn n={17} /></p>
+      <Code src={gd("12-lake")} label="The code for the switches, single presses and playing by ear" />
+      <p>Once every block is in, make one small fish and one huge one in the FileSystem dock, with Create New &gt; Resource and then FishKind. Add both to the lake's <code>kinds</code>, run <code>world.tscn</code> and press your button. I'd keep changing the numbers until you can feel which fish is on the line. The other forty-eight can wait.</p>
 
       <Footnotes notes={[
         <>Where each game's fishing is described. Stardew Valley: <a href="https://www.pcgamer.com/games/life-sim/a-lot-of-people-hate-it-but-i-think-its-fun-eric-barone-backs-stardew-valleys-fishing-minigame-but-does-admit-that-it-starts-too-hard" {...ext}>PC Gamer</a>, 30 April 2025. Final Fantasy XV: <a href="https://www.rpgsite.net/feature/5109-final-fantasy-xv-guide-how-to-fish-properly-to-raise-your-fishing-level-and-earn-ap-quickly" {...ext}>RPG Site</a>, 29 November 2016. Hollow Knight: Silksong, which gained fishing in its free Sea of Sorrow expansion: <a href="https://www.nintendolife.com/guides/hollow-knight-silksong-sea-of-sorrow-all-fish-locations" {...ext}>Nintendo Life</a>, 18 December 2026; <a href="https://www.teamcherry.com.au/blog/sos-release" {...ext}>Team Cherry</a>, 11 December 2026. Cult of the Lamb: <a href="https://digitaltrends.com/gaming/cult-of-the-lamb-fishing-guide" {...ext}>Digital Trends</a>, 16 August 2022. Sea of Stars: <a href="https://www.gamerguides.com/sea-of-stars/guide/minigames/fishing/how-to-fish-in-sea-of-stars" {...ext}>Gamer Guides</a>, updated 3 November 2023.</>,
@@ -86,7 +140,14 @@ export default function FishingMinigame() {
         <>Microsoft, Xbox Accessibility Guideline <a href="https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-107-input" {...ext}>107 on input</a>, which says to avoid long holds or to offer another way.</>,
         <>Microsoft, Xbox Accessibility Guideline <a href="https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-117-visual-distractions-motion" {...ext}>117 on motion</a>.</>,
         <>Microsoft, Xbox Accessibility Guideline <a href="https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-103-additional-cues" {...ext}>103 on additional cues</a>, which says that anything critical that's seen should also be heard or felt.</>,
-        <>Halopedia, <a href="https://www.halopedia.org/Fish" {...ext}>Fish</a>, read on 25 December 2026. No fishing turned up in any Halo game released or announced by that date.</>,
+        <><a href="https://godotengine.org" {...ext}>Godot</a>, which is free and open source. The GDScript here runs as one project in version 4.7.2, where its fight matches FISH MAN's own step for step.</>,
+        <>Godot's manual on <a href="https://docs.godotengine.org/en/4.7/tutorials/inputs/input_examples.html#inputmap" {...ext}>the Input Map</a> and <a href="https://docs.godotengine.org/en/4.7/getting_started/step_by_step/nodes_and_scenes.html" {...ext}>scenes</a>.</>,
+        <>Godot's manual on <a href="https://docs.godotengine.org/en/4.7/tutorials/scripting/resources.html" {...ext}>resources</a>.</>,
+        <>Godot's manual on <a href="https://docs.godotengine.org/en/4.7/tutorials/scripting/pausing_games.html" {...ext}>pausing games</a>.</>,
+        <>Godot's manual on <a href="https://docs.godotengine.org/en/4.7/classes/class_input.html#class-input-method-is-action-just-pressed" {...ext}>is_action_just_pressed</a> and <a href="https://docs.godotengine.org/en/4.7/classes/class_engine.html#class-engine-property-physics-ticks-per-second" {...ext}>physics_ticks_per_second</a>, which is 60 until you change it.</>,
+        <>Godot's manual on <a href="https://docs.godotengine.org/en/4.7/classes/class_fileaccess.html#class-fileaccess-method-get-var" {...ext}>get_var</a>, which leaves whole objects out unless you ask for them. The save goes in <a href="https://docs.godotengine.org/en/4.7/tutorials/io/data_paths.html" {...ext}>user://</a>, the folder for a player's own files.</>,
+        <>Godot's manual on <a href="https://docs.godotengine.org/en/4.7/classes/class_scenetree.html#class-scenetree-method-create-timer" {...ext}>create_timer</a>.</>,
+        <>Godot's manual on <a href="https://docs.godotengine.org/en/4.7/classes/class_displayserver.html#class-displayserver-method-tts-speak" {...ext}>tts_speak</a>, which works on Android, iOS, Linux, macOS, Windows and the web.</>,
       ]} />
     </Article>
   );
