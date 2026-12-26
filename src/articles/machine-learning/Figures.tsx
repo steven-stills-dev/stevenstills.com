@@ -92,8 +92,8 @@ export function MoreDays() {
       <div className="mac-pair">
         <Quant h={700} near="point" shade={[[-3, cold], [Math.max(...temps), 24]]} x={{ min: -3, max: 24, step: 3, minor: 3, title: "Average temperature, °C", unit: "°C", digits: 1 }}
           tip={(t, name, i) => (name === "Working day given to the model" ? `${seen[i].date}, ${fmt(t, 1)} °C` : `${fmt(t, 1)} °C`)}
-          alt={`Working days, temperature against demand. With ${n} days of history, back to ${since(n)}, the coldest day the model has seen is ${fmt(cold, 1)} °C, and it expects ${gw(step.line[1])} on a working day at 0 °C and ${gw(step.line[21])} at 20 °C. Underneath, its average error on the year after for every 3 °C of temperature, from ${pct(step.by[0])} on the coldest days to ${pct(step.by[8])} on the warmest, and how many days it has seen at each.`}
-          foot="Markers are working days; the lower panels count every day. Demand is from NESO and temperature from Open-Meteo. The model hasn't seen the shaded temperatures, and orange bars are 3 °C stretches where it has no day at all. MAE is the average size of an error and MAPE the same as a share of demand; bias is demand minus forecast; R² is the share of demand's ups and downs explained, and under 0 the year's average would have done better."
+          alt={`Working days, temperature against demand. With ${n} days of history, back to ${since(n)}, the coldest day the model has seen is ${fmt(cold, 1)} °C. It expects ${gw(step.line[1])} on a working day at 0 °C and ${gw(step.line[21])} at 20 °C. Underneath, its average error on the year after for every 3 °C of temperature, from ${pct(step.by[0])} on the coldest days to ${pct(step.by[8])} on the warmest, with how many days it has seen at each.`}
+          foot="Markers are working days; the lower panels count every day. Demand is from NESO and temperature from Open-Meteo. The model hasn't seen the shaded temperatures. Orange bars are 3 °C stretches where it has no day at all. MAE is the average size of an error and MAPE the same as a share of demand; bias is demand minus forecast; R² is the share of demand's ups and downs explained. An R² under 0 means the year's average would have done better."
           panels={[
             { y: { min: 20, max: 42, step: 5, minor: 5, title: "Average demand, GW", unit: "GW", digits: 1 }, rules: [{ x: cold, text: `Coldest given, ${fmt(cold, 1)} °C`, low: true }],
               series: [
@@ -109,8 +109,8 @@ export function MoreDays() {
           ]} />
         <Quant h={540} near="point" shade={[[30, 122], [214, 305]]} x={{ min: 0, max: 372, step: 90, minor: 6, title: "Days back from 30 September 2024", unit: "days" }}
           tip={(x, name) => (name.startsWith("Day") ? BACK[x - 1].date : `${x} days, back to ${since(x)}`)}
-          alt={`Average error on the following year by days of history: ${[15, 150, 210, 270, 360].map((d) => `${pct(steps[d / 15 - 1].miss)} at ${d} days`).join(", ")}. It was worst at ${POOREST.n} days, ${pct(POOREST.miss)}, and best at ${BEST.n}, ${pct(BEST.miss)}. Repeating the same day last week misses by ${pct(data.rival)}. A panel underneath shows the temperature of each day of history: summer, then spring, then the winter where the cold days are.`}
-          foot="A model was trained at every marker, on that many days, and marked on the 365 days from 1 October 2024. Shading marks the summer and winter it learned from. Demand is from NESO and temperature from Open-Meteo."
+          alt={`Average error on the following year by days of history: ${[15, 150, 210, 270, 360].map((d) => `${pct(steps[d / 15 - 1].miss)} at ${d} days`).join(", ")}. It was worst at ${POOREST.n} days (${pct(POOREST.miss)}) and best at ${BEST.n} (${pct(BEST.miss)}). Repeating the same day last week misses by ${pct(data.rival)}. A panel underneath shows the temperature of each day of history: summer, then spring, then the winter where the cold days are.`}
+          foot="At every marker a model was trained on that many days and marked on the 365 days from 1 October 2024. Shading marks the summer and winter it learned from. Demand is from NESO and temperature from Open-Meteo."
           panels={[
             { y: { min: 0, max: 10, step: 2, minor: 2, title: "Average error, % of demand", unit: "%", digits: 1 }, rules: [{ y: data.rival }, { x: n, solid: true }],
               series: [{ name: "Average error, year after", mark: "dot", pts: steps.map((s) => [s.n, s.miss]) }, { name: "now", quiet: true, line: false, tone: "mark", r: 5, pts: [[n, step.miss]] }],
@@ -170,8 +170,8 @@ export function TwoYears() {
               notes: YEARS.map((y, k) => { const top = y.month.reduce((a, m) => (m[1] > a[1] ? m : a)); return { x: top[0], y: top[1], text: `${MONTHS[y.month.indexOf(top)][1]}: ${pct(top[1])}`, dx: 14, dy: k ? -14 : 0, wide: !k }; }) },
           ]} />
         <Quant h={400} x={{ min: -20, max: 20, step: 10, minor: 10, title: "Error, % of demand used", fmt: (v) => signed(v, 0) }} tip={(x) => `Days out by ${signed(x - 0.5, 0)} to ${signed(x + 0.5, 0)}%`}
-          alt={`How the errors are spread. ${stats[0][4]} of the ${stats[0][0]} days it learned from were out by more than 5% of demand, and ${stats[1][4]} of the ${stats[1][0]} days in the year after.`}
-          foot="Each bar is 1% of demand wide. Nine days in ten were out by less than the 90th percentile. Bias is the average error with its sign kept, RMSE is a typical error that counts big ones for more, and R² is the share of demand's ups and downs explained."
+          alt={`How the errors are spread. ${stats[0][4]} of the ${stats[0][0]} days it learned from were out by more than 5% of demand, against ${stats[1][4]} of the ${stats[1][0]} days in the year after.`}
+          foot="Each bar is 1% of demand wide. Nine days in ten were out by less than the 90th percentile. Bias is the average error with its sign kept, RMSE is a typical error that counts big ones for more and R² is the share of demand's ups and downs explained."
           panels={YEARS.map((y, k) => ({
             y: { min: 0, max: 100, step: 25, minor: 5, title: k ? "Days, year after" : "Days, year learned from", digits: 0 }, rules: [{ x: 0, solid: true }, { x: -5 }, { x: 5 }],
             draw: (X, Y) => <text className="qt-lab" x={Math.min(X(5) + 6, X(20) - 104)} y={Y(100) + 17}>{stats[k][4]} days past ±5%</text>,

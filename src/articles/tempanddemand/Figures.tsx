@@ -85,7 +85,7 @@ export function DemandCloud() {
             },
           ]} />
       </div>
-      <p className="qt-foot">Each dot is a day from 1 January 2015 to {END}: gas leaving the national network for the local ones, against the Met Office's average temperature for Central England. The averages are for each 2 °C. The dashed line through the dots is a straight fit to {NOW.name} below 14 °C, then the average from 19 °C up. R² is the share of demand's ups and downs that fit explains, and RMSE its typical error. The gap compares each finished year with all days since 2015 in the same 1 °C. Differences are taken before rounding.</p>
+      <p className="qt-foot">Each dot is a day from 1 January 2015 to {END}: gas leaving the national network for the local ones, against the Met Office's average temperature for Central England. The averages are for each 2 °C. The dashed line through the dots is a straight fit to {NOW.name} below 14 °C, then the average from 19 °C up. R² is the share of demand's ups and downs that fit explains. RMSE is its typical error. The gap compares each finished year with all days since 2015 in the same 1 °C. Differences are taken before rounding.</p>
     </Box>
   );
 }
@@ -159,7 +159,7 @@ export function ForecastYear() {
   return (
     <Box title="Gas Demand Against the Seasonal Normal Forecast">
       <Quant h={700} x={YEAR_AXIS} tip={day}
-        alt={`The ${YEAR.name} gas year. Demand came to ${twh(DEMAND)} TWh against a forecast of ${twh(PLAN)} TWh, and ran below it on ${below} of the 365 days. The widest shortfall was ${fmt(SHORT[worst])} GWh on ${day(worst)}, and the widest overshoot ${fmt(-SHORT[over])} GWh on ${day(over)}. Demand peaked at ${fmt(DEMAND[peak])} GWh on ${day(peak)}. The shortfall adds up to ${twh(SHORT)} TWh by the end of September, about ${fmt(WEATHER_TWH)} TWh of it from the weather.`}
+        alt={`The ${YEAR.name} gas year. Demand came to ${twh(DEMAND)} TWh against a forecast of ${twh(PLAN)} TWh and ran below it on ${below} of the 365 days. The widest shortfall was ${fmt(SHORT[worst])} GWh on ${day(worst)} and the widest overshoot ${fmt(-SHORT[over])} GWh on ${day(over)}. Demand peaked at ${fmt(DEMAND[peak])} GWh on ${day(peak)}. The shortfall adds up to ${twh(SHORT)} TWh by the end of September, about ${fmt(WEATHER_TWH)} TWh of it from the weather.`}
         panels={[
           {
             y: { min: 0, max: 3400, step: 1000, minor: 5, title: "Demand, GWh a day", unit: "GWh", digits: 0 },
@@ -234,7 +234,7 @@ export function ShortfallYear() {
             },
           ]} />
       </div>
-      <p className="qt-foot">The shortfall due to warmer weather is each day's gap between actual and seasonal normal weather times the slope of the fitted line, added up over the {f.weather_days} days of {YEAR.name} that have both values. The refits redraw whole months at random 2,000 times, and the other test counts no warmth above 14 degrees of composite weather. The average error on {YEAR.name} is from a line fitted to the other years only.</p>
+      <p className="qt-foot">The shortfall due to warmer weather is each day's gap between actual and seasonal normal weather times the slope of the fitted line, added up over the {f.weather_days} days of {YEAR.name} that have both values. The refits redraw whole months at random 2,000 times. The other test counts no warmth above 14 degrees of composite weather. The average error on {YEAR.name} is from a line fitted to the other years only.</p>
     </Box>
   );
 }

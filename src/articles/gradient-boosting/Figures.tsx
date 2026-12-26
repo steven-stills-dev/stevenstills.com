@@ -85,7 +85,7 @@ export function Rounds() {
       </div>
       <div className="mp-pair top">
         <DayCloud days="working" top={46} table={scoreTable(r)} foot={SCORED} lines={[{ name: "Forecast", values: r.values, at: r.at, fits: "work", fitted: r.fitted }]}
-          alt={`The working days with the forecast after ${plural(r.rounds, "tree")}, and the error on each day underneath. Its average error is ${fmt(r.seen, 1)}% of demand on the year it learned from and ${fmt(r.after, 1)}% on the year after.`} />
+          alt={`The working days with the forecast after ${plural(r.rounds, "tree")}, with the error on each day underneath. Its average error is ${fmt(r.seen, 1)}% of demand on the year it learned from and ${fmt(r.after, 1)}% on the year after.`} />
         <Curve runs={curve} now={r.rounds} noun="tree" label={[best.n, 0, -90]} y={{ min: 0, max: 12, step: 2, minor: 4 }} gap={6} rules={[{ y: line, text: `Bent regression, ${fmt(line, 1)}%`, end: true, low: true }]}
           foot={`A log scale has no nought, so the flat ${fmt(data.early[0].forecast[0], 1)} GW the model starts from sits apart in the shaded strip. Hidden days are scored by models grown without them, about two months hidden at a time. The difference is the year after minus the year learned from, in percentage points. The bent regression was given the same two facts and is scored on the year after.`}
           alt={`Average error against the number of trees, as a share of demand, keeping ${all ? "all" : "a tenth"} of each. ${runs.map((o) => `${plural(o.rounds, "tree")}: ${fmt(o.seen, 1)}% on the year learned from, ${fmt(o.hidden, 1)}% on hidden days, ${fmt(o.after, 1)}% on the year after.`).join(" ")}`} />
@@ -106,7 +106,7 @@ export function Against() {
         chart={{ kind: "hbars", unit: "% of demand", mark: data.against.length - 1, items: data.against.map((m) => ({ label: m.name, value: m.mape })) }} />
       <div className="qt">
         <Table t={{ head: ["", "MAPE", "95% range", "MAE"], rows }} className="under gb-table" />
-        <p className="qt-foot">{`Every score is over the 365 days from 1 October 2024, after learning from ${fmt(byName("Boosting, two facts").learned)} days with two facts or ${fmt(byName("Boosting, seven facts").learned)} with seven. MAE is the average size of an error, MAPE the same as a share of demand, and the range holds 19 in 20 of 4,000 scores on weeks picked at random. A difference is boosting less the regression, before rounding, and could be luck where its range crosses nought.`}</p>
+        <p className="qt-foot">{`Every score is over the 365 days from 1 October 2024, after learning from ${fmt(byName("Boosting, two facts").learned)} days with two facts or ${fmt(byName("Boosting, seven facts").learned)} with seven. MAE is the average size of an error and MAPE the same as a share of demand. The range holds 19 in 20 of 4,000 scores on weeks picked at random. A difference is boosting less the regression (before rounding) and could be luck where its range crosses nought.`}</p>
       </div>
     </Box>
   );

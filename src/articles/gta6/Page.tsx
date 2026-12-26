@@ -31,8 +31,8 @@ const running = (v: number[]) => v.map((_, t) => sum(v.slice(0, t + 1))), past =
 function HomeChart() {
   return (
     <Box title="Household Electricity Use on Launch Day">
-      <Quant h={660} x={DAY} tip={slot} foot={`Both days are simulated. The ordinary one spreads Ofgem's typical ${fmt(f.tdcv_kwh)} kWh a year over an illustrative shape, and launch day adds ${f.watts} W of console and TV for three loops of three hours. Cost is the electricity alone, at ${f.unit_p}p a kWh.`}
-        alt={`One simulated home, half hour by half hour. An ordinary Thursday peaks at ${kwh(home[top(home)], 2)} in the half hour from ${HH[top(home)]}, and launch day at ${kwh(play[top(play)], 2)} in the half hour from ${HH[top(play)]}. From ${HH[LOOPS[0]]}, ${HH[LOOPS[1]]} and ${HH[LOOPS[2]]} it runs ${kwh(f.slot_kwh, 2)} a half hour above the ordinary day for three hours at a time. It has used an ordinary day's ${kwh(used, 2)} by the half hour from ${HH[past]} and ends on ${kwh(usedOnLaunch, 2)}.`}
+      <Quant h={660} x={DAY} tip={slot} foot={`Both days are simulated. The ordinary one spreads Ofgem's typical ${fmt(f.tdcv_kwh)} kWh a year over an illustrative shape. Launch day adds ${f.watts} W of console and TV for three loops of three hours. Cost is the electricity alone, at ${f.unit_p}p a kWh.`}
+        alt={`One simulated home, half hour by half hour. An ordinary Thursday peaks at ${kwh(home[top(home)], 2)} in the half hour from ${HH[top(home)]} and launch day at ${kwh(play[top(play)], 2)} in the half hour from ${HH[top(play)]}. From ${HH[LOOPS[0]]}, ${HH[LOOPS[1]]} and ${HH[LOOPS[2]]} it runs ${kwh(f.slot_kwh, 2)} a half hour above the ordinary day for three hours at a time. It has used an ordinary day's ${kwh(used, 2)} by the half hour from ${HH[past]} and ends on ${kwh(usedOnLaunch, 2)}.`}
         panels={[
           { y: { min: 0, max: 0.6, step: 0.1, minor: 2, title: "Use, kWh per half hour", unit: "kWh", digits: 2 }, series: pair(home, play),
             bands: [{ pts: home.map((v, t): [number, number, number] => [t, v, play[t]]) }],
@@ -121,9 +121,9 @@ export default function Gta6() {
     <Article slug="gta6">
       <Prose>
         <p>The first Grand Theft Auto I played was a top-down crime sim on the PlayStation 1, that big grey monster of a box. You drove recklessly and beat up strangers in pixel graphics. Did I think that weird little game would change the world within 30 years? No. I was far too biased towards Japanese RPGs. Final Fantasy and Dragon Quest had my attention, so my gaming calls were never the best.</p>
-        <p>My energy calls have been better, and I've had a good run predicting short-term profile drift in what has been a pretty tough year for it.</p>
+        <p>My energy calls have been better and I've had a good run predicting short-term profile drift in what has been a pretty tough year for it.</p>
         <p>We spend so much time looking at group correction factors, weather impacts and electric vehicle saturation in portfolios that I thought, what if we have all missed the whale this year? Grand Theft Auto 6.</p>
-        <p>It has certainly made waves everywhere else in my life. I know a lot of people who have been waiting, quite impatiently, since GTA5 came out in 2013. Some have booked a week off work to do it old school, the way they did for 5, and maybe even 4, and 3 back in the day. Each of those was revolutionary in its own right. So maybe, just maybe, this one changes the game for the grid too. Let's take a look at the maths.</p>
+        <p>It has certainly made waves everywhere else in my life. I know a lot of people who have been waiting, quite impatiently, since GTA5 came out in 2013. Some have booked a week off work to do it old school, the way they did for 5 and maybe even 4 and 3 back in the day. Each of those was revolutionary in its own right. So maybe, just maybe, this one changes the game for the grid too. Let's take a look at the maths.</p>
       </Prose>
 
       <Wide>
@@ -136,24 +136,24 @@ export default function Gta6() {
 
       <Section title="People really are booking the day off" />
       <Prose>
-        <p>The game lands on Thursday 19 November,<Fn n={1} /> and an <a href="https://www.uswitch.com/media-centre/2026/11/gt-delay-gta-vi-warning-for-13-5-million-brits-download-could-take-more-than-two-days-in-slowest-broadband-areas/" {...ext}>Opinium</a> poll for Uswitch this month found about {fmt(f.plan_to_play / 1e6, 1)} million UK adults plan to play it at some point, and {fmt(f.players / 1e6, 1)} million of them on day one.<Fn n={2} /></p>
-        <p>The people I know are not unusual either, because in a OnePoll survey for Uswitch, {f.leave_pct}% of employed gamers who plan to play said they plan to or may take annual leave, and 9% admitted they may call in sick.<Fn n={2} k="b" /> BrightHR, whose absence software covers more than 1.2 million UK employees, reckons 83,000 days of leave have been booked for it, costing employers £12.4m.<Fn n={3} /></p>
+        <p>The game lands on Thursday 19 November<Fn n={1} /> and an <a href="https://www.uswitch.com/media-centre/2026/11/gt-delay-gta-vi-warning-for-13-5-million-brits-download-could-take-more-than-two-days-in-slowest-broadband-areas/" {...ext}>Opinium</a> poll for Uswitch this month found about {fmt(f.plan_to_play / 1e6, 1)} million UK adults plan to play it at some point, {fmt(f.players / 1e6, 1)} million of them on day one.<Fn n={2} /></p>
+        <p>The people I know are not unusual either, because in a OnePoll survey for Uswitch, {f.leave_pct}% of employed gamers who plan to play said they plan to or may take annual leave and 9% admitted they may call in sick.<Fn n={2} k="b" /> BrightHR, whose absence software covers more than 1.2 million UK employees, reckons 83,000 days of leave have been booked for it, costing employers £12.4m.<Fn n={3} /></p>
         <p>The broadband has felt it already, with Virgin Media O2 saying the pre-load on 10 November beat its record for evening peak traffic by 3.8%.<Fn n={4} /></p>
       </Prose>
 
-      <Section title={`PC users miss out, and each PS5 user adds ${f.watts} W`} />
+      <Section title={`PC users miss out and each PS5 user adds ${f.watts} W`} />
       <Prose>
         <p>Bad news for the PC crowd: there is no PC version at launch.<Fn n={1} k="b" /> So this is a console story.</p>
         <p>Sony's own numbers put a PlayStation 5 at 197 to 219 watts (W) while you play.<Fn n={5} /> An Xbox Series X is 154 W.<Fn n={6} /> I've called it {f.console_w} W for the console and thrown in {f.tv_w} W for the screen, so {f.watts} W a player.</p>
-        <p>That looked like a lot to me, so I checked it twice. It is right, and the reason is that homes use less than you'd think. A typical household gets through {fmt(f.tdcv_kwh)} kilowatt hours (kWh) a year, which works out at about {f.home_avg_w} W on average across the day and night.<Fn n={7} /> So a console and a TV really do about double what the house is drawing while they are on.</p>
-        <p>I've assumed play comes in three-hour loops, which is about the stretch between snacks and life I can just about handle. One loop is {fmt(f.loop_kwh, 1)} kWh. Take the day off, fit in three, and you add {fmt(f.day_kwh, 1)} kWh to a home that normally uses {fmt(f.home_kwh, 2)} kWh a day, so {f.home_uplift_pct}% more. OK, on average that's only {f.cost_p}p per day, so maybe this isn't the whale at the domestic level.<Fn n={8} /></p>
+        <p>That looked like a lot to me, so I checked it twice. It is right and the reason is that homes use less than you'd think. A typical household gets through {fmt(f.tdcv_kwh)} kilowatt hours (kWh) a year, which works out at about {f.home_avg_w} W on average across the day and night.<Fn n={7} /> So a console and a TV really do about double what the house is drawing while they are on.</p>
+        <p>I've assumed play comes in three-hour loops, which is about the stretch between snacks and life I can just about handle. One loop is {fmt(f.loop_kwh, 1)} kWh. Take the day off, fit in three and you add {fmt(f.day_kwh, 1)} kWh to a home that normally uses {fmt(f.home_kwh, 2)} kWh a day, so {f.home_uplift_pct}% more. OK, on average that's only {f.cost_p}p per day, so maybe this isn't the whale at the domestic level.<Fn n={8} /></p>
       </Prose>
       <Wide><HomeChart /></Wide>
 
       <Section title={`Launch night adds ${fmt(f.added_peak_mw)} MW to the grid`} />
       <Prose>
         <p>However, what if we scale this up! I've assumed the {f.leave_pct}% with leave, about {fmt(f.leave_players)} people, play three loops from 09:00. Everyone else gets one in after work, starting somewhere between 19:00 and 20:30.</p>
-        <p>By {f.added_peak_time} all {fmt(f.players / 1e6, 1)} million are on, {fmt(f.gb_players / 1e6, 2)} million of them in Great Britain (Northern Ireland has its own grid), and at {f.watts} W each those add {fmt(f.added_peak_mw)} megawatts (MW). National demand at {f.added_peak_time} last Thursday, 12 November, was {fmt(f.eve_gw, 1)} gigawatts (GW), so the launch adds {fmt(f.added_peak_pct, 1)}%.<Fn n={9} /> During the working day the people on leave add {fmt(f.added_day_mw)} MW, or {fmt(f.added_day_pct, 1)}% of demand.</p>
+        <p>By {f.added_peak_time} all {fmt(f.players / 1e6, 1)} million are on, {fmt(f.gb_players / 1e6, 2)} million of them in Great Britain (Northern Ireland has its own grid). At {f.watts} W each, those add {fmt(f.added_peak_mw)} megawatts (MW). National demand at {f.added_peak_time} last Thursday, 12 November, was {fmt(f.eve_gw, 1)} gigawatts (GW), so the launch adds {fmt(f.added_peak_pct, 1)}%.<Fn n={9} /> During the working day the people on leave add {fmt(f.added_day_mw)} MW, or {fmt(f.added_day_pct, 1)}% of demand.</p>
       </Prose>
       <Wide><NationalChart /></Wide>
       <Prose>
@@ -164,7 +164,7 @@ export default function Gta6() {
 
       <Section title="London has the most players for its size" />
       <Prose>
-        <p>I shared the players out across the 14 grid supply point (GSP) groups, which are the regions the electricity market settles in. I used two things: how many 18 to 34 year olds live in each one, and how many adults there have a console at home.<Fn n={11} /></p>
+        <p>I shared the players out across the 14 grid supply point (GSP) groups, which are the regions the electricity market settles in. I used two things: how many 18 to 34 year olds live in each one and how many adults there have a console at home.<Fn n={11} /></p>
       </Prose>
       <Wide><PlayersMap h={620} /></Wide>
       <Prose>
@@ -175,14 +175,14 @@ export default function Gta6() {
       <Section title="Nobody has missed the whale" />
       <Prose>
         <p>Sadly there is no game-changing impact on the grid, because at national level the {fmt(f.added_peak_pct, 1)}% the launch adds at {f.added_peak_time} is about the size of the error the published day-ahead forecast makes on average, which I measured at 2.42% of demand. The whale is in there, but so is everything else.</p>
-        <p>But someone who takes the day off, and has a shrewd eye for domestic demand, could see something like three spiking periods on their own meter, if their gaming stamina is anything like mine and three hours is an absolute cap on game-time attention.</p>
+        <p>But someone who takes the day off and has a shrewd eye for domestic demand could see something like three spiking periods on their own meter, if their gaming stamina is anything like mine and three hours is an absolute cap on game-time attention.</p>
         <p>I'll find out on the night, when Elexon publishes its first estimate of demand as each half hour ends, which means the {f.added_peak_time} number will be out at 21:00 on Thursday.<Fn n={9} k="b" /></p>
-        <p>So my gaming calls are no better than they were. I picked Final Fantasy over the series that went on to change the world, and this year I went looking for a whale and found a minnow. Group correction factors, the weather and electric cars can have my attention back. If, like me, you have Thursday booked off, enjoy it: nine hours of play will cost you about {f.cost_p}p in electricity, and the grid will barely know you were there.</p>
+        <p>So my gaming calls are no better than they were. I picked Final Fantasy over the series that went on to change the world. This year I went looking for a whale and found a minnow. Group correction factors, the weather and electric cars can have my attention back. If, like me, you have Thursday booked off, enjoy it: nine hours of play will cost you about {f.cost_p}p in electricity and the grid will barely know you were there.</p>
       </Prose>
 
       <Footnotes notes={[
         <>Rockstar Games, <a href="https://www.rockstargames.com/VI" {...ext}>Grand Theft Auto VI</a>, which lists the date and two platforms, PlayStation 5 and Xbox Series X|S, read 16 November 2026.</>,
-        <>Uswitch, <a href="https://www.uswitch.com/media-centre/2026/11/gt-delay-gta-vi-warning-for-13-5-million-brits-download-could-take-more-than-two-days-in-slowest-broadband-areas/" {...ext}>GTA VI warning for 13.5 million Brits</a>, updated 9 November 2026. Opinium surveyed 2,000 UK adults from 3 to 6 November 2026. OnePoll surveyed 1,000 employed UK adults who play video games from 22 to 29 September 2026, and put the time-off questions to the 438 who plan to play.</>,
+        <>Uswitch, <a href="https://www.uswitch.com/media-centre/2026/11/gt-delay-gta-vi-warning-for-13-5-million-brits-download-could-take-more-than-two-days-in-slowest-broadband-areas/" {...ext}>GTA VI warning for 13.5 million Brits</a>, updated 9 November 2026. Opinium surveyed 2,000 UK adults from 3 to 6 November 2026. OnePoll surveyed 1,000 employed UK adults who play video games from 22 to 29 September 2026 and put the time-off questions to the 438 who plan to play.</>,
         <>BrightHR, <a href="https://www.brighthr.com/blog/holidays/gta-vi-is-coming-are-your-staff-planning-a-getaway/" {...ext}>GTA VI is coming: are your staff planning a getaway?</a>, 9 November 2026. The estimate covers November and December and is scaled up from absence records for more than 1.2 million employees at 70,000 businesses.</>,
         <>Virgin Media O2, <a href="https://news.virginmediao2.co.uk/?p=11832" {...ext}>GTA VI breaks Virgin Media broadband records as fans rush to pre-load game</a>, 11 November 2026.</>,
         <>Sony Interactive Entertainment, <a href="https://www.playstation.com/en-ie/legal/ecodesign/" {...ext}>Ecodesign for energy-related products</a>: active gaming, three-game average, from 196.9 W (CFI-1016A) to 219.2 W (CFI-71 with disc drive).</>,

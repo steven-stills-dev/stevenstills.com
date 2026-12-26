@@ -49,7 +49,7 @@ export function Tanks() {
         </div>
         <figcaption className="sr-only">
           Sixteen tanks lying on their sides, each as deep as the project's power and as long as the hours it can run for, so the area is the energy. Together they come to {fmt(MW / 1000, 1)} gigawatts and about {fmt(GWH)} gigawatt hours.
-          Coire Glas, at 1,440 megawatts for 32 hours, holds {fmt(gwh(LONGEST))} gigawatt hours, a third of the total. The other two pumped hydro schemes are Earba, 15 hours, and Loch Kemp, just over 22. Eleven lithium batteries run for between 8 and 18 hours.
+          Coire Glas, at 1,440 megawatts for 32 hours, holds {fmt(gwh(LONGEST))} gigawatt hours, a third of the total. The other two pumped hydro schemes are Earba (15 hours) and Loch Kemp (just over 22). Eleven lithium batteries run for between 8 and 18 hours.
         </figcaption>
       </figure>
     </Box>

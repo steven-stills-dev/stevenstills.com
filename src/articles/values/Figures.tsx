@@ -45,7 +45,7 @@ export function FiveVessels() {
             );
           })}
         </div>
-        <figcaption className="sr-only">Five vessels drawn to the same scale, each holding exactly one litre. In a narrow tube the litre is 36 cm deep, in a bottle 15 cm, in a flared glass 10 cm, in a round flask 8 cm, and in a wide dish, marked in orange, only 2 cm.</figcaption>
+        <figcaption className="sr-only">Five vessels drawn to the same scale, each holding exactly one litre. In a narrow tube the litre is 36 cm deep, in a bottle 15 cm, in a flared glass 10 cm, in a round flask 8 cm and in a wide dish, marked in orange, only 2 cm.</figcaption>
       </figure>
     </Box>
   );
@@ -107,7 +107,7 @@ export function Cords() {
             </svg>
           )}
         </div>
-        <figcaption className="sr-only">Six telephone cords drawn as long as the average time a caller in each group spent on the phone in a week. The 17 who met a scholarship student went from 1 hour 48 minutes to 4 hours 21 minutes a month later, marked in orange. The 12 who only read a student's letter went from 2 hours 23 minutes to 2 hours 27 minutes, and the 10 who carried on as usual from 2 hours to 2 hours 59 minutes.</figcaption>
+        <figcaption className="sr-only">Six telephone cords drawn as long as the average time a caller in each group spent on the phone in a week. The 17 who met a scholarship student went from 1 hour 48 minutes to 4 hours 21 minutes a month later, marked in orange. The 12 who only read a student's letter went from 2 hours 23 minutes to 2 hours 27 minutes and the 10 who carried on as usual from 2 hours to 2 hours 59 minutes.</figcaption>
       </figure>
     </Box>
   );
