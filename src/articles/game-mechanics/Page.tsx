@@ -9,50 +9,49 @@ import Themes from "./Themes";
 import data from "./data.json";
 
 const ext = { target: "_blank", rel: "noopener" };
-const duel = data.steps[1].lost, demons = data.steps[4].lost, lands = data.warnings[data.warning - 1];
+const lands = data.warnings[data.warning - 1];
 
 export default function GameMechanics() {
   return (
     <Article slug="game-mechanics">
       <Paints />
-      <p><a href="/squad">SQUAD</a> is two armies of circles, squares and triangles, called units, on facing boards. Three of the same shape one behind the other start an attack, three side by side build a wall, and you lose when your health runs out.</p>
-      <p>A duel is one army against one, and I wanted bigger fights to be like playing on a normal grid but with another player on top, so each army brings its own rows, health and moves. The last fight has four of them against the Demon King's.</p>
+      <p>I wanted the bigger fights in <a href="/squad">SQUAD</a> to be like playing on a normal grid but with another player on top, so every army brings its own rows, health and moves. By the last fight that's four of yours against the Demon King's.</p>
+      <p>In case you haven't played it: three of the same shape one behind the other start an attack and three side by side build a wall. You lose when your health runs out.</p>
 
       <Section title="How to communicate complex mechanics" />
-      <p>SQUAD had too much text on the screen, too much info not needed, and this is a game, not a book. A programmer sees every unit's health, damage and turns to fire, nearly 200 numbers in a duel and nearly 900 in the last fight. The user interface only puts numbers on an attack, a tube that fills until it fires: its power so far and its turns left. That leaves about 40 numbers in a typical turn of the last fight.</p>
-      <p>See how quickly you can find the next attack in each.</p>
+      <p>SQUAD had too much text on the screen, too much info not needed. This is a game, not a book. As a programmer I see every unit's health, damage and turns to fire, nearly 200 numbers in a duel and nearly 900 in the last fight. I only give the player numbers on an attack: how strong it is so far and how many turns are left. That leaves about 40 of them in a typical turn of the last fight. Press Start below, then tap the column that will hit you first.</p>
       <Wide><Find /></Wide>
 
       <Section title="How to scale threat" />
-      <p>By threat I mean how likely a fight is to beat you. An early version of the last fight reused the numbers from two-army fights, and a computer playing your side lost all 40 tests. My hard and fast rule is that each of your armies has {data.health} points of health and a boss, a single big enemy, has 100 for each army it faces. Demons hit about a quarter as hard as your units. In {fmt(data.fights)} simulated tries at each fight,<Fn n={1} /> your side loses {duel}% of its duels and {demons}% of its fights with the demons.</p>
+      <p>By threat I mean how likely a fight is to beat you. An early version of the last fight reused the numbers from two-army fights, so a computer playing your side lost all 40 tests. Now I have a hard and fast rule: each of your armies has {data.health} points of health while a boss has 100 for every army it faces, because I wanted boss fights to last twice as long as duels. I ran each fight {fmt(data.fights)} times<Fn n={1} /> to check that every one is harder than the last.</p>
       <Wide><Fights /></Wide>
-      <p>Threat also depends on how often big hits land, and the first boss, the Giant, counts down five turns before a boulder that would knock you out twice over. Your side loses {lands}% of those fights. With a one-turn countdown it would lose {data.warnings[0]}%, because boulders would land more than twice as often.</p>
+      <p>I gave the Giant, the first boss, a five-turn countdown before a boulder that would knock you out twice over. With only one turn of warning your side would lose {data.warnings[0]}% of those fights instead of {lands}%, because boulders would land more than twice as often.</p>
       <Wide><Notice /></Wide>
 
       <Section title="How to create AI behaviour" />
-      <p>The AI in SQUAD is the computer player, and I only had to build one. It plays as your opponent, the armies beside you and the demons, scoring every move it can make and playing the highest. Starting an attack scores {data.scores.attack} points and building a wall {data.scores.wall}, though the demons get nothing for a wall and come straight at you. Try your own scores and see which move it picks.</p>
+      <p>I only had to build one AI, a computer player that plays your opponent, the armies beside you and the demons. It scores every move it can make, then plays the highest. I gave the demons nothing for building a wall, so they come straight at you. Try your own scores to see which move it picks.</p>
       <Wide><Scores /></Wide>
       <p>I also had to make it worse, because at its best it beat your side in {data.random[0]}% of duels. Picking one move in ten at random brings that down to {data.random[data.usual.random]}%.</p>
       <Wide><Mistakes /></Wide>
 
       <Section title="How to script a boss fight" />
-      <p>A boss has its own short list of moves, never more than four at a time, and every strike is shown to you before it lands, so the fights stay fair. The Giant picks at random between walking, throwing its boulder, calling sheep to shield it and breaking your walls, if one stands in front of it.</p>
+      <p>Bosses break the normal rules of the board, so I kept them fair another way: never more than four moves each, with every strike shown to you before it lands. The Giant picks each move at random, though it only goes for your walls when one stands in front of it.</p>
       <Wide><Giant /></Wide>
-      <p>The Hydra, a boss for two armies, has its own version of all four, and every head you cut off grows back as two, each with just over half its health, until there are eight.</p>
+      <p>I built the Hydra for two armies, with its own version of all four moves. Each of the two heads that grow back has just over half the health of the one you cut off, so every cut leaves you more to get through, until there are eight.</p>
       <Wide><Hydra /></Wide>
 
       <Section title="How to animate a hit" />
-      <p>An attack crosses to the other board, and it's important to give these animations weight for the game to feel grounded. A unit leans back before it jumps, then freezes as it lands and shoves whatever it hits. The freeze, shove, shake and splash all come from the damage, so every attack can use them. Small hits barely shake the screen, because the last fight has about eight a turn and shaking can make people feel sick.<Fn n={2} /> Change the damage, then press the buttons in order to see what each adds.</p>
+      <p>When an attack crosses to the other board, it's important to give the animation weight for the game to feel grounded. Mine gets all of its weight from one number, the damage, which sets how long it freezes, how hard it shoves and how much it shakes and splashes. Small hits barely shake the screen, because the last fight has about eight a turn and shaking can make people feel sick.<Fn n={2} /> Change the damage below, then add each effect in order.</p>
       <Wide><Hit /></Wide>
 
       <Section title="How to choose colours" />
-      <p>For a while everything but the orange attacks was grey, which looked bland, so the rest is now blue, opposite orange on the colour wheel. I took reference for four more themes from a game that balances colour perfectly for impact, Chants of Sennaar.<Fn n={3} /> Each keeps its strongest colour for your attacks and health, and it covers 3% to 4% of a laptop screen in a duel and in the last fight.</p>
+      <p>For a while everything but the orange attacks was grey. I didn't want the orange to lose its impact, but the rest of the game looked bland, so everything else went blue, opposite orange on the colour wheel. Then I took my reference for four more themes from Chants of Sennaar,<Fn n={3} /> a game that balances colour perfectly for impact. Each theme keeps its strongest colour for your attacks and health, so it only covers 3% to 4% of a laptop screen, in a duel or in the last fight.</p>
       <Wide><Themes /></Wide>
 
       <Section title="How to cater for colour blindness" />
-      <p>At first the units were all squares, and the blue and indigo ones looked nearly the same to someone who is red-green colour blind, as about 8% of men of European descent are.<Fn n={4} /> I moved the colours further apart and gave each a small mark, and later each kind got its own shape and shade. On a phone in the last fight a unit is 16 pixels wide, and that mark would be about 5.</p>
+      <p>In my first version only colour told the units apart, so the blue and indigo ones looked nearly the same to someone with red-green colour blindness, which about 8% of men of European descent have.<Fn n={4} /> I moved the colours further apart and gave each a small mark. On a phone in the last fight that mark would be about 5 pixels wide, while the shape each kind has now gets the full 16.</p>
       <Wide><Since /></Wide>
-      <p>Microsoft's Xbox guidelines say not to rely on colour alone,<Fn n={5} /> so in SQUAD an attack changes shape too, into one long tube with an angry face.<Fn n={6} /></p>
+      <p>Microsoft's Xbox guidelines say not to rely on colour alone,<Fn n={5} /> so in SQUAD an attack changes shape as well as colour.<Fn n={6} /></p>
       <Wide><Warning /></Wide>
       <p>To check any game, take a screenshot of its busiest moment, turn it grey and see if you can still tell what's about to hit you.</p>
 

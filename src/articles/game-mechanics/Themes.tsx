@@ -31,7 +31,7 @@ export default function Themes() {
   const board = (bits: Bit[][], foe: boolean, x: number, y: number) => <g transform={`translate(${x} ${y})`}><Squares w={wide ? DEEP : ROWS} h={wide ? ROWS : DEEP} c={c} look={look} foe={foe} />{side(bits, foe)}</g>;
   const mine = tube + 14, theirs = mine + DEEP * c + gap;
   return (
-    <Box title="SQUAD's five colour themes">
+    <Box title="Keeping one colour strongest">
       <div className="sq-acts mid top">
         {LOOKS.map((l, i) => <button type="button" key={l.id} className={i === on ? "chip on sq-dye" : "chip sq-dye"} aria-pressed={i === on} onClick={() => pick(i)}><i aria-hidden="true">{[l.page, l.units[1], l.theirs[1], l.yours[1]].map((v) => <b key={v} style={{ background: v }} />)}</i>{l.name}</button>)}
       </div>

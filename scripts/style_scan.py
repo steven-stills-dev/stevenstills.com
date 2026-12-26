@@ -2,6 +2,7 @@
 
 Also lists, for a manual look, every paragraph that opens on a short declarative sentence (OPENER):
 Steven never writes those, so each one is joined to the sentence after it unless it answers a question.
+It also counts ", and", which Steven finds poor, and lists each one when files are named. A quote or a name may keep its own.
 
 Run: uv run scripts/style_scan.py [files...]  (default: every project Page.tsx and meta.ts)
 """
@@ -27,6 +28,7 @@ RV = [re.compile(p, re.I) for p in REVIEW]
 
 
 OPENER_WORDS = 8
+COMMA_AND = re.compile(r", and\b")
 
 
 def short_opener(line):
@@ -52,7 +54,7 @@ def prose(text):
 
 def main():
     files = [Path(a) for a in sys.argv[1:]] or sorted((ROOT / "src/articles").glob("*/Page.tsx")) + sorted((ROOT / "src/articles").glob("*/meta.ts"))
-    hits = openers = 0
+    hits = openers = commas = 0
     for f in files:
         for i, raw in enumerate(f.read_text().splitlines(), 1):
             first = short_opener(raw)
@@ -65,10 +67,15 @@ def main():
                 if m:
                     hits += 1
                     print(f"STYLE {f}:{i}: {m.group(0)!r}")
+            for m in COMMA_AND.finditer(line):
+                commas += 1
+                if sys.argv[1:]:
+                    print(f"COMMA {f}:{i}: {line[max(0, m.start() - 30):m.end() + 20].strip()!r}")
             for rx in RV:
                 if rx.search(line):
                     print(f"REVIEW {f}:{i}: 'robust' (statistical sense only)")
     print(f"{openers} short opener(s) to review")
+    print(f'{commas} ", and" to review')
     print(f"{hits} hit(s)")
     sys.exit(1 if hits else 0)
 

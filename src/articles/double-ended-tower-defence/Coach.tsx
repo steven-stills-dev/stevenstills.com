@@ -77,23 +77,16 @@ export function Coach() {
     };
     if (still()) go(); else timer.current = window.setTimeout(go, 2000);
   };
-  const wide = w > 720, c = half(wide ? 42 : Math.min(42, (w + 28) / 11));
-  const words = <p className="sq-say left sc-long" aria-live="polite" aria-atomic="true">{say}</p>;
+  const c = half(Math.min(42, (w + 28) / 11));
   return (
-    <Box title="Tacklers who can reach a runner starting in each row" sub="tacklers">
+    <Box title="Teaching the computer where to attack" sub="tacklers">
       <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays blue and attacks from the right, and beside each of the 12 rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
-      <div ref={box} className={wide ? "sq-pick wide" : "sq-pick"}>{w > 0 && <>
-        {!wide && words}
-        <div className="sc-edge"><Pitch show={show} frame={{ cols: [0, 11], rows: [0, ROWS], c }}><Ground c={c} what="a tackler" taken={(at) => show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>
-        <div>
-          {wide && words}
-          <p className="sq-say left sc-do">Tap a square to put a tackler up or take one down.</p>
-          <div className="sq-acts">
-            <button type="button" className="chip" onClick={attack}>Let the computer attack</button>
-            <button type="button" className="chip" onClick={() => { rest(); picked.current = -1; const m = ready(show.m); build(m, 0, "tackler", ...POSTS); show.now(m); setSay("Your tacklers are back where they started."); redraw((n) => n + 1); }}>Start again</button>
-          </div>
-        </div>
-      </>}</div>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{say}</p>
+      <div ref={box}>{w > 0 && <div className="sc-edge"><Pitch show={show} frame={{ cols: [0, 11], rows: [0, ROWS], c }}><Ground c={c} what="a tackler" taken={(at) => show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>}</div>
+      <div className="sq-acts mid">
+        <button type="button" className="chip" onClick={attack}>Let the computer attack</button>
+        <button type="button" className="chip" onClick={() => { rest(); picked.current = -1; const m = ready(show.m); build(m, 0, "tackler", ...POSTS); show.now(m); setSay("Your tacklers are back where they started."); redraw((n) => n + 1); }}>Start again</button>
+      </div>
     </Box>
   );
 }

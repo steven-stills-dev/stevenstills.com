@@ -24,7 +24,7 @@ export function Fights() {
   const c = Math.min(15, line > 8 ? line : (w - 2 * EDGE) / MOST);
   const bar = Math.max(5, c * 0.62), mid = c * 0.9, y0 = EDGE + bar + 5, y1 = y0 + DEEP * c + mid, H = y1 + DEEP * c + 5 + bar + EDGE;
   return (
-    <Box title="Chance of losing each type of fight" sub="%">
+    <Box title="Making each fight harder than the last" sub="chance of losing, %">
       <div ref={seen}><div ref={box} className={on ? "sq-fights on" : "sq-fights"} style={{ columnGap: GAP * c }}>
         {w > 0 && BOARDS.map((b, i) => {
           const wide = b.rows * c, own = STEPS[i].you, each = wide / own;
@@ -74,7 +74,7 @@ const SEEN = <><b>What most people see</b><b>What <span style={{ whiteSpace: "no
 export function Warning() {
   const [box, { w }] = useSize<HTMLDivElement>(), c = Math.min(52, ((w - 14) / 2 - 12) / 5);
   return (
-    <Box title="How an attack looks with and without red-green colour blindness">
+    <Box title="Showing an attack without relying on colour">
       <div className="sq-eyes2" ref={box}>
         {w > 0 && <>
           {SEEN}
@@ -115,13 +115,13 @@ const LAST_FIGHT = 19;
 export function Since() {
   const [box, { w }] = useSize<HTMLDivElement>(), [far, setFar] = useState(false), room = Math.min(76, (w - 14) / 6), c = far ? LAST_FIGHT : room;
   return (
-    <Box title="How I changed the units for red-green colour blindness">
+    <Box title="Telling units apart without colour">
       <div className="sq-eyes2" ref={box}>
         {w > 0 && <>
           {SEEN}
-          <p>First version: colour alone</p><Trio was={BEFORE} c={c} room={room} /><Trio was={BEFORE} green c={c} room={room} />
-          <p>Second version: colours further apart, with a mark on each</p><Trio was={AFTER} marks c={c} room={room} /><Trio was={AFTER} marks green c={c} room={room} />
-          <p>Current version: a different shape for each</p><Trio c={c} room={room} /><Trio green c={c} room={room} />
+          <p>First version</p><Trio was={BEFORE} c={c} room={room} /><Trio was={BEFORE} green c={c} room={room} />
+          <p>Second version</p><Trio was={AFTER} marks c={c} room={room} /><Trio was={AFTER} marks green c={c} room={room} />
+          <p>Current version</p><Trio c={c} room={room} /><Trio green c={c} room={room} />
         </>}
       </div>
       <div className="sq-acts mid">
@@ -176,7 +176,7 @@ export function Hit() {
   const px = (v: number) => { const n = Math.round(v * k * 10) / 10, whole = n < 1 ? n : Math.round(n); return `${whole} ${whole === 1 ? "pixel" : "pixels"}`; };
   const spec = [["Shove", px(add.shove)], ["Freeze", `${Math.round(add.freeze * 100) / 100} s`], ["Shake", px(add.shake)], ["Splash", `${add.drops} drops`]];
   return (
-    <Box title="What each effect adds to a hit">
+    <Box title="Adding weight to a hit">
       <Slider label="Damage" min={SOFTEST} max={HARDEST} value={damage} onChange={setDamage} unit="points" />
       <div ref={box} className="sq-bleed">
         {w > 0 && (
@@ -224,7 +224,7 @@ export function Hydra() {
   const X = (l: number) => (w - W) / 2 + 2 + size.slice(0, l).reduce((a, b) => a + b + run, 0) + size[l] / 2;
   const Y = (i: number) => y0 + (tall * (i + 1.5 - 2 ** LEVEL[i])) / 2 ** LEVEL[i];
   return (
-    <Box title="How the Hydra's heads split in two" sub="total health">
+    <Box title="Splitting a boss into smaller ones" sub="total health">
       <div ref={box}>
         {w > 0 && (
           <svg className="sq-svg" width={w} height={H} aria-hidden="true">

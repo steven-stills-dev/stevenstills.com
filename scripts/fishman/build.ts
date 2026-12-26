@@ -51,16 +51,27 @@ function trip() {
   }
   throw new Error("no such trip");
 }
-/** The share of Moss Perch landed by someone who hooks one and never presses again, when no fish ever makes a dash. */
-function idle() {
+/** The share of Moss Perch landed by someone who hooks one and never presses again, when a fish makes its dash after so many seconds. */
+function idle(restless: number) {
   let won = 0;
   for (let seed = 1; seed <= FIGHTS; seed++) {
-    const reel = new Reel(kind("perch"), { ...NORMAL, restless: Infinity }, new Rng(seed));
+    const reel = new Reel(kind("perch"), { ...NORMAL, restless }, new Rng(seed));
     let how = "";
     for (let i = 0; !how && i < 3600; i++) how = reel.step(1 / 60, false);
     won += Number(how === "caught");
   }
   return won / FIGHTS;
+}
+/** Does the press that throws a fish back stop there, so the next cast needs another? */
+function rehomes() {
+  const s = new Session(NORMAL, new Rng(3)), bot = new Bot(0.1);
+  while (s.state !== "caught" && s.state !== "over") s.step(1 / 60, bot.hold(s, 0.5));
+  for (let i = 0; i < 120; i++) s.step(1 / 60, false);
+  for (let i = 0; i < 120; i++) s.step(1 / 60, true);
+  const waits = s.state === "ready";
+  s.step(1 / 60, false);
+  s.step(1 / 60, true);
+  return waits && s.state === "charge";
 }
 /** The furthest a fish ever looks for its next height, as a share of the depth. */
 function reach(id: string) {
@@ -72,7 +83,9 @@ function reach(id: string) {
 // what the article says in words, so nothing else would notice a change
 const says: [string, boolean][] = [
   ["the computer lands every Moss Perch on FISH MAN's own settings", odds(kind("perch"), NORMAL, LATE, 200) === 1],
-  ["without the dash, a player who hooks a Moss Perch and never presses again lands three in four", Math.abs(idle() - 0.75) < 0.04],
+  ["without the dash, a player who hooks a Moss Perch and never presses again lands three in four", Math.abs(idle(Infinity) - 0.75) < 0.04],
+  ["with it, about one in nine", Math.abs(idle(NORMAL.restless) - 1 / 9) < 0.02],
+  ["Rehome throws the fish back, and the next cast takes a press of its own", rehomes()],
   ["the easiest fish look up to 27% of the depth away", FISH.filter((f) => f.hard === 1).every((f) => Math.round(reach(f.id) * 100) === 27)],
   ["a new liquid is { tall: 0.26 }, and a new fish is { height: 0.13, caught: 0.25 }", NORMAL.zoneSize === 0.26 && new Reel(kind("perch"), NORMAL, new Rng(1)).fish === 0.13 && NORMAL.startProgress === 0.25],
   ["the fish dash once nobody has pressed for two seconds, and a result waits a second", NORMAL.restless === 2 && NORMAL.resultHold === 1],

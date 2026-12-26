@@ -45,7 +45,7 @@ interface LakeProps {
 /** The game's own words, which only say how to press. */
 const WORDS: Record<State, [hold: string, press: string]> = {
   ready: ["Hold to cast", "Press to cast"], charge: ["Hold to cast", "Press to cast"], fly: ["Hook", "Hook"], wait: ["Hook", "Hook"], bite: ["Hook", "Hook"],
-  reel: ["Hold to reel", "Press to reel"], caught: ["Hold to cast", "Next cast"], lost: ["Hold to cast", "Next cast"], over: ["", ""],
+  reel: ["Hold to reel", "Press to reel"], caught: ["Rehome", "Rehome"], lost: ["Hold to cast", "Next cast"], over: ["", ""],
 };
 
 /** FISH MAN's own lake, angler and liquid, playing its own rules for as long as it is on the screen. */

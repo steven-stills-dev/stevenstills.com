@@ -12,7 +12,7 @@ const spread = (counts: number[]) => { const all = counts.flatMap((n, tries) => 
 export function Price() {
   const [cheers, set] = useState(usual), now = at(cheers), then = at(usual);
   return (
-    <Box title="Tries in a match, by the price of a tackler" sub={`${matches} matches`}>
+    <Box title="Balancing tries with the price of a tackler" sub={`${matches} matches`}>
       <Slider label="Price of a tackler" min={price[0].cheers} max={price[price.length - 1].cheers} step={10} value={cheers} onChange={set} unit="cheers" />
       <Quant h={340} legend={false} tip={(x) => `${x} ${x === 1 ? "try" : "tries"}`}
         alt={`A histogram of tries in ${matches} simulated matches. ${price.map((p) => `With tacklers at ${p.cheers} cheers the average is ${p.tries}`).join(". ")}. The game's price is ${usual}.`}

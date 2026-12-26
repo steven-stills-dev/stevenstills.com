@@ -19,7 +19,7 @@ const LEFT: typeof SAME = [
 export function Pairs() {
   const rows = (list: typeof SAME) => list.map(([rugby, tower, art, name]) => <tr key={name}><td>{rugby || <span className="sr-only">Nothing like it</span>}</td><td>{tower || <span className="sr-only">Nothing like it</span>}</td><td><span className="sc-made">{art}<b>{name}</b></span></td></tr>);
   return (
-    <Box title="What rugby and tower defence have in common, and what's left over">
+    <Box title="Pairing rugby with tower defence">
       <table className="sc-pairs">
         <thead><tr><th scope="col">Rugby</th><th scope="col">Tower defence</th><th scope="col">SCRUM</th></tr></thead>
         <tbody>{rows(SAME)}</tbody>

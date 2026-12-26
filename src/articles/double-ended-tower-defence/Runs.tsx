@@ -46,12 +46,12 @@ export function Meet() {
     show.run();
   };
   return (
-    <Box title="What happens when two pods of runners meet in midfield" sub="stamina a pod">
+    <Box title="Letting two attacks collide" sub="stamina a pod">
       <div className="sq-acts mid top" role="group" aria-label="Red sends">
         <span className="sc-lead" aria-hidden="true">Red sends</span>
         {REDS.map(([kind, name]) => <button key={kind} type="button" className={red === kind ? "chip on" : "chip"} aria-pressed={red === kind} onClick={() => go(kind)}>{name}</button>)}
       </div>
-      <p className="sq-say" aria-live="polite" aria-atomic="true">{say}</p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{say}</p>
       <div ref={box}>{w > 0 && <><Pitch show={show} frame={{ cols: [6, 16], rows: [3, 8], c: half(Math.min(60, (w - 4) / 10)) }} />
         <p className="sc-two" style={{ width: half(Math.min(60, (w - 4) / 10)) * 10 }}>{(["Red", "Blue"] as const).map((name, t) => <span key={name}>{name} <b>{left[t]}</b></span>)}</p></>}</div>
       <p className="sr-only">The middle of the pitch, ten squares from side to side. Red's pod comes from the left and blue's breakers from the right, and they push against each other for a second. The pod with less stamina between its three runners is held up for a second longer. Wingers lose to breakers, forwards beat them, and two pods of breakers are level, so both are held up.</p>
@@ -111,14 +111,13 @@ export function Ball() {
   };
   const c = half(Math.min(60, (w - 4) / 9));
   return (
-    <Box title="Passes a pod of three runners makes before losing the ball">
+    <Box title="Choosing who carries the ball">
       <div className="sq-acts mid top" role="group" aria-label="Runner with the ball">
         <span className="sc-lead" aria-hidden="true">Runner with the ball</span>
         {PLACES.map((name, i) => <button key={name} type="button" className={at === i ? "chip on" : "chip"} aria-pressed={at === i} onClick={() => go(i)}>{name}</button>)}
       </div>
-      <p className="sq-say" aria-live="polite" aria-atomic="true">{say}</p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{say}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} frame={{ cols: [9, 18], rows: [2, 7], c }} />}</div>
-      <p className="sc-means"><em>Average passes a pod, over {data.matches} matches:</em> {PLACES.map((name, i) => <span key={name} className={at === i ? "on" : undefined}>{name.toLowerCase()} <b>{data.ball[i].passes.toFixed(2)}</b></span>)}</p>
       <p className="sr-only">Three of red's wingers in a line run at one blue tackler. With the ball at the front it is passed back twice before it is lost, in the middle once, and at the back never, because nobody is behind to take it.</p>
     </Box>
   );
