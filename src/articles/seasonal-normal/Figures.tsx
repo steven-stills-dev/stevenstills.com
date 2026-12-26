@@ -52,7 +52,7 @@ export default function Decades() {
             draw: (X, Y) => <><text className="qt-lab" x={X(1940) + 8} y={Y(5) + 17}>Change from decade before</text><path className="qt-rule" d={months.flatMap(change).map((c) => `M${X(c.x)} ${Y(c.v - c.e)}V${Y(c.v + c.e)}M${X(c.x) - 3} ${Y(c.v - c.e)}h6M${X(c.x) - 3} ${Y(c.v + c.e)}h6`).join("")} /></>,
           },
         ]} />
-      <p className="qt-foot">Each mark is one year's average over 8 to 22 January or 8 to 22 July, from ERA5 weather data for 12 towns and cities weighted by population. SD, the standard deviation, is a single year's usual distance from that normal. A column runs from its decade's January average up to its July one, and the 2020s have seven years so far. The thin lines mark one standard error either side of each change, roughly how far luck alone would move it.</p>
+      <p className="qt-foot">Each mark is one year's average over 8 to 22 January or 8 to 22 July, from ERA5 weather data for 12 towns and cities weighted by population. SD, the standard deviation, is a single year's usual distance from that normal. A column runs from its decade's January average up to its July one. The 2020s have seven years so far. The thin lines mark one standard error either side of each change, roughly how far luck alone would move it.</p>
     </Box>
   );
 }

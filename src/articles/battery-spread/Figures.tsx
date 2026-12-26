@@ -49,7 +49,7 @@ export default function Tide() {
       <div ref={ref} />
       <Quant h={500} tip={(x) => `${clock(x - 0.5)} to ${clock(x + 0.5)}`}
         x={{ min: 0, max: end, step: 3, ticks: Array.from({ length: 9 }, (_, i) => [3 * i, clock(3 * i)]), title: "Hour of the day, UK time" }}
-        alt={`The average imbalance price in each hour of the day in 2025. It is lowest, ${gbp(LO)} a megawatt hour, in the hour from ${clock(FILL)} and highest, ${gbp(HI)}, in the hour from ${clock(EMPTY)}. On the same scale stands a battery as tall as the average daily swing, ${gbp(data.gap)}. A timer that fills and empties it in those two hours takes ${gbp(HI - LO)} and leaves ${gbp(data.gap - HI + LO)}. Two panels below count the days whose lowest and highest half hour fell in each hour. The low fell most often in the hour from ${clock(MOST)}, on ${data.low[MOST]} of ${DAYS} days, and in the timer's filling hour on ${data.low[FILL]}. The high fell in its emptying hour on ${data.high[EMPTY]}.`}
+        alt={`The average imbalance price in each hour of the day in 2025. It is lowest, ${gbp(LO)} a megawatt hour, in the hour from ${clock(FILL)} and highest, ${gbp(HI)}, in the hour from ${clock(EMPTY)}. On the same scale stands a battery as tall as the average daily swing, ${gbp(data.gap)}. A timer that fills and empties it in those two hours takes ${gbp(HI - LO)} and leaves ${gbp(data.gap - HI + LO)}. Two panels below count the days whose lowest and highest half hour fell in each hour. The low fell most often in the hour from ${clock(MOST)}, on ${data.low[MOST]} of ${DAYS} days. It fell in the timer's filling hour on ${data.low[FILL]}. The high fell in its emptying hour on ${data.high[EMPTY]}.`}
         foot={`Elexon's imbalance price for every half hour of 2025, averaged by hour. The band holds eight days in ten. The timer fills from ${clock(FILL)} and empties from ${clock(EMPTY)}, for an hour each. On ${data.first} days the high came before the low.`}
         panels={[
           { y: { min: -20, max: 240, step: 50, minor: 5, title: "Imbalance price, £/MWh", unit: "£/MWh", digits: 1 },
@@ -77,7 +77,7 @@ export default function Tide() {
       <div className="bs-pair">
         <Quant h={262} tip={(x) => `${pounds(x - W / 2)} to ${pounds(x + W / 2)}`}
           x={{ min: FROM, max: TO, step: 100, minor: 5, title: "Price difference, £/MWh" }}
-          alt={`How the ${DAYS} days of 2025 were spread, in days for every £${W}. The daily swing had a mean of ${gbp(mean(swing))} a megawatt hour, and most days lay between ${gbp(quantile(swing, 0.1))} and ${gbp(quantile(swing, 0.9))}. The timer's price difference had a mean of ${gbp(mean(timer))} a megawatt hour, and was below zero on ${timer.filter((v) => v < 0).length} days.`}
+          alt={`How the ${DAYS} days of 2025 were spread, in days for every £${W}. The daily swing had a mean of ${gbp(mean(swing))} a megawatt hour, with most days between ${gbp(quantile(swing, 0.1))} and ${gbp(quantile(swing, 0.9))}. The timer's price difference had a mean of ${gbp(mean(timer))} a megawatt hour and was below zero on ${timer.filter((v) => v < 0).length} days.`}
           panels={[{
             y: { min: 0, max: 100, step: 20, minor: 2, title: `Days in each £${W}/MWh step`, unit: `of ${DAYS}`, digits: 0 },
             bars: [{ name: "Daily swing, highest less lowest", tone: "mid", w: W * 0.86, pts: bins(swing) }], series: [{ name: `Timer, ${clock(EMPTY)} less ${clock(FILL)}`, tone: "mark", pts: bins(timer) }],
@@ -89,7 +89,7 @@ export default function Tide() {
             <thead><tr>{[`£/MWh, ${DAYS} days`, "Daily swing", "Timer"].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
             <tbody>{STATS.map(([name, f]) => <tr key={name}><th scope="row">{name}</th><td>{f(swing)}</td><td>{f(timer)}</td></tr>)}</tbody>
           </table>
-          <p className="qt-foot">The daily swing is a day's highest half hour less its lowest, and the timer's figure its price from {clock(EMPTY)} less its price from {clock(FILL)}. Past £{TO}, off the scale, the swing had {past(swing)} days and the timer {past(timer)}. Without {date(BIG)} the means are {gbp(without(swing))} and {gbp(without(timer))} a MWh.</p>
+          <p className="qt-foot">The daily swing is a day's highest half hour less its lowest. The timer's figure is the day's price from {clock(EMPTY)} less its price from {clock(FILL)}. Past £{TO}, off the scale, the swing had {past(swing)} days and the timer {past(timer)}. Without {date(BIG)} the means are {gbp(without(swing))} and {gbp(without(timer))} a MWh.</p>
         </div>
       </div>
     </Box>

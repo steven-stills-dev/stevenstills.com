@@ -31,8 +31,8 @@ export function GasPrice() {
   return (
     <Box title="System Average Price of Gas">
       <Quant h={560} x={TIME} tip={day}
-        alt={`Daily from 1 February to 16 April 2026. The price averaged ${p(mean(gas0))} a therm up to 27 February, with a low of ${p(GAS[LOW])} on ${day(LOW)}, and ${p(mean(gas1))} from 28 February, with a high of ${p(GAS[TOP])} on ${day(TOP)}. It was ${p(GAS[LAST])} on 16 April. The largest daily changes were a rise of ${p(MOVES[UP])} on ${day(UP + 1)} and a fall of ${p(-MOVES[DOWN])} on ${day(DOWN + 1)}.`}
-        foot={`${GAS.length} daily ONS prices to ${day(LAST)}, in pence (p) a therm. A change is the price minus the day before's. SD is the standard deviation, the usual size of a change, and the band takes the latest ${WIN}.`}
+        alt={`Daily from 1 February to 16 April 2026. The price averaged ${p(mean(gas0))} a therm up to 27 February, with a low of ${p(GAS[LOW])} on ${day(LOW)}. It averaged ${p(mean(gas1))} from 28 February, with a high of ${p(GAS[TOP])} on ${day(TOP)}. It was ${p(GAS[LAST])} on 16 April. The largest daily changes were a rise of ${p(MOVES[UP])} on ${day(UP + 1)} and a fall of ${p(-MOVES[DOWN])} on ${day(DOWN + 1)}.`}
+        foot={`${GAS.length} daily ONS prices to ${day(LAST)}, in pence (p) a therm. A change is the price minus the day before's. SD is the standard deviation, the usual size of a change. The band takes the latest ${WIN} changes.`}
         panels={[
           { y: { min: 60, max: 180, step: 20, minor: 4, title: "Price, p/therm", unit: "p/therm", digits: 1 },
             series: [{ name: "Price", tone: "ink", pts: pts(GAS), tag: true }, level(gas0, 0), level(gas1, EVENT)],
@@ -102,7 +102,7 @@ export function Transits() {
   return (
     <Box title="Daily Tanker Transits Through the Strait of Hormuz">
       <Quant h={560} x={TIME} tip={day}
-        alt={`Tankers a day through the strait, 1 February to 16 April 2026. February averaged ${fmt(mean(ships0), 1)} a day, between ${Math.min(...ships0)} and ${Math.max(...ships0)}. The count fell from ${SHIPS[EVENT]} on 28 February to ${SHIPS[EVENT + 1]} on 1 March, and from then averaged ${fmt(mean(ships1), 1)} a day, with none at all on ${ships1.filter((v) => !v).length} of ${ships1.length} days.`}
+        alt={`Tankers a day through the strait, 1 February to 16 April 2026. February averaged ${fmt(mean(ships0), 1)} a day, between ${Math.min(...ships0)} and ${Math.max(...ships0)}. The count fell from ${SHIPS[EVENT]} on 28 February to ${SHIPS[EVENT + 1]} on 1 March and from then averaged ${fmt(mean(ships1), 1)} a day, with none at all on ${ships1.filter((v) => !v).length} of ${ships1.length} days.`}
         foot="Counts from IMF PortWatch, approximate because ships with transponders off are missed. The strikes on Iran began on 28 February, when 36 tankers still crossed, so that day is counted with February. Each 7-day average covers the day and the six before it. SD is the standard deviation, a day's usual distance from the average."
         panels={[
           { y: { min: 0, max: 80, step: 20, minor: 4, title: "Tankers a day", digits: 0 },

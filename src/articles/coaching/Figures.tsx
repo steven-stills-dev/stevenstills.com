@@ -66,7 +66,7 @@ export function Errors() {
           </div>
         ))}
       </div>
-      <p className="sr-only">One drop for each error. The lowest of the eight hospital units had 2.3 drug errors detected for every 1,000 patient days, and the highest had 23.7.</p>
+      <p className="sr-only">One drop for each error. The lowest of the eight hospital units had 2.3 drug errors detected for every 1,000 patient days and the highest had 23.7.</p>
     </Box>
   );
 }

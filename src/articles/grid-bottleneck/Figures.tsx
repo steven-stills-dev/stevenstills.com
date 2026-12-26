@@ -48,7 +48,7 @@ export function Payments() {
         <div className="gb-key" aria-hidden="true">{SIDES.map(({ key, name, m }) => <p key={key}>{name}<b>£{m}m</b></p>)}</div>
         <figcaption className="sr-only">
           A power line that narrows in the middle. A wind farm and a gas plant stand on what they were paid in the year to March 2025 because the line was full, drawn as stacks of coins worth £25 million each.
-          The wind farms were paid £369 million to switch off, 15 coins, and the gas plants £916 million to switch on, 37 coins.
+          The wind farms were paid £369 million to switch off (15 coins) and the gas plants £916 million to switch on (37 coins).
         </figcaption>
       </figure>
     </Box>

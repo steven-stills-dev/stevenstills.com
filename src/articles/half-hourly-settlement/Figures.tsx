@@ -39,7 +39,7 @@ export function Planner() {
         </div>
         <div className="legend"><span><i className="new" />Days to the last bill, planned timetable</span><span><i className="old" />Extra days on the current timetable</span></div>
         <figcaption className="sr-only">
-          A planner with a cell for every day from May 2026 to July 2027. Electricity used on 18 May 2026 is paid for on or around 16 June, 13 July, 15 September and 22 December 2026, and for the last time around 13 July 2027.
+          A planner with a cell for every day from May 2026 to July 2027. Electricity used on 18 May 2026 is paid for on or around 16 June, 13 July, 15 September and 22 December 2026, then for the last time around 13 July 2027.
           On the timetable planned for electricity used from April 2027, the third bill, after four months, is the last. The ten months after it are in orange.
         </figcaption>
       </figure>

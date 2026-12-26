@@ -73,7 +73,7 @@ export function TwoWays() {
         </div>
         <p className="qt-foot">Every line here is drawn to show the idea and none of it is real data, so the plots have no scale up the side.</p>
       </div>
-      <p className="sr-only">Two ways to get a forecast, drawn side by side with made-up lines. For your own model, the same five days appear three times, and the model's line starts flat, then roughly follows them, then sits on top of them, so the shaded gap between the two closes. For a pretrained model, eight other histories appear instead: {OTHERS.map(([n]) => n.toLowerCase()).join(", ")}. Both then take five days of your numbers and draw the two that come next.</p>
+      <p className="sr-only">Two ways to get a forecast, drawn side by side with made-up lines. For your own model, the same five days appear three times. The model's line starts flat, then roughly follows them, then sits on top of them, so the shaded gap between the two closes. For a pretrained model, eight other histories appear instead: {OTHERS.map(([n]) => n.toLowerCase()).join(", ")}. Both then take five days of your numbers and draw the two that come next.</p>
     </Box>
   );
 }
@@ -106,7 +106,7 @@ export function Closer() {
             </ul>
           </div>
         ))}
-        <p className="qt-foot">A block in the middle means no clear winner. The records are heat, cold and wind over land that passed anything from 1979 to 2021, forecast two days ahead, and the percentages compare scores for the odds that four models gave. In the second wind study the learned model's average error was about 3% bigger and its score for the odds about 4% worse.</p>
+        <p className="qt-foot">A block in the middle means no clear winner. The records are heat, cold and wind over land that passed anything from 1979 to 2021, forecast two days ahead. The percentages compare scores for the odds that four models gave. In the second wind study the learned model's average error was about 3% bigger and its score for the odds about 4% worse.</p>
       </div>
     </Box>
   );
@@ -124,7 +124,7 @@ export function GermanGrid() {
         chart={{ kind: "hbars", unit: "MW", mark: 2, items: GERMAN.map(([label, value]) => ({ label, value })) }} />
       <div className="qt">
         <Table t={{ head: ["", "Average error, MW", "Average error, % of demand", "RMSE, MW"], rows: GERMAN.map(([name, mae, share, rmse]) => [name, fmt(mae, 1), fmt(share, 2), fmt(rmse, 1)]) }} className="under" />
-        <p className="qt-foot">Hourly demand on the TransnetBW grid in Baden-Württemberg through 2024 and 2025, forecast up to four days ahead, from the Karlsruhe test. The last similar day is the latest one of the same kind: working day, Saturday, or Sunday and holiday. The % of demand is the average error over average demand, and RMSE is a typical error that counts big ones for more.</p>
+        <p className="qt-foot">Hourly demand on the TransnetBW grid in Baden-Württemberg through 2024 and 2025, forecast up to four days ahead, from the Karlsruhe test. The last similar day is the latest one of the same kind: working day, Saturday, or Sunday and holiday. The % of demand is the average error over average demand. RMSE is a typical error that counts big ones for more.</p>
       </div>
     </Box>
   );
@@ -152,7 +152,7 @@ export function FairTest() {
     <Box title="Demand Forecast Error in Victoria, Australia">
       <Quant h={560} near="point" shade={[[2013, 2022]]} x={{ min: 2013, max: 2026.5, step: 1, minor: 1, ticks: [[AT[0], WHEN[0]], [AT[1], WHEN[1]]], title: "Year, fine lines on 1 January" }}
         tip={(x) => WHEN[+(x > 2020)]}
-        foot="Two tests from the paper on t0, of hourly demand forecast a day ahead with three weeks of history and the actual temperature: 61 days in 2014 and 62 in 2024, with nothing measured in between. The lower panel and the table show how much smaller each error is than repeating yesterday's, and a point is one percentage point. t0 may have read anything in the shaded years, up to the end of 2021, and TabICL learned only from computer-made data."
+        foot="Two tests from the paper on t0, of hourly demand forecast a day ahead with three weeks of history and the actual temperature: 61 days in 2014 and 62 in 2024, with nothing measured in between. The lower panel and the table show how much smaller each error is than repeating yesterday's. A point is one percentage point. t0 may have read anything in the shaded years, up to the end of 2021. TabICL learned only from computer-made data."
         alt={`Average error when forecasting hourly electricity demand in Victoria, Australia, a day ahead. In late 2014, a stretch in t0's training data, t0 missed by ${fmt(T0[0])} MW and repeating yesterday by ${fmt(SIMPLE[0])} MW, so t0's error was ${fmt(cut(T0, 0))}% smaller. In late 2024, after everything it had read, t0 missed by ${fmt(T0[1])} MW and repeating yesterday by ${fmt(SIMPLE[1])} MW, ${fmt(cut(T0, 1))}% smaller. TabICL, which learned only from computer-made data, went from ${fmt(cut(TABICL, 0))}% smaller to ${fmt(cut(TABICL, 1))}%. Three more models also lost ground: ${RIVALS.map(([n, of]) => `${n} from ${fmt(cut(of, 0))}% to ${fmt(cut(of, 1))}%`).join(", ")}.`}
         panels={[
           { y: { min: 0, max: 900, step: 200, minor: 4, title: "Average error, MW", unit: "MW", digits: 0 }, rules: [{ x: 2022, text: "1 January 2022", wide: true }],

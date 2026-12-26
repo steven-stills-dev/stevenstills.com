@@ -45,7 +45,7 @@ export function Readings() {
         })}
       </div>
       <div className="legend" aria-hidden="true"><span><i style={{ background: "var(--orange)" }} />Their week</span><span><svg className="em-mark" width="26" height="10"><path className="em-line" d="M5 5H26" /><circle className="em-dot" cx="5" cy="5" r="4.5" /></svg>Your judgement</span></div>
-      <p className="sr-only">Three pairs of people drawn as vessels. In each, the one on the right is someone whose week is four fifths full. From their past: your judgement is taken from their last spring, which was lower, so it misses. From your week: your judgement is taken from your own week, which is lower again, so it misses by more. By asking them: your judgement is taken from them, so it matches, and your own level stays where it was.</p>
+      <p className="sr-only">Three pairs of people drawn as vessels. In each, the one on the right is someone whose week is four fifths full. From their past: your judgement is taken from their last spring, which was lower, so it misses. From your week: your judgement is taken from your own week, which is lower again, so it misses by more. By asking them: your judgement is taken from them, so it matches. Your own level stays where it was.</p>
     </Box>
   );
 }
@@ -84,7 +84,7 @@ export function Pairs() {
         <span><svg width="20" height="26"><g strokeWidth="7"><path className="em-better" d="M4 26V1" /><path className="em-less" d="M15 26V14" /></g></svg>Better listening, better work<b>{WINS}</b></span>
         <span><svg width="20" height="26"><g strokeWidth="7"><path className="em-less" d="M4 26V14" /><path className="em-worse" d="M15 26V1" /></g></svg>Better listening, worse work<b>{100 - WINS}</b></span>
       </div>
-      <p className="sr-only">A hundred pairs of working relationships. In {WINS} the one with the better listening also had the better work, and in {100 - WINS} it had the worse work. Chance alone would give 50 of each.</p>
+      <p className="sr-only">A hundred pairs of working relationships. In {WINS} the one with the better listening also had the better work and in {100 - WINS} it had the worse work. Chance alone would give 50 of each.</p>
     </Box>
   );
 }

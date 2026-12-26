@@ -40,7 +40,7 @@ export function BoxesAndArrows() {
         </div>
         <div className="sm-out"><span>Average demand that day</span></div>
       </div>
-      <p className="sr-only">A diagram with four boxes on the left: how warm it is, working day or not, hours of daylight, and everything else. An arrow runs from each of them into one box on the right, the average demand that day. Each arrow is marked with the unit its number is measured in: {UNITS.join(", ")} and GW.</p>
+      <p className="sr-only">A diagram with four boxes on the left: how warm it is, working day or not, hours of daylight and everything else. An arrow runs from each of them into one box on the right, the average demand that day. Each arrow is marked with the unit its number is measured in: {UNITS.join(", ")} and GW.</p>
     </Box>
   );
 }
@@ -83,7 +83,7 @@ export function LeftOver() {
       <div className="sm-year">
         <Quant h={580} x={{ min: FIRST, max: LAST, step: 7, minor: 1, ticks: MONTHS, title: "Day, Oct 2023 to Sep 2024" }} tip={(x) => DAYS[x + 1].date}
           foot={`366 daily averages of demand, from NESO, with fine lines on Mondays. The year's average is ${fmt(AVERAGE, 1)} GW. SD (standard deviation) is the usual spread round zero, shaded. If days had nothing to do with each other, chance would keep 19 in 20 of the seven-day averages, each plotted on its middle day, within ${fmt(luck, 1)} GW of zero, the lower band.`}
-          alt={`A marker for each day from 1 October 2023 to 30 September 2024, placed by how much more or less electricity was used than the model says. With no boxes the days run from ${fmt(Math.max(...AS_IT_CAME), 0)} GW above the average in January to ${fmt(-Math.min(...AS_IT_CAME), 0)} GW below it in summer. Temperature explains ${fmt(fits["1000"].r2, 0)}% of the ups and downs in daily demand, temperature and working days ${fmt(fits["1100"].r2, 0)}%, and with daylight ${fmt(fits["1110"].r2, 0)}%. The five days from 25 to 29 December sit 3 to 5 GW below what the model expected until they get a box of their own. A lower panel averages the differences over seven days: they stay on one side of zero for weeks at a time.`}
+          alt={`A marker for each day from 1 October 2023 to 30 September 2024, placed by how much more or less electricity was used than the model says. With no boxes the days run from ${fmt(Math.max(...AS_IT_CAME), 0)} GW above the average in January to ${fmt(-Math.min(...AS_IT_CAME), 0)} GW below it in summer. Temperature explains ${fmt(fits["1000"].r2, 0)}% of the ups and downs in daily demand. Adding working days makes it ${fmt(fits["1100"].r2, 0)}% and adding daylight ${fmt(fits["1110"].r2, 0)}%. The five days from 25 to 29 December sit 3 to 5 GW below what the model expected until they get a box of their own. A lower panel averages the differences over seven days: they stay on one side of zero for weeks at a time.`}
           panels={[
             { y: { min: -8, max: 12, step: 4, minor: 4, title: "Demand minus expected, GW", unit: "GW", digits: 1, fmt: (v) => signed(v, 0) },
               bands: [{ pts: flat(s), tone: "mid", fade: 0.16 }], rules: [{ y: 0, solid: true }, { y: s, text: "±1 SD", end: true, wide: true }, { y: -s }],

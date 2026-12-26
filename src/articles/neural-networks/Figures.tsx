@@ -84,10 +84,10 @@ export function Switches() {
             <thead><tr><td />{head.slice(1).map((n, k) => <th key={k} scope="col">{n}</th>)}</tr></thead>
             <tbody>{body.map(([name, ...row], i) => <tr key={i}><th scope="row">{name}</th>{row.map((v, k) => <td key={k}>{v}</td>)}</tr>)}</tbody>
           </table>
-          <figcaption className="sr-only">Two facts, the temperature and the type of day, are wired to three switches. The forecast starts at 27.5 GW. On a working day the first switch comes on below 14.2 °C and adds just under 0.80 GW a degree, and the second comes on below 8.0 °C and takes back 0.17 GW a degree. The third comes on for days off and takes off 2.9 GW.</figcaption>
+          <figcaption className="sr-only">Two facts, the temperature and the type of day, are wired to three switches. The forecast starts at 27.5 GW. On a working day the first switch comes on below 14.2 °C and adds just under 0.80 GW a degree. The second comes on below 8.0 °C and takes back 0.17 GW a degree. The third comes on for days off and takes off 2.9 GW.</figcaption>
         </figure>
         <Quant h={440} shade={UNSEEN} x={{ min: -9, max: 25, step: 4, minor: 4, title: "Average temperature, °C", unit: "°C", digits: 1 }}
-          alt={`The forecast at every temperature from minus 8 to 24 °C, and what each switch adds to it. On a working day it falls from ${fmt(work(NET, -8, false).total, 1)} GW at minus 8 °C to ${fmt(work(NET, 14.2, false).total, 1)} GW at 14.2 °C and then stays flat. A day off is ${fmt(-work(NET, 24, true).adds[2], 1)} GW lower once both temperature switches are off.`}
+          alt={`The forecast at every temperature from minus 8 to 24 °C, with what each switch adds to it. On a working day it falls from ${fmt(work(NET, -8, false).total, 1)} GW at minus 8 °C to ${fmt(work(NET, 14.2, false).total, 1)} GW at 14.2 °C and then stays flat. A day off is ${fmt(-work(NET, 24, true).adds[2], 1)} GW lower once both temperature switches are off.`}
           foot="The lower panel is for the type of day chosen, with a circle, a square and a diamond on switches 1, 2 and 3 at the temperature chosen. The open circles are where switches 1 and 2 come on: each adds nothing on the warm side, then the same amount for every degree colder. Switch 3 goes by the type of day alone. Shaded temperatures are colder or warmer than any day the network learned from."
           panels={[
             { y: { min: 20, max: 50, step: 10, minor: 5, title: "Forecast, GW", unit: "GW", digits: 1 }, rules: [0, 1].map((k) => ({ x: net.comesOn[k] })), draw: (X, Y) => <path className="qt-hair" d={`M${X(t)} ${Y(net.total)}V${Y(20)}`} />,
@@ -128,7 +128,7 @@ export function Training() {
             ["Days", fmt(all.length), "365"], ["R²", fmt(r2([...WORK, ...OFF].map((d) => d.gw), all), 2), fmt(r2After, 2)], ["RMSE", gw(rmse(all)), gw(rmseAfter)], ["MAE", gw(mae(all)), gw(maeAfter)],
             ["MAPE", `${fmt(s.seen, 1)}%`, `${fmt(s.after, 1)}%`], ["Bias, the average error with its sign", `${signed(mean(all), 2)} GW`, `${signed(biasAfter, 2)} GW`],
           ] }}
-          foot={() => "MAE is the average size of an error and MAPE the same as a share of demand; RMSE is a typical error that counts big ones for more; R² is the share of demand's ups and downs the lines explain, and under 0 the year's average would have done better."}
+          foot={() => "MAE is the average size of an error and MAPE the same as a share of demand; RMSE is a typical error that counts big ones for more; R² is the share of demand's ups and downs the lines explain. An R² under 0 means the year's average would have done better."}
           lines={[{ name: "Working-day forecast", values: GRID.map((t) => work(s.numbers, t, false).total), fits: "work", fitted: fitted[0] }, { name: "Day-off forecast", tone: "ink", values: GRID.map((t) => work(s.numbers, t, true).total), fits: "off", fitted: fitted[1] }]} />
         <div className="qt">
           <table className="qt-table under nn-desk">
@@ -139,7 +139,7 @@ export function Training() {
             </tbody>
           </table>
           <Quant h={480} x={{ min: lg(0) - 0.07, max: lg(90), step: 1, ticks: [0, 1, 2, 3, 5, 8, 12, 20, 40, 76].map((r) => [lg(r), String(r)]), title: "Adjustments, log(1 + n) scale" }} tip={(_, __, r) => `${r} adjustment${r === 1 ? "" : "s"}`}
-            alt={`The network's average error after each of ${LAST} adjustments. It starts at ${fmt(SEEN[0][1], 1)}% of demand, reaches ${fmt(SEEN[12][1], 1)}% on the year it learned from and ${fmt(AFTER[12][1], 1)}% on the year after by the twelfth, and ends at ${fmt(SEEN[LAST][1], 1)}% and ${fmt(AFTER[LAST][1], 1)}%. A panel underneath shows the difference between the two years.`}
+            alt={`The network's average error after each of ${LAST} adjustments. It starts at ${fmt(SEEN[0][1], 1)}% of demand, reaches ${fmt(SEEN[12][1], 1)}% on the year it learned from and ${fmt(AFTER[12][1], 1)}% on the year after by the twelfth, then ends at ${fmt(SEEN[LAST][1], 1)}% and ${fmt(AFTER[LAST][1], 1)}%. A panel underneath shows the difference between the two years.`}
             foot="Every day of both years counts, days off included. The difference is the year after minus the year it learned from, in percentage points. The 13 numbers work on temperature, type of day and demand, each measured in standard deviations from its average."
             panels={[
               { y: { min: 0, max: 25, step: 5, minor: 5, title: "Average error, % of demand", unit: "%", digits: 1 }, rules: [{ x: now, solid: true }],
@@ -176,8 +176,8 @@ export function Runs() {
       <div className="mp-pair nn-pair">
         <Quant h={760} near="point" shade={UNSEEN} x={{ min: -9, max: 25, step: 4, minor: 4, title: "Average temperature, °C", unit: "°C", digits: 1 }}
           tip={(t, name, i) => (name === "Working day" ? `${WORK[i].date}, ${fmt(t, 1)} °C` : `${fmt(t, 1)} °C`)}
-          alt={`The ${WORK.length} working days with 150 networks drawn through them, from minus 8 to 24 °C. Where there are days they nearly all agree. Below the coldest day, at ${fmt(COLD, 1)} °C, they fan out, and at minus 8 °C they say anything from ${fmt(low(FAN[0]), 1)} to ${fmt(high(FAN[0]), 1)} GW. The nine-question tree stays flat at ${fmt(tree[0][1], 1)} GW. A panel underneath shows the spread between the runs at each degree, and another counts the working days at each degree.`}
-          foot={`Each marker is one of ${WORK.length} working days, 1 October 2023 to 30 September 2024, with demand from NESO and temperature from Open-Meteo. Shaded temperatures are colder or warmer than any day the networks learned from. The spread is the highest run minus the lowest, and the same for the middle 80% of runs.`}
+          alt={`The ${WORK.length} working days with 150 networks drawn through them, from minus 8 to 24 °C. Where there are days they nearly all agree. Below the coldest day, at ${fmt(COLD, 1)} °C, they fan out and at minus 8 °C they say anything from ${fmt(low(FAN[0]), 1)} to ${fmt(high(FAN[0]), 1)} GW. The nine-question tree stays flat at ${fmt(tree[0][1], 1)} GW. A panel underneath shows the spread between the runs at each degree and another counts the working days at each degree.`}
+          foot={`Each marker is one of ${WORK.length} working days, 1 October 2023 to 30 September 2024, with demand from NESO and temperature from Open-Meteo. Shaded temperatures are colder or warmer than any day the networks learned from. The spread is the highest run minus the lowest. The middle 80% of runs is measured the same way.`}
           panels={[
             { y: { min: 20, max: 50, step: 5, minor: 5, title: "Demand on a working day, GW", unit: "GW", digits: 1 },
               rules: [{ x: COLD, text: `Coldest day, ${fmt(COLD, 1)} °C` }, { x: WARM, text: `Warmest day, ${fmt(WARM, 1)} °C`, end: true, low: true, wide: true }],
@@ -196,7 +196,7 @@ export function Runs() {
         <Quant h={640} near="point" x={{ min: 3.5, max: 5.5, step: 0.5, minor: 5, title: "Average error, year after, % of demand", unit: "%", digits: 2 }}
           tip={(v, name, i) => `Run ranked ${name === "now" ? place : KINDS[+name.includes("straight")][i].place}, ${fmt(v, 2)}% on the year after`}
           alt={`How the 150 runs scored. ${SCORES.filter((v) => v < 3.9).length} missed by less than 3.9% of demand on the year after and ${STRAIGHT.size} nearly straight ones by ${point(KINDS[1][0].after)} to ${point(KINDS[1][STRAIGHT.size - 1].after)}. The worst missed by ${point(SCORES[149])}. Runs that did badly on the year after had nearly all done badly on the year they learned from, with a correlation of ${fmt(TOGETHER, 2)}.`}
-          foot="One marker for each run, ranked from the lowest error on the year after to the highest, and hollow for a nearly straight one. Both years count every day, days off included. A point is one percentage point of demand. SD, the standard deviation, is the usual distance from the mean. A correlation of 1 would mean the two years' scores moved exactly together."
+          foot="One marker for each run, ranked from the lowest error on the year after to the highest. A hollow marker is a run with a nearly straight forecast. Both years count every day, days off included. A point is one percentage point of demand. SD, the standard deviation, is the usual distance from the mean. A correlation of 1 would mean the two years' scores moved exactly together."
           panels={[
             { share: 0.8, y: { min: 0, max: 80, step: 20, minor: 4, title: "Runs in each 0.1% point", unit: "runs", digits: 0 },
               bars: KINDS.map((set, k) => ({ name: KIND[k], w: 0.092, tone: k ? "pale" as const : "mid" as const, hot: (i: number) => BINS[i] === bin(r.after) && STRAIGHT.has(place) === !!k, pts: BINS.map((b): [number, number] => [b / 10 + 0.05, set.filter((o) => bin(o.after) === b).length]) })),

@@ -71,7 +71,7 @@ export function Questions() {
           </svg>
         )}
         {asks.map(([p, q, gw], i) => <span key={i} className="tf-q" aria-hidden="true" style={{ left: p[0], top: p[1] }}>{q}<small>{plural(gw.length, "day")}<i>, average {fmt(mean(gw), 1)} GW</i></small></span>)}
-        <p className="qt-foot">Each dot is one of the 366 days from 1 October 2023 to 30 September 2024, at the demand it had. A tube is filled to the average of its days, which is the forecast it gives, and SD, the standard deviation, is how far those days typically sit from it.</p>
+        <p className="qt-foot">Each dot is one of the 366 days from 1 October 2023 to 30 September 2024, at the demand it had. A tube is filled to the average of its days, which is the forecast it gives. SD, the standard deviation, is how far those days typically sit from it.</p>
         <figcaption className="sr-only">{`A tree of pipes. The first question, asked of all ${DAYS.length} days, is whether the day is colder than 11.0 °C. If yes, the second is whether it is colder than 5.6 °C. The last is whether it is a working day. The six answers, working day then day off: `}{["below 5.6 °C", "from 5.6 to 11.0 °C", "warmer than that"].map((name, k) => `${name}, ${[2 * k, 2 * k + 1].map((i) => `${fmt(TUBES[i].says, 1)} GW from ${TUBES[i].gw.length} days`).join(" and ")}`).join("; ")}.</figcaption>
       </figure>
       <p className="sr-only" aria-live="polite">{`${fmt(t, 1)} °C, ${off ? "day off" : "working day"}: ${fmt(TUBES[pick].says, 1)} GW`}</p>
@@ -90,9 +90,9 @@ export function Staircase() {
       <Steps label="Questions" stops={data.one.map((o) => o.questions)} i={i} onChange={setI} />
       <div className="mp-pair top">
         <DayCloud days="working" top={46} table={scoreTable(s)} foot={SCORED} lines={[{ name: "Forecast", values: s.values, at: s.at, fits: "work", fitted: s.fitted }]}
-          alt={`The working days with a tree's forecast as a staircase, and the error on each day underneath. After ${plural(s.questions, "question")} its average error is ${pc(s.seen)} of demand on the year it learned from and ${pc(s.after)} on the year after.`} />
+          alt={`The working days with a tree's forecast as a staircase, with the error on each day underneath. After ${plural(s.questions, "question")} its average error is ${pc(s.seen)} of demand on the year it learned from and ${pc(s.after)} on the year after.`} />
         <Curve runs={all} now={s.questions} noun="question" label={[best.questions, 16, -64]} y={{ min: 0, max: 8, step: 2, minor: 4 }} gap={6} rules={[{ y: data.refs.line, text: `Straight regression, ${pc(data.refs.line)}`, end: true }]}
-          foot="Hidden days are scored by trees of the same size grown without them, about two months hidden at a time. The difference is the year after minus the year learned from, in percentage points, and the straight regression is scored on the year after."
+          foot="Hidden days are scored by trees of the same size grown without them, about two months hidden at a time. The difference is the year after minus the year learned from, in percentage points. The straight regression is scored on the year after."
           alt={`Average error against the number of questions, as a share of demand. ${data.one.map((o) => `${plural(o.questions, "question")}: ${pc(o.seen)} on the year learned from, ${pc(o.hidden)} on hidden days, ${pc(o.after)} on the year after.`).join(" ")}`} />
       </div>
     </Box>
@@ -120,11 +120,11 @@ export function Forest() {
       <Steps label="Trees" stops={data.forest.map((o) => o.trees)} i={i} onChange={setI} />
       <div className="mp-pair top">
         <DayCloud days="working" h={590} top={46} table={scoreTable(f)} foot={SCORED} lines={[{ name: f.trees > 20 ? "Twenty older trees" : "Older trees", ...older(f.trees), tone: "pale" }, { name: "Newest tree", ...f.newest, tone: "ink" }, { name: "Average of all trees", ...f.average, fits: "work", fitted: f.fitted }]}
-          alt={i ? `The working days with the staircase of tree ${f.trees} in black, ${Math.min(f.trees - 1, 20)} of the trees before it in grey, and the average of all ${f.trees} in orange, with that average's error on each day underneath. The more trees there are, the smoother the average.` : "The working days with one tree's forecast, a jagged staircase, and its error on each day underneath."} />
+          alt={i ? `The working days with the staircase of tree ${f.trees} in black, ${Math.min(f.trees - 1, 20)} of the trees before it in grey and the average of all ${f.trees} in orange, with that average's error on each day underneath. The more trees there are, the smoother the average.` : "The working days with one tree's forecast (a jagged staircase) and its error on each day underneath."} />
         <div className="tf-side">
           <Curve h={300} runs={data.grow} now={f.trees} noun="tree" label={[last.n, -14, -14]} y={{ min: 2.5, max: 5.4, step: 0.5, minor: 5 }} luck={{ name: "Range of 19 in 20 random picks", pts: data.grow.map((g) => [g.n, g.low, g.high]), alone: data.alone }}
             rules={[{ y: nine.after, text: `Nine-question tree, ${pc(nine.after)}`, end: true }, { y: data.refs.bent, text: `Bent regression, ${pc(data.refs.bent)}`, end: true, low: true }]}
-            foot="Each marker averages the first trees grown, and the band holds 19 in 20 of 2,000 random picks of that many, so its height is luck. Hidden days are scored by the trees that never saw them, once every day has one. The dashed lines, a single tree and a regression with one bend in it, are scored on the year after."
+            foot="Each marker averages the first trees grown. The band holds 19 in 20 of 2,000 random picks of that many, so its height is luck. Hidden days are scored by the trees that never saw them, once every day has one. The dashed lines, a single tree and a regression with one bend in it, are scored on the year after."
             alt={`Average error against the number of trees. One tree alone misses the year after by anything from ${pc(best)} to ${pc(worst)} of demand; the average of all ${last.n} misses it by ${pc(last.after)}.`} />
           <figure className="qt tf-days">
             <p>Times Each Day Was Shown to Tree {f.trees}</p>

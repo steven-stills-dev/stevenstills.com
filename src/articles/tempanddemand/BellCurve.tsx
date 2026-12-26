@@ -228,7 +228,7 @@ export default function BellFigure() {
         <div ref={plot}><Days mode={mode} t={t} /></div>
         <Years mode={mode} y={y} />
       </div>
-      <p className="qt-foot">Every day from 1 January {FIRST} to {END} in the Met Office's Central England series. Normal is the 1961 to 1990 average for the date, give or take 0.43 of a standard deviation (SD), which is the usual spread around it. The bars at the top are each year's average gap, give or take one SD. The curve smooths the dots, the two dated labels are the coldest and warmest days for the time of year, and the average gap in the last panel leaves out the unfinished year.</p>
+      <p className="qt-foot">Every day from 1 January {FIRST} to {END} in the Met Office's Central England series. Normal is the 1961 to 1990 average for the date, give or take 0.43 of a standard deviation (SD), which is the usual spread around it. The bars at the top are each year's average gap, give or take one SD. The curve smooths the dots, while the two dated labels are the coldest and warmest days for the time of year. The average gap in the last panel leaves out the unfinished year.</p>
     </Box>
   );
 }

@@ -14,7 +14,7 @@ const straight = (t: number) => START + SLOPE * t;
 export function TwoLines() {
   return (
     <Box title="Daily Demand Against Temperature">
-      <DayCloud alt={`A scatter of 366 days. Demand falls as temperature rises. Two parallel straight lines run through it: working days from ${fmt(straight(-3), 1)} GW at minus 3 °C down to ${fmt(straight(21), 1)} GW at 21 °C, and days off 3.47 GW lower throughout. A panel underneath shows how far each day landed from its line.`}
+      <DayCloud alt={`A scatter of 366 days. Demand falls as temperature rises. Two parallel straight lines run through it: working days from ${fmt(straight(-3), 1)} GW at minus 3 °C down to ${fmt(straight(21), 1)} GW at 21 °C, with days off 3.47 GW lower throughout. A panel underneath shows how far each day landed from its line.`}
         lines={[{ name: "Working day line", values: GRID.map(straight), fits: "work" }, { name: "Day off line", values: GRID.map((t) => straight(t) + OFF), tone: "ink", fits: "off" }]} />
     </Box>
   );
@@ -48,7 +48,7 @@ export function Bowl() {
     <Box title="Average Squared Error by Slope" className="lr-bowl">
       <Slider label="Slope" min={S0} max={S1} step={0.01} value={s} onChange={setS} digits={2} unit="GW per °C" />
       <div className="lr-pair">
-        <DayCloud h={470} lines={[{ name: "Your line, working days", values: GRID.map((t) => mg + s * (t - mt)), fits: "work" }, { name: "Your line, days off", values: GRID.map((t) => mg + OFF + s * (t - mt)), tone: "ink", fits: "off" }]} alt="All 366 days with a line you can tilt, drawn 3.47 GW lower for the days off, and a panel underneath of how far each day lands from it." />
+        <DayCloud h={470} lines={[{ name: "Your line, working days", values: GRID.map((t) => mg + s * (t - mt)), fits: "work" }, { name: "Your line, days off", values: GRID.map((t) => mg + OFF + s * (t - mt)), tone: "ink", fits: "off" }]} alt="All 366 days with a line you can tilt, drawn 3.47 GW lower for the days off. A panel underneath shows how far each day lands from it." />
         <div>
           <Quant h={380} x={{ min: S0, max: S1, step: 0.4, minor: 4, title: "Slope, GW per °C", unit: "GW per °C", digits: 2, fmt: (v) => fmt(v, 1) }} foot="Scored on all 366 days."
             alt="A bowl-shaped curve of the average squared error for each slope, lowest at 2.18 GW squared when the slope is minus 0.59 GW per degree."
@@ -65,7 +65,7 @@ export function Bowl() {
 export function Bend() {
   return (
     <Box title="Straight and Bent Regression Lines">
-      <DayCloud days="working" rules={[{ x: BEND.at, text: `Bend, ${BEND.at} °C`, low: true, end: true }]} alt="The working days with two lines: the straight line, which keeps falling through the warm days and passes under them, and a bent line that falls to 27.6 GW at 14.5 °C and then stays flat. A panel underneath shows how far each day landed from both."
+      <DayCloud days="working" rules={[{ x: BEND.at, text: `Bend, ${BEND.at} °C`, low: true, end: true }]} alt="The working days with two lines. The straight one keeps falling through the warm days and passes under them. The bent one falls to 27.6 GW at 14.5 °C and then stays flat. A panel underneath shows how far each day landed from both."
         lines={[{ name: "Straight line", values: GRID.map(straight), tone: "ink", fits: "work" }, { name: "Bent line", values: GRID.map((t) => BEND.flat + BEND.rise * Math.max(0, BEND.at - t)), fits: "work" }]} />
     </Box>
   );
