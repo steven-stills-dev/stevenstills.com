@@ -85,7 +85,7 @@ class Shore {
       c.beginPath(); c.moveTo(px - 5, ground - 52); c.lineTo(px, ground - 43); c.lineTo(px + 5, ground - 52); c.fillStyle = "#fff"; c.fill(); c.stroke(); c.fillRect(px - 5, ground - 54, 10, 3);
       c.fillStyle = INK; words("Any luck?", left + wide / 2, ground - 60, 13, "center");
     }
-    this.you.stand({ w, h: TALL, u: 38, top: 0, deck: ground - this.up, level: ground, bed: TALL, step: 0, shore: 0, jetty: edge, angler: you, near: edge, far: w, net: edge });
+    this.you.stand({ w, h: TALL, u: 38, top: 0, lid: 0, deck: ground - this.up, level: ground, bed: TALL, step: 0, shore: 0, jetty: edge, angler: you, near: edge, far: w, net: edge });
     this.you.draw(c, this.idle, { x: w, y: ground }, 1.75);
     c.lineWidth = 1.75; c.strokeStyle = INK;
     if (clock.paused) { c.fillStyle = "rgba(29, 36, 33, .5)"; c.fillRect(0, 0, w, STRIP); }

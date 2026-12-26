@@ -4,7 +4,7 @@ import Lake, { begin } from "../../components/fishman/Lake";
 import { EASIER, type State } from "../../lib/fishman/rules/fishing";
 
 /** Each state in the order a cast goes through them. */
-const STATES: [State[], string][] = [[["ready"], "Ready"], [["charge"], "Charge"], [["fly"], "Fly"], [["wait"], "Wait"], [["bite"], "Bite"], [["reel"], "Reel"], [["caught", "lost"], "Caught or lost"]];
+const STATES: [State[], string][] = [[["ready"], "Ready"], [["charge"], "Charge"], [["fly"], "Fly"], [["wait"], "Wait"], [["bite"], "Bite"], [["reel"], "Reel"], [["caught", "lost"], "Caught or lost"], [["home"], "Rehome"]];
 
 /** The whole game with the state it is in lit up underneath. */
 export default function States() {

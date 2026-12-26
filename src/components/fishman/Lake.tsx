@@ -12,6 +12,8 @@ import "./fishman.css";
 export const STEP = 1 / 60;
 export const kind = (id: string) => FISH.find((f) => f.id === id)!;
 const dice = () => new Rng(Math.floor(Math.random() * 1e9));
+/** One step of the rules. The game's page shows a card of the catch and takes a press to put it away. These pictures have no card, so that press throws the fish back. */
+const move = (s: Session, held: boolean): Ev[] => s.step(STEP, held).flatMap((ev) => (ev === "kept" ? [...s.step(1, false), ...s.step(0, true)] : ev));
 
 /** A trip that has already got as far as a state, for a picture that starts there. The cast goes far enough for the fish it's meant to catch. */
 export function begin(at: State = "ready", { t = NORMAL, fish }: { t?: Tuning; fish?: string } = {}): Session {
@@ -45,7 +47,7 @@ interface LakeProps {
 /** The game's own words, which only say how to press. */
 const WORDS: Record<State, [hold: string, press: string]> = {
   ready: ["Hold to cast", "Press to cast"], charge: ["Hold to cast", "Press to cast"], fly: ["Hook", "Hook"], wait: ["Hook", "Hook"], bite: ["Hook", "Hook"],
-  reel: ["Hold to reel", "Press to reel"], caught: ["Rehome", "Rehome"], lost: ["Hold to cast", "Next cast"], over: ["", ""],
+  reel: ["Hold to reel", "Press to reel"], caught: ["Rehome", "Rehome"], kept: ["Rehome", "Rehome"], home: ["Hold to cast", "Press to cast"], lost: ["Hold to cast", "Next cast"], over: ["", ""],
 };
 
 /** FISH MAN's own lake, angler and liquid, playing its own rules for as long as it is on the screen. */
@@ -85,7 +87,7 @@ export default function Lake({ make, hand, on, pressed, dress, tall = (w) => (w 
           const h = now.current.hand, held = h ? h(p.s) : p.tap || p.held || p.latched;
           p.tap = false;
           scene.down = held;
-          for (const ev of p.s.step(STEP, held)) {
+          for (const ev of move(p.s, held)) {
             scene.on(ev, p.s);
             if (ev !== "charge" && ev !== "nibble" && ev !== "land") p.latched = false;
             setState(p.s.state);
@@ -108,6 +110,7 @@ export default function Lake({ make, hand, on, pressed, dress, tall = (w) => (w 
     const line: Partial<Record<Ev, string>> = {
       land: "The float is out. Wait for a bite.", early: "Too soon.", bite: "Bite! Press now.", hooked: s.state === "reel" ? `Hooked. ${now.current.only ? "Press each time you hear up or down" : "Hold when you hear up, let go when you hear down"}.` : "", missed: "Missed. It took the bait.", lost: "It got away.",
       caught: e?.fish ? `Caught a ${e.fish.name}, ${SIZES[e.fish.size].toLowerCase()}, ${e.points} points.` : "",
+      home: s.state === "home" ? "And away!" : "",
     };
     if (line[ev]) setSaid(line[ev]!);
   };
@@ -117,7 +120,7 @@ export default function Lake({ make, hand, on, pressed, dress, tall = (w) => (w 
   // the same as the game's: a hold where the state wants one, a tap everywhere else
   const onSwitch = () => {
     const p = play.current!;
-    if (p.s.state === "reel" && p.scene.dive < 0.55) return;
+    if (p.s.state === "home" || (p.s.state === "reel" && p.scene.dive < 0.55)) return;
     if (p.s.state === "ready") p.latched = true;
     else if (p.s.state === "charge" || p.s.state === "reel") p.latched = !p.latched;
     else p.tap = true;

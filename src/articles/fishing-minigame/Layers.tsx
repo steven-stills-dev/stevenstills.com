@@ -37,7 +37,7 @@ export default function Layers() {
     s.sag = (...a) => (has("line") ? sag.apply(s, a) : 0);
   };
   return (
-    <Box title="Adding impact to catching a fish" alt="The computer casts, hooks a Magma Puffer and lands it, over and over. With every effect off, the shapes slide about on flat water. Waves sends each knock along the top of the water. Tension lets the line sag and pull tight, and bends the rod. Splash throws up drops. Weight makes the angler lean, squash and hop, shakes the screen and stops time for 80 milliseconds as the fish comes out.">
+    <Box title="Adding impact to catching a fish" alt="The computer casts, hooks a Magma Puffer, lands it and throws it back, over and over. With every effect off, the shapes slide about on flat water. Waves sends each knock along the top of the water. Tension lets the line sag and pull tight, and bends the rod. Splash throws up drops. Weight makes the angler lean, squash and hop, shakes the screen and stops time for 80 milliseconds as the fish comes out.">
       <div className="sq-acts fm-ways fm-four">{PARTS.map(([id, name]) => <button type="button" key={id} className={on.includes(id) ? "chip on" : "chip"} role="switch" aria-checked={on.includes(id)} onClick={() => setOn(on.includes(id) ? on.filter((p) => p !== id) : [...on, id])}>{name}</button>)}</div>
       <Lake make={() => begin("ready", { fish: "puffer", t: { ...NORMAL, waitMin: 1, waitMax: 1.6 } })} hand={(s) => bot.current.hold(s, 0.62)} dress={dress} frozen={!run}>
         <button type="button" className="chip fm-go" onClick={() => setRun(!run)}>{run ? "Pause" : "Play"}</button>

@@ -52,7 +52,7 @@ export default function FishingMinigame() {
       <Section title="How to make one button do everything" />
       <p>I wanted the controls to be as intuitive as the fishing in farming sims, so everything runs on one button. The game keeps one word for what it's doing now, which programmers call a state. That word decides what a press means: in "ready" it swings the rod, in "wait" it pulls the float in too soon and in "bite" it hooks the fish. The game also remembers each press until its loop next checks the button, because a quick tap can start and end in between.</p>
       <Wide><States /></Wide>
-      <p>My first version of the button had seven labels, one of which just said "Wait", as if a player needed telling. Now it only says how to press. Rehome, which throws the fish back, got a press of its own once I'd played the game through, because it used to run straight into the next cast.</p>
+      <p>My first version of the button had seven labels, one of which just said "Wait", as if a player needed telling. Now it only says how to press. Rehome, which throws the fish back, got a press of its own once I'd played the game through, because it used to run straight into the next cast. In the full game the card that shows off your catch takes a press too, because putting it away used to throw the fish back as well.</p>
       <p>I put the best fish furthest out, which makes a cast worth getting right. When the float lands, the game picks from the fish that cast could reach. I used to write their sizes along the lake bed too, until I took them off, because the deeper depths speak for themselves.</p>
 
       <Section title="How to time the bite" />
@@ -80,7 +80,7 @@ export default function FishingMinigame() {
       <Section title="How to draw fishing with simple shapes" />
       <p>FISH MAN in the browser has no artwork, so every fish has to be known by its outline. My first ten were stock shapes, one of them just a moon, so I redrew them all from the silhouettes of real animals. The angler's tail used to wag on a timer, which looked like amateur animation, so now the whole body casts, leans and reels with the line. The water is a row of columns that pull on their neighbours, which is how a splash travels as a wave.</p>
       <Wide><Layers /></Wide>
-      <p>When a fish comes out the game stops, for 50 milliseconds if it's small and 140 if it's the whale, so you can feel the difference. The colour of the card says how rare it is, so there's no need for a word.</p>
+      <p>When a fish comes out the game stops, for 50 milliseconds if it's small and 140 if it's the whale, so you can feel the difference. The colour of the card says how rare it is, so there's no need for a word. The throw back was over too quickly when I first played it, so now it takes {NORMAL.homeTime} seconds and slows down at the top, where the fish hangs in the air before it dives.</p>
 
       <Section title="How to let everyone play" />
       <p>A game about quick reactions shuts out anyone without them, so FISH MAN has an Easier setting where the bite waits for ever, the liquid is taller and the fish is slower. A computer player that sees a hooked Star Whale a second late wins {late("normal")}% of fights on the normal setting and {late("easier")}% on Easier.</p>
