@@ -129,14 +129,15 @@ export function Piece({ kind, w, h, c, way = "right", look = LOOK, foe, big, att
   );
 }
 
-/** A side's health: a tube of its liquid with the number at the foot. */
+/** A side's health: a tube of its liquid, upright or on its side, with the number at the end it fills from. */
 export function Tank({ w, h, value, of, foe, look = LOOK }: { w: number; h: number; value: number; of: number; foe?: boolean; look?: Look }) {
+  const flat = w > h;
   return (
     <>
       <rect width={w} height={h} rx={4} fill={look.glass} />
-      <Level w={w} h={h} way="up" fill={value / of} ink={paint(look, foe ? "theirs" : "yours")} r={4} />
+      <Level w={w} h={h} way={flat ? "right" : "up"} fill={value / of} ink={paint(look, foe ? "theirs" : "yours")} r={4} />
       <rect width={w} height={h} rx={4} fill="none" stroke={look.text} strokeWidth={1.5} />
-      <Chip x={w / 2} y={h - (w < 30 ? 8 : 13)} size={24} text={value} look={look} />
+      <Chip x={flat ? 14 : w / 2} y={flat ? h / 2 : h - (w < 30 ? 8 : 13)} size={24} text={value} look={look} />
     </>
   );
 }

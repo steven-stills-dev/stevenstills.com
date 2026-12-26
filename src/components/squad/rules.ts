@@ -1,5 +1,5 @@
 /**
- * SQUAD's rules for one small board, cut down to what a reader can try: moves, attacks, walls, links and elites.
+ * SQUAD's rules for one small board, cut down to what a reader can try: moves, removals, attacks, walls, links and elites.
  * scripts/squad/build.ts plays it against the game's own rules and stops if the two ever disagree.
  */
 export const ROWS = 5, DEEP = 5, MOVES = 3, HEALTH = 50;
@@ -42,6 +42,10 @@ export function drop(b: Rows, from: number, to: number): { rows: Rows; news: New
   rows[to].push(rows[from].pop()!);
   return settle(rows);
 }
+
+/** Any unit or wall can be taken off the board, wherever it stands in its row. What that lines up is free. */
+export const canTake = (b: Rows, id: number) => b.some((r) => r.some((p) => p.id === id && p.state !== "attack"));
+export const take = (b: Rows, id: number) => settle(b.map((r) => r.filter((p) => p.id !== id).map((p) => ({ ...p }))));
 
 /** Turn whatever lines up into attacks and walls, and send walls to the front, then attacks. */
 export function settle(rows: Rows): { rows: Rows; news: News[]; made: number } {
@@ -145,3 +149,10 @@ export const LESSONS: Lesson[] = [
   { name: "Link", rows: ["aa", "cba", "bc", "aa", "ba"], goal: "Make two circle attacks in one turn, so they hit together.", moves: [[1, 0], [4, 3]] },
   { name: "Elite", rows: ["cb", "ba", "Aa", "ab", "c"], goal: "The long circle is an elite. Put a second small circle behind it.", moves: [[1, 2]] },
 ];
+
+/** A move worth showing: the lesson's own while it still lines something up, else any that does, else the first of two. */
+export function advise(b: Rows, lesson: [from: number, to: number][]): [from: number, to: number] | undefined {
+  const all = (r: Rows) => r.flatMap((_, from) => r.flatMap((_, to): [number, number][] => (canDrop(r, from, to) ? [[from, to]] : [])));
+  const good = (r: Rows, list = all(r)) => list.find(([from, to]) => canDrop(r, from, to) && drop(r, from, to).made);
+  return good(b, lesson) ?? good(b) ?? all(b).find(([from, to]) => good(drop(b, from, to).rows));
+}
