@@ -46,7 +46,7 @@ body {
 #root > .wrap { flex: 1 0 auto; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; } svg:focus:not(:focus-visible) { outline: none; }   /* Chrome rings a drawing that's pressed, as well as one reached with the keys */
 .wrap { width: 100%; max-width: 90rem; margin: 0 auto; padding: 0 48px; position: relative; }
 
 /* ── maps ────────────────────────────────────────────────── */
