@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { fmt } from "../../lib/format";
 import { useSize } from "../../lib/useSize";
 import { useSeen } from "../Liquid";
@@ -125,7 +125,7 @@ export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot
   /** Every reading there is to pick. */
   const spotsIn = () => panels.flatMap((p, k) => (near === "x" ? [...(p.series ?? []).filter((s) => !s.quiet), ...(p.bars ?? []).filter((b) => !b.quiet)] : (p.series ?? []).filter((s) => s.mark !== "none"))
     .flatMap((s) => (s.pts as [number, number | null][]).flatMap(([px, y], i): Spot[] => (y == null ? [] : [{ x: px, y, p: k, name: s.name ?? "", i, tone: s.tone }]))));
-  const read = (e: PointerEvent<SVGSVGElement>) => {
+  const read = (e: PointerEvent<SVGSVGElement> | MouseEvent<SVGSVGElement>) => {
     const b = e.currentTarget.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
     let best: Spot | null = null, bd = near === "x" ? Infinity : 400;
     for (const s of spotsIn()) {
@@ -133,8 +133,9 @@ export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot
       // the read-out opens over the panel being pointed at, which may be the only one on the screen
       if (d < bd) { bd = d; best = near === "x" ? { ...s, p: Math.max(0, boxes.filter((o) => o.top <= my).length - 1) } : s; }
     }
+    if (e.type === "click") { if (best) onPick?.(best.x); return; }
     setHi(best);
-    if (e.type === "pointerdown") press.current = { x: e.clientX, y: e.clientY, along: e.pointerType === "mouse" };
+    if (e.type === "pointerdown") press.current = { x: e.clientX, y: e.clientY, along: "pointerType" in e && e.pointerType === "mouse" };
     else if (!e.buttons) press.current = null;
     const p = press.current;
     if (!p || e.type === "pointerdown") return;
@@ -225,7 +226,8 @@ export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot
       )}
       <div ref={ref} className="qt-plot" style={{ height: h }}>
         {w > 0 && (
-          <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} onPointerMove={read} onPointerDown={read} onPointerLeave={(e) => { if (e.pointerType !== "touch") setHi(null); }} onPointerCancel={() => setHi(null)} onClick={() => { if (hi) onPick?.(hi.x); }} style={onPick && { cursor: "pointer" }}
+          <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} onPointerMove={read} onPointerDown={read} onPointerLeave={(e) => { if (e.pointerType !== "touch") setHi(null); }} onPointerCancel={() => setHi(null)}
+            onPointerUp={onPick && (() => setHi(null))} onClick={read} style={onPick && { cursor: "pointer" }}
             tabIndex={0} role="slider" aria-label={`Chart values, ${x.title}`} aria-valuemin={x.min} aria-valuemax={x.max} aria-valuenow={hi?.x ?? x.min} aria-valuetext={head ? `${head}: ${rows.map((r) => `${r.name} ${r.value}`).join(", ")}` : "The arrow keys read each one"} onKeyDown={step} onBlur={() => setHi(null)}>
             {panels.map((p, k) => {
               const { top, height, foot: base } = boxes[k], Y = Ys[k], yt = ticksOf(p.y), yf = p.y.minor ? stepped(p.y.min, p.y.max, p.y.step / p.y.minor) : [], right = w - R;
