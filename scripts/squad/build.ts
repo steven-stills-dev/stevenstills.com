@@ -14,7 +14,7 @@ import { Rng } from "../../../squad/src/rules/rng.ts";
 import type { Ev } from "../../../squad/src/rules/types.ts";
 import { RUNGS, solo, type Rung } from "../../../squad/src/rungs.ts";
 import { THEMES } from "../../../squad/src/draw/theme.ts";
-import { ARMY, canDrop, DEEP, deal, drop, LESSONS, ROWS, strike, tick, type Rows } from "../../src/components/squad/rules.ts";
+import { ARMY, canDrop, canTake, DEEP, deal, drop, LESSONS, ROWS, strike, take, tick, type Rows } from "../../src/components/squad/rules.ts";
 
 /** Who is in the fight at each step, and the fights that step holds. The first of them is the one drawn. */
 const STEPS: [string, string[]][] = [
@@ -144,7 +144,9 @@ function practice(boards: number) {
   const theirs = (b: Board) => b.order.map((r) => [...new Set(r.map((u) => { const a = b.attacks.get(u.attack); return a ? `${a.id}:${u.colour} ${a.power} ${a.left}` : u.state === "wall" ? `${u.id}:wall ${u.health}` : `${u.id}:${u.colour} ${u.tier}`; }))].map((s) => s.split(":")[1]).join()).join("/");
   const ours = (r: Rows) => r.map((row) => row.map((p) => (p.state === "attack" ? `${p.kind} ${p.power} ${p.left}` : p.state === "wall" ? `wall ${p.health}` : `${p.kind} ${p.big ? "elite" : "basic"}`)).join()).join("/");
   const same = (b: Board, r: Rows, when: string) => { if (theirs(b) !== ours(r)) throw new Error(`the practice board differs ${when}\n game ${theirs(b)}\n here ${ours(r)}`); };
-  let steps = 0;
+  /** The rows after a move, once both sides agree how many matches it made, which decides the moves it earns back. */
+  const agreed = (b: Board, o: ReturnType<typeof drop>) => { if (o.made !== b.made) throw new Error("the practice board counts other matches"); return o.rows; };
+  let steps = 0, taken = 0;
   for (let seed = 1; seed <= boards; seed++) {
     const { next } = new Rng(seed), any = (n: number) => Math.floor(next() * n);
     const start = Array.from({ length: ROWS }, () => { let s = "", left = 2 + any(3); while (left > 0) { const big = left > 1 && next() < 0.18; s += (big ? "ABC" : "abc")[any(3)]; left -= big ? 2 : 1; } return s; });
@@ -157,7 +159,13 @@ function practice(boards: number) {
       if (list.length && next() < 0.75) {
         const [from, to] = list[any(list.length)];
         b.move(from, to); b.resolve();
-        r = drop(r, from, to).rows;
+        r = agreed(b, drop(r, from, to));
+      } else if (next() < 0.3) {
+        // the same piece of the same row: an attack is several units to the game and one piece here
+        const row = any(ROWS), n = any(r[row].length || 1), p = r[row][n], u = [...new Map(b.order[row].map((u) => [u.attack < 0 ? `u${u.id}` : `a${u.attack}`, u])).values()][n];
+        if (!p) continue;
+        if (canTake(r, p.id) !== b.canRemove(u.id)) throw new Error("the practice board takes other units off");
+        if (b.remove(u.id)) { b.resolve(); r = agreed(b, take(r, p.id)); taken++; }
       } else if (next() < 0.3) {
         const row = any(ROWS), power = 6 + any(30), hit = strike(r, row, power);
         if (b.takeHit(row, power).through !== hit.through) throw new Error("the practice board lets another number through");
@@ -181,6 +189,7 @@ function practice(boards: number) {
   }
   const mine = ARMIES.ward.kinds.map((k) => [k.health, k.power, k.charge].join());
   if (mine.join("/") !== [...ARMY.basic, ...ARMY.elite, ...ARMY.mega].map((k) => k.join()).join("/") || ARMIES.ward.wall !== ARMY.wall) throw new Error("the practice army has other numbers");
+  if (!taken) throw new Error("no unit was ever taken off the practice board");
   return steps;
 }
 
