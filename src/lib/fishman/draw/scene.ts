@@ -179,7 +179,9 @@ export class Scene {
     this.beads = this.beads.map((t) => t + dt * 1.9).filter((t) => t < 1);
     if (this.flight) this.flight.t += dt;
     if (this.prize) {
-      const p = this.prize, air = s.t.homeTime - HEAVE, on = dt / (p.home ? air : 0.6), under = this.held(p).y > this.place.level, m = p.kind.size / 3;
+      const p = this.prize, air = s.t.homeTime - HEAVE, on = dt / (p.home ? air : 0.6), m = p.kind.size / 3;
+      // on its way home its nose goes in first
+      const under = this.held(p).y - (p.home ? Math.sin(this.nose(p)) * this.size(p.kind).w * 0.45 : 0) > this.place.level;
       p.t += on;
       // it stays in his hands until they have swung it round
       if (p.home && p.t < 0) p.from = this.above(p.kind, this.way(p));
@@ -336,7 +338,7 @@ export class Scene {
     if (this.word?.text === "And away!") this.say(this.word, lw);
     const look = s.state === "caught" || s.state === "kept" ? { x: this.man.palms().x + 9, y: P.top - P.u } : prize?.home ? this.held(prize) : caught ?? this.float;
     // a big fish near the edge of a small screen is held to one side
-    if (prize && !away) { const [along, , wide] = this.grip(prize.kind); this.span = [wide, clamp(this.above(prize.kind, this.way(prize)).x + along * this.way(prize) - this.man.palms().x, 0, P.u * (prize.home ? Math.min(0.75, 0.25 + this.man.since * 2.5) : 0.25))]; }
+    if (prize && !away) { const [along, , wide] = this.grip(prize.kind); this.span = [wide * (prize.home ? Math.max(0.35, Math.abs(this.way(prize))) : 1), clamp(this.above(prize.kind, this.way(prize)).x + along * this.way(prize) - this.man.palms().x, 0, P.u * (prize.home ? Math.min(0.75, 0.25 + this.man.since * 2.5) : 0.25))]; }
     this.man.draw(c, s, look, lw, ...this.span);
     if (!behind) this.tackle(s, tip, caught, lw);
     if (away) this.flying(lw);
@@ -595,24 +597,28 @@ export class Scene {
     const { u, level } = this.place, t = clamp(p.t, 0, 1), up = this.above(p.kind);
     if (p.home) {
       // a real throw would turn at the top in a moment. This one slows until it hangs there, then dives
-      const top = Math.max(this.brim(p.kind) - (this.look.calm ? 0 : u * RISE), p.from.y - u * (2.4 - p.kind.size * 0.2)), up = t < PEAK, off = up ? 1 - t / PEAK : (t - PEAK) / (1 - PEAK);
+      const top = Math.max(this.brim(p.kind) - (this.look.calm ? 0 : u * RISE), p.from.y - u * ((p.kind.size < 2 ? 3.05 : 2.4) - p.kind.size * 0.2)), up = t < PEAK, off = up ? 1 - t / PEAK : (t - PEAK) / (1 - PEAK);
       return { x: mix(p.from.x, this.home(p.kind), 1 - (1 - t) ** 1.7), y: mix(top, up ? p.from.y : level + this.size(p.kind).w / 2, off ** 2.7) };
     }
     return { x: mix(p.from.x, up.x, inOut(clamp((t - 0.3) / 0.7, 0, 1))), y: mix(p.from.y, up.y, out(t)) - Math.sin(t * Math.PI) * u * 0.35 };
   }
 
+  /** The angle of a fish on its way home: nose up as it leaves his hands, over while it hangs there, then straight down. Near the top of the picture a long one has less room to tip. */
+  private nose(p: NonNullable<Scene["prize"]>): number {
+    const { w, h } = this.size(p.kind), t = clamp(p.t, 0, 1), most = Math.asin(clamp((this.held(p).y + this.rise() - this.place.lid - 8 - h / 2) / (w / 2), 0, 1));
+    return clamp((0.6 - 2.1 * t ** 1.8) * clamp(t * 12, 0, 1), -most, most);
+  }
+
   private flying(lw: number): void {
     const p = this.prize;
     if (!p) return;
-    const { x, y } = this.held(p), t = clamp(p.t, 0, 1);
-    if (!p.home) { this.fish(p.kind, x, y, 1, Math.sin(t * Math.PI) * 0.9, 1, lw); return; }
-    // nose up as it leaves his hands, over while it hangs there, then straight down. Near the top of the picture a long one has less room to tip
-    const { w, h } = this.size(p.kind), most = Math.asin(clamp((y + this.rise() - this.place.lid - 8 - h / 2) / (w / 2), 0, 1)), { ctx: c } = this;
+    const { x, y } = this.held(p), { ctx: c } = this;
+    if (!p.home) { this.fish(p.kind, x, y, 1, Math.sin(clamp(p.t, 0, 1) * Math.PI) * 0.9, 1, lw); return; }
     c.save();
     c.beginPath();
     this.shoreline(-this.place.h);
     c.clip();
-    this.fish(p.kind, x, y, this.way(p), clamp((0.6 - 2.1 * t ** 1.8) * clamp(t * 12, 0, 1), -most, most), 1, lw);
+    this.fish(p.kind, x, y, this.way(p), this.nose(p), 1, lw);
     c.restore();
   }
 
