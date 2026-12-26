@@ -15,7 +15,7 @@ function Odds({ title, label, unit, axis, at, lost, usual, step, what, alt }: { 
   return (
     <Box title={title} sub="chance of losing, %">
       <Slider label={label} min={at[0]} max={at[at.length - 1]} step={step} value={v} onChange={set} unit={unit === "%" ? "%" : v === 1 ? "turn" : "turns"} />
-      <Quant h={330} alt={alt} tip={says}
+      <Quant h={330} alt={alt} tip={says} onPick={set}
         x={{ min: at[0] - step * 0.5, max: at[at.length - 1] + step * 0.5, step: unit === "%" ? 20 : 1, minor: unit === "%" ? 2 : 1, title: axis, unit }}
         panels={[{
           y: { min: 0, max: 100, step: 20, minor: 2, title: `Chance of losing the ${what.slice(0, -1)}, %`, unit: "%", digits: 0 },
@@ -45,7 +45,7 @@ const KINDS = ["Start an attack", "Build a wall", "Pair two shapes"], DOES = ["s
 export function Scores() {
   const [box, { w }] = useSize<HTMLDivElement>();
   const [n, setN] = useState(0), [attack, setAttack] = useState(data.scores.attack), [wall, setWall] = useState(data.scores.wall);
-  const { units, moves } = PICKS[n], worth = (m: number[]) => m[2] * attack + m[3] * wall + m[4] * data.scores.pair;
+  const { units, moves } = PICKS[n], another = () => setN((n + 1) % PICKS.length), worth = (m: number[]) => m[2] * attack + m[3] * wall + m[4] * data.scores.pair;
   // the first of the highest, as the game picks when nothing is left to chance
   const best = (list: typeof moves) => list.reduce<(typeof moves)[number] | undefined>((a, m) => (!a || worth(m) > worth(a) ? m : a), undefined);
   const groups = [moves.filter((m) => m[2]), moves.filter((m) => m[3] && !m[2]), moves.filter((m) => m[4] && !m[3])].map(best), pick = best(moves)!, won = pick[2] ? 0 : pick[3] ? 1 : 2;
@@ -63,7 +63,7 @@ export function Scores() {
     <Box title="Choosing the computer's next move" sub="points">
       <div ref={box} className={wide ? "sq-pick wide" : "sq-pick"}>
         {w > 0 && <>
-          <svg className="sq-svg" width={room} height={(DEEP + 0.4) * c + 12} aria-hidden="true"><g transform={`translate(${(room - 8 * c) / 2} ${c * 0.4 + 6})`}>
+          <svg className="sq-svg sq-press" width={room} height={(DEEP + 0.4) * c + 12} aria-hidden="true" onClick={another}><g transform={`translate(${(room - 8 * c) / 2} ${c * 0.4 + 6})`}>
             <Squares w={8} h={DEEP} c={c} foe />
             <Side units={units.filter((u) => !(u[0] === from && u[1] === d0)).map(([l, d, k]): Unit => [l, d, 1, 1, k])} c={c} y={0} foe />
             <rect className="sq-slot" x={x0 - c / 2 + 3} y={y0 - c / 2 + 3} width={c - 6} height={c - 6} rx={3} />
@@ -75,7 +75,7 @@ export function Scores() {
           </g></svg>
           <div>
             <div className="sq-acts">
-              <button type="button" className="chip" onClick={() => setN((n + 1) % PICKS.length)}>Show another board</button>
+              <button type="button" className="chip" onClick={another}>Show another board</button>
               <button type="button" className="chip" aria-disabled={attack === data.scores.attack && wall === data.scores.wall} onClick={() => { setAttack(data.scores.attack); setWall(data.scores.wall); }}>Reset to SQUAD's scores</button>
             </div>
             <Slider label="Score for an attack" min={0} max={20} value={attack} onChange={setAttack} unit={attack === 1 ? "point" : "points"} />

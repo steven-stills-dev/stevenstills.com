@@ -27,10 +27,10 @@ const boards = (size: number) => mix([[1, any([2, 3])], ...Array.from({ length: 
 export default function Find() {
   const [box, { w }] = useSize<HTMLDivElement>();
   const [size, setSize] = useState(0), [way, setWay] = useState(0), [rows, setRows] = useState(() => boards(0)), [from, setFrom] = useState(0), [found, setFound] = useState<number | null>(null);
-  const [word, setWord] = useState(""), [took, setTook] = useState<(number | null)[][]>([[null, null], [null, null]]), [say, setSay] = useState("The three numbers under each unit are its health, its damage and its turns until it attacks. Press Start, then tap the column that will hit you first.");
-  const go = (s: number, n: number) => { setRows(boards(s)); setSize(s); setWay(n); setFound(null); setFrom(performance.now()); setWord(""); setSay("Tap the column that will hit you first."); requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" })); };
+  const [word, setWord] = useState(""), [took, setTook] = useState<(number | null)[][]>([[null, null], [null, null]]), [say, setSay] = useState("The three numbers under each unit are its health, its damage and its turns until it attacks. Press Start, then pick the column that will hit you first.");
+  const go = (s: number, n: number) => { setRows(boards(s)); setSize(s); setWay(n); setFound(null); setFrom(performance.now()); setWord(""); setSay("Pick the column that will hit you first."); requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" })); };
   const tap = (i: number) => {
-    if (!from) { setSay("Press Start first, so the clock is running."); return; }
+    if (!from) { go(size, way); return; }   // the first press on the board starts the clock
     if (found !== null) return;
     const p = rows[i].find((q) => q.state === "attack");
     if (p?.left !== 1) { setWord("Missed"); setSay(p ? `That attack has ${p.left} turns to go. Try again.` : "Nothing in that column is attacking. Try again."); return; }

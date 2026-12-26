@@ -124,6 +124,9 @@ https://scrum.stevenstills.com. On this side:
 - `src/components/squad/Parts.tsx` draws a unit, an attack, a wall, a health tube and a board in any of the game's themes. Draw
   the game the way it looks: photograph the real thing first. The reader's attacks are always orange and the enemy is blue, except
   in the figure that shows the themes.
+- A picture of a game takes the game's own controls (Steven, 26 December 2026): the same drag, press and buttons, by mouse and by
+  touch, as in `src/components/squad/Practice.tsx` and `Buttons.tsx`. A press on any other picture does what its main button does
+  (`.sq-press`). The words that say so go in the article's text.
 - A new game gets a row on `/games` and an article about one idea from building it that a reader can use elsewhere. Steven turned
   down "Designing SQUAD" as a title, so ask which idea it is and use their words for it.
 

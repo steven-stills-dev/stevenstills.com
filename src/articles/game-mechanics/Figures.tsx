@@ -13,6 +13,8 @@ const WIDE = 560;   // px of drawing width from which a figure uses its larger s
 type Board = { rows: number; you: Unit[]; foe: Unit[] };
 const STEPS = data.steps, BOARDS = boards as unknown as Board[];
 const EDGE = 4, GAP = 2.4;   // px around a board, and squares between two of them
+/** The fight each step draws, by its address in the game. */
+const OPENS = [["tutorial", "the tutorial"], ["duel", "a duel"], ["giant", "the Giant"], ["colossus", "the Colossus"], ["demons", "the Demon King"]];
 const ROWS = BOARDS.reduce((s, b) => s + b.rows, 0), MOST = Math.max(...BOARDS.map((b) => b.rows));
 
 /** The five steps of the ladder at one scale, from the game's own boards: yours at the bottom, with a health bar for each side's armies. */
@@ -30,7 +32,7 @@ export function Fights() {
           const wide = b.rows * c, own = STEPS[i].you, each = wide / own;
           return (
             <div key={STEPS[i].name}>
-              <svg width={wide + 2 * EDGE} height={H} viewBox={`${-EDGE} 0 ${wide + 2 * EDGE} ${H}`} aria-hidden="true">
+              <a className="sq-press" href={`https://squad.stevenstills.com/#${OPENS[i][0]}`} target="_blank" rel="noopener" aria-label={`Play ${OPENS[i][1]}`}><svg width={wide + 2 * EDGE} height={H} viewBox={`${-EDGE} 0 ${wide + 2 * EDGE} ${H}`} aria-hidden="true">
                 <rect className="sq-foe" y={EDGE} width={wide} height={bar} rx={1} fill={paint(LOOK, "theirs")} />
                 {[y0, y1].map((y) => <g key={y}><rect className="sq-board" y={y} width={wide} height={DEEP * c} rx={2} /><path className="sq-squares" d={[...Array.from({ length: b.rows - 1 }, (_, k) => `M${(k + 1) * c} ${y}v${DEEP * c}`), ...Array.from({ length: DEEP - 1 }, (_, k) => `M0 ${y + (k + 1) * c}h${wide}`)].join("")} /><rect className="sq-line" y={y} width={wide} height={DEEP * c} rx={2} /></g>)}
                 <Side units={b.foe} c={c} y={y0} foe cross={i === 4} />
@@ -41,7 +43,7 @@ export function Fights() {
                     <rect className="sq-mine" x={k * each + (k ? 1.5 : 0)} y={H - EDGE - bar} width={each - (own > 1 ? (k && k < own - 1 ? 3 : 1.5) : 0)} height={bar} rx={1} style={{ transitionDelay: `${i * 0.16 + k * 0.1}s` }} />
                   </g>
                 ))}
-              </svg>
+              </svg></a>
               <p><b>{STEPS[i].name}</b> <span>{STEPS[i].lost}%</span></p>
             </div>
           );
@@ -53,16 +55,17 @@ export function Fights() {
 }
 
 const RED = "#E93541", GREEN = "#29A331";   // a plain red and green that turn into the same olive without green cones
-const CROWD = [[0, 1, 2], [2, 0, 1], [1, 2, 0], [0, 0, 0], [2, 1, 0]], HOT = 3;   // front to back, and the column about to strike
+const CROWD = [[0, 1, 2], [2, 0, 1], [1, 2, 0], [0, 2, 1], [2, 1, 0]];   // front to back
 
-/** One enemy board told by colour alone, or by shape as in SQUAD, to most people or to someone without green cones. */
-function Crowd({ plain, green, c }: { plain?: boolean; green?: boolean; c: number }) {
+/** One enemy board told by colour alone, or by shape as in SQUAD, to most people or to someone without green cones. A press on a column puts the attack there. */
+function Crowd({ plain, green, c, hot, put }: { plain?: boolean; green?: boolean; c: number; hot: number; put: (column: number) => void }) {
   const look = green ? blind(LOOK) : LOOK, one = (hex: string): Look => ({ ...look, units: Array<string>(3).fill(green ? greenBlind(hex) : hex) });
   return (
-    <svg className="sq-svg" width={5 * c + 12} height={3 * c + 12} viewBox={`-6 -6 ${5 * c + 12} ${3 * c + 12}`} aria-hidden="true">
+    <svg className="sq-svg sq-press" width={5 * c + 12} height={3 * c + 12} viewBox={`-6 -6 ${5 * c + 12} ${3 * c + 12}`} aria-hidden="true"
+      onClick={(e) => put(Math.max(0, Math.min(4, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - 6) / c))))}>
       <Squares w={5} h={3} c={c} look={look} foe />
-      {CROWD.map((column, i) => column.map((k, j) => (!plain && i === HOT ? null : <Body key={`${i}${j}`} kind={plain ? 1 : k} x={(i + 0.5) * c} y={(2.5 - j) * c} w={c * 0.87} h={c * 0.87} look={plain ? one(i === HOT ? RED : GREEN) : look} />)))}
-      {!plain && <g transform={`translate(${HOT * c} 0)`}><Piece kind={0} w={c} h={3 * c} c={c} way="down" foe look={look} attack={{ power: 18, left: 1, fill: 0.9 }} /></g>}
+      {CROWD.map((column, i) => column.map((k, j) => (!plain && i === hot ? null : <Body key={`${i}${j}`} kind={plain ? 1 : k} x={(i + 0.5) * c} y={(2.5 - j) * c} w={c * 0.87} h={c * 0.87} look={plain ? one(i === hot ? RED : GREEN) : look} />)))}
+      {!plain && <g transform={`translate(${hot * c} 0)`}><Piece kind={0} w={c} h={3 * c} c={c} way="down" foe look={look} attack={{ power: 18, left: 1, fill: 0.9 }} /></g>}
     </svg>
   );
 }
@@ -72,16 +75,18 @@ const SEEN = <><b>What most people see</b><b>What <span style={{ whiteSpace: "no
 
 /** The same three units a turn from attacking, told by colour alone and then by shape, for two pairs of eyes. */
 export function Warning() {
-  const [box, { w }] = useSize<HTMLDivElement>(), c = Math.min(52, ((w - 14) / 2 - 12) / 5);
+  const [box, { w }] = useSize<HTMLDivElement>(), [hot, put] = useState(3), c = Math.min(52, ((w - 14) / 2 - 12) / 5), at = { c, hot, put };
   return (
     <Box title="Showing an attack without relying on colour">
       <div className="sq-eyes2" ref={box}>
         {w > 0 && <>
           {SEEN}
-          <p>Using colour alone</p><Crowd plain c={c} /><Crowd plain green c={c} />
-          <p>Using shapes to fix this</p><Crowd c={c} /><Crowd green c={c} />
+          <p>Using colour alone</p><Crowd plain {...at} /><Crowd plain green {...at} />
+          <p>Using shapes to fix this</p><Crowd {...at} /><Crowd green {...at} />
         </>}
       </div>
+      <div className="sq-acts mid"><button type="button" className="chip" onClick={() => put((hot + 1) % 5)}>Move the attack</button></div>
+      <p className="sr-only" aria-live="polite">The attack is in column {hot + 1} of 5.</p>
       <p className="sr-only">One enemy board of fifteen units, drawn four times. Using colour alone, every unit is the same square: twelve are green and the column of three about to attack is red. To someone with red-green colour blindness all fifteen are the same olive and the attack is gone. Using shapes to fix this, circles are pale, squares are a middle shade and triangles are dark, and the three about to attack have joined into one long dark tube with an angry face, an 18 for its power so far and a 1 for the turns left. Those look the same to both.</p>
     </Box>
   );
@@ -116,7 +121,7 @@ export function Since() {
   const [box, { w }] = useSize<HTMLDivElement>(), [far, setFar] = useState(false), room = Math.min(76, (w - 14) / 6), c = far ? LAST_FIGHT : room;
   return (
     <Box title="Telling units apart without colour">
-      <div className="sq-eyes2" ref={box}>
+      <div className="sq-eyes2 sq-press" ref={box} onClick={() => setFar(!far)}>
         {w > 0 && <>
           {SEEN}
           <p>First version</p><Trio was={BEFORE} c={c} room={room} /><Trio was={BEFORE} green c={c} room={room} />
@@ -180,7 +185,7 @@ export function Hit() {
       <Slider label="Damage" min={SOFTEST} max={HARDEST} value={damage} onChange={setDamage} unit="points" />
       <div ref={box} className="sq-bleed">
         {w > 0 && (
-          <svg ref={svg} className="sq-svg sq-scene" width={w} height={H} aria-hidden="true">
+          <svg ref={svg} className="sq-svg sq-scene sq-press" width={w} height={H} aria-hidden="true" onClick={() => play(mode)}>
             <g className="sq-stage">
               <path className="sq-line" d={`M-20 ${floor}H${w + 20}`} />
               {still() && mode > 0 && [0.12, 0.46].map((f) => { const p = pose(LAND - 260 * (1 - f), mode, add, damage, reach, a, k).hitter; return <g key={f} className="sq-ghost" transform={`translate(${x0 + p.x} ${floor + p.y})`}><Square s={a} /></g>; })}

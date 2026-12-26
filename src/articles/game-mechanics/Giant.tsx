@@ -39,7 +39,7 @@ export default function Giant() {
     <Box title="Scripting a boss's moves" sub="chance, %">
       <div ref={box}>
         {w > 0 && (
-          <svg className="sq-svg" width={w} height={H} aria-hidden="true">
+          <svg className="sq-svg sq-press" width={w} height={H} aria-hidden="true" onClick={() => again(wall)}>
             {MOVES.map((m, i) => (
               <g key={m.kind} transform={`translate(0 ${i * h})`} className={odds[i] ? undefined : "sq-off"}>
                 <text x={0} y={h / 2 + 5} className="sq-name">{ROW[m.kind]}</text>
