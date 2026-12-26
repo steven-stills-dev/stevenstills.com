@@ -132,7 +132,7 @@ export class Angler {
     const want = { ...STAND, ...this.pose(s, held) };
     for (const k of Object.keys(want) as (keyof Pose)[]) { this.at[k].to = want[k]; this.at[k].step(ms); }
     this.sit.to = s.state === "lost" && did === "lost" ? 1 : 0;
-    this.lift.to = (s.state === "caught" && this.t > 0.26) || (s.state === "over" && s.last?.fish) || (did === "ready" && this.t < 0.4) ? 1 : 0;
+    this.lift.to = (s.state === "caught" && this.t > 0.26) || (did === "ready" && this.t < 0.4) ? 1 : 0;
     this.toss.to = did === "ready" ? (this.t < 0.09 ? -0.16 : 1) : 0;
     if (this.lift.x < 0.02 && !this.lift.to) this.toss.x = this.toss.v = 0;
     this.wind.to = s.state === "charge" || (s.state === "fly" && this.t < 0.3) ? 0 : 1;

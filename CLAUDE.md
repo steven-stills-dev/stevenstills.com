@@ -76,6 +76,8 @@ sections: Quick Hits, Apps and Programmes, Personal Reflections, Industry Insigh
 - Voice: first person, plain, reflective, UK English. Use /reflective first, then /humanizer, /columnist and /markc.
   Every anecdote must be Steven's own, one per article, with no employer or colleague named; ask when there is none.
   Text Steven supplies gets spelling fixes only. Leadership pieces credit Steven's mentor, Ali Archbold, with a link.
+- Tell it through the decisions Steven made along the way and what changed them, never as a manual. Only real reasons go in.
+  No comma before "and". Never say what the reader can already see in a picture.
 - Titles and headings only say what is explained, as a plain phrase: "How to scale threat", "How a linear regression works".
   Never a claim, a teaser or half an argument. No paragraph opens on a short sentence.
 - In an article that teaches, a picture's title says what it shows you how to do: "Adding impact to catching a fish", never

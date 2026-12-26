@@ -65,11 +65,11 @@ export function Moment() {
   // players in the top row lean out over the edge
   frame.pad = Math.floor(frame.c * 0.4);
   return (
-    <Box title="What the colours, shapes and lines on the pitch mean">
+    <Box title="Telling both teams apart">
       <div className="sq-acts mid top sc-steps">
         {ADDS.map(([name], i) => <button key={name} type="button" className={n === i ? "chip on" : "chip"} aria-pressed={n === i} onClick={() => pick(i)}>{name}</button>)}
       </div>
-      <p className="sq-say" aria-live="polite" aria-atomic="true">{ADDS[n][1]}{up && n > 4 && " The pitch stands on its end here, with red at the bottom."}</p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{ADDS[n][1]}{up && n > 4 && " The pitch stands on its end here, with red at the bottom."}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={frame} />}</div>
       <p className="sr-only">The pitch has {players} players and {bags} tackle bags on it, with each team's fans behind its try line. The buttons build it up from plain squares, in red or in blue with white stripes. Then each gets the shape of its job, solid for a defender and glass for a runner. Then come the runners' stamina as liquid, the balls and both teams' routes.</p>
     </Box>

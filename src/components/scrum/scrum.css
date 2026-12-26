@@ -6,16 +6,13 @@
 .sc-ground button { padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .sc-ground button:hover { box-shadow: inset 0 0 0 2px #fff; } }
 .sc-ground button:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--bg); }
-.sq-key.sc-key { gap: 6px 12px; font-size: .875rem; color: var(--ink); } .sc-key svg { background: #BDD7E0; border-radius: 2px; }
-.sq-pick .sc-key { justify-content: flex-start; margin: 0 0 14px; }
-.sq-say.sc-do { min-height: 0; margin-bottom: 14px; }
 /* a board runs to the panel's edges on a phone, where every pixel counts */
-@media (max-width: 760px) { .sq-say.sc-long { min-height: 7.5em; } .sc-edge { margin: 0 -14px; } .sc-edge > .sc-pitch { border-inline: 0; border-radius: 0 !important; } }
+@media (max-width: 760px) { .sc-edge { margin: 0 -14px; } .sc-edge > .sc-pitch { border-inline: 0; border-radius: 0 !important; } }
 /* a button grows with a reader's larger text */
 .box:has([class*="sc-"]) .chip { height: auto; min-height: 44px; padding: 8px 18px; }
 .sc-lead { align-self: center; font-size: .9375rem; }
 /* on a phone the words before the buttons get a line of their own */
-@media (max-width: 760px) { .sc-lead { flex: 1 0 100%; text-align: center; } .sc-means em { display: block; } p.sc-means span { margin: 0 3px; } }
+@media (max-width: 760px) { .sc-lead { flex: 1 0 100%; text-align: center; } }
 .sc-two { display: flex; justify-content: space-between; margin: 10px auto 0; font-size: .9375rem; } .sc-two b { font-weight: 600; }
 
 /* what the crowd pays */
@@ -24,12 +21,9 @@
 .sc-paid { display: grid; grid-template-columns: repeat(12, minmax(0, 28px)); gap: 5px; }
 .sc-paid i, .sc-paykey i { display: block; aspect-ratio: 1; border: 1.5px solid #6F7974; border-radius: 2px; transition: background-color .15s var(--out); }
 .sc-paid .back, .sc-paykey.sq-key .back { background: #4D5854; border-color: var(--ink); } .sc-paid .gain, .sc-paykey.sq-key .gain { background: var(--or-2); border-color: var(--ink); } .sc-paykey.sq-key i:not([class]) { border-color: #6F7974; background: none; }
-/* the sentence keeps its lines as the slider moves, so the squares under it stay put */
-.sq-say.sc-sent { max-width: 40rem; }
-@media (max-width: 480px) { .sq-say.sc-sent { min-height: 6em; } }
-@media (max-width: 370px) { .sq-say.sc-sent { min-height: 7.5em; } }
+.sc-out { margin: 12px 0 0; text-align: center; font-size: .9375rem; line-height: 1.45; } .sc-out b { display: block; font-size: 2rem; line-height: 1.15; letter-spacing: -.03em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sq-key.sc-paykey { margin: 16px 0 12px; font-size: .875rem; color: var(--ink); } .sq-key.sc-paykey i { width: 16px; height: 16px; background-image: none; }
-@media (max-width: 760px) { .sq-acts.sc-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(5rem, 30%), 1fr)); width: 100%; max-width: 358px; margin-inline: auto; } .sq-acts.sc-steps .chip { justify-content: center; padding: 8px 6px; } .sc-pay { grid-template-columns: minmax(0, 1fr); margin-top: 0; } .sc-paid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; } }
+@media (max-width: 760px) { .sq-acts.sc-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(5rem, 30%), 1fr)); width: 100%; max-width: 358px; margin-inline: auto; } .sq-acts.sc-steps .chip { justify-content: center; padding: 8px 6px; } .sc-pay { grid-template-columns: minmax(0, 1fr); } .sc-paid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; } }
 
 /* the two lists */
 .sc-pairs { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.35; }
@@ -40,7 +34,6 @@
 @media (min-width: 900px) { .sc-made { display: grid; grid-template-columns: 94px 1fr; } }
 .sc-pod { display: flex; margin-right: -4px; } .sc-pod > * + * { margin-left: -6px; }
 @media (max-width: 760px) { .sc-pairs { font-size: .9375rem; } .sc-pairs td { padding-right: 10px; } .sc-made { flex-direction: column; align-items: flex-start; gap: 6px; } }
-.sc-means { margin-top: 12px; text-align: center; font-size: .9375rem; } .sc-means em { font-style: normal; } .sc-means span { display: inline-block; margin-left: 12px; } .sc-means b { font-weight: 600; } .sc-means .on b { box-shadow: 0 2px 0 var(--ste-secondary); }
 
 /* the two tables of players */
 .sc-units td, .sc-units.sc-pairs tbody th { width: auto; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); font-size: inherit; color: var(--ink); vertical-align: middle; } .sc-units thead th { vertical-align: bottom; }

@@ -209,6 +209,8 @@ export class Session {
   private blocked = false;
   /** Seconds into a result when a press asked to move on, or never. It moves on as soon as it may, and starts the next swing if it is still down. */
   private keen = Infinity;
+  /** Seconds before a press counts in "ready", while he gets up after a miss or a caught fish flies home. */
+  private rest = 0;
   /** Seconds after landing when the fish bites, and when it only nibbles. */
   biteAt = 0;
   nibbles: number[] = [];
@@ -242,9 +244,13 @@ export class Session {
     const { t } = this;
     switch (this.state) {
       case "ready":
-        if (!pressed && !(held && this.keen < Infinity && this.clock >= 0.2)) return [];
+        if (pressed) this.keen = this.clock;
+        if (released) this.keen = Infinity;
+        if (this.keen === Infinity || this.clock < this.rest) return [];
         this.keen = Infinity;
-        this.power = 0;
+        // the last fish has gone home as well
+        if (!this.castsLeft) return this.go("over");
+        this.power = this.rest = 0;
         return this.go("charge");
       case "charge":
         this.power = power(this.clock, t);
@@ -271,7 +277,11 @@ export class Session {
         if (pressed) this.keen = this.clock;
         // a tap left over from the fight is not a wish to skip what it won, and on the easier setting no tap counts until the time is up
         if (released && this.keen < (t.hookWindow < Infinity ? 0.5 : t.resultHold)) this.keen = Infinity;
-        return this.keen < Infinity && this.clock >= t.resultHold ? this.go(this.castsLeft > 0 ? "ready" : "over") : [];
+        if (this.keen === Infinity || this.clock < t.resultHold) return [];
+        if (this.state === "lost") return this.go(this.castsLeft > 0 ? "ready" : "over");
+        // this press sends the fish home and stops there: whatever comes next takes another
+        this.keen = Infinity;
+        return this.go("ready");
       default:
         return [];
     }
@@ -304,6 +314,7 @@ export class Session {
   private end(why: Entry["why"]): Ev[] {
     const got = why === "caught", perfect = got && this.reel!.perfect;
     this.keen = Infinity;
+    this.rest = got ? 0.6 : 0.2;
     this.log.push({ fish: got ? this.kind : null, points: got ? Math.round(this.kind!.points * (perfect ? this.t.perfectBonus : 1)) : 0, perfect, why });
     return this.go(got ? "caught" : "lost", why);
   }
