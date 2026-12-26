@@ -1,7 +1,7 @@
 // Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.
 import { Rng } from "./rng.ts";
 
-/** Every number that decides how the fishing feels. All but `restless` are the Godot game's, from scripts/fishing/fishing_tuning.gd. */
+/** Every number that decides how the fishing feels. All but `restless` and `homeTime` are the Godot game's, from scripts/fishing/fishing_tuning.gd. */
 export interface Tuning {
   // ── the cast ──
   /** Times a second the meter runs out and back. */
@@ -42,6 +42,8 @@ export interface Tuning {
   // ── the trip ──
   /** Seconds a catch or a loss stays up before a press moves on. */
   resultHold: number;
+  /** Seconds from the press that throws a fish back to its splash. */
+  homeTime: number;
   casts: number;
   /** Seconds at the start of a reel when a slip does not cost the perfect bonus. */
   perfectGrace: number;
@@ -55,7 +57,7 @@ export const NORMAL: Tuning = {
   zoneSize: 0.26, zoneShrink: 0.02, lift: 3.2, gravity: 2.6, floorBounce: 0.35, topBounce: 0.15, zoneDrag: 2,
   fillRate: 0.2, drainRate: 0.22, startProgress: 0.25,
   fishSpeed: 0.32, fishSpeedStep: 0.22, fishTurns: 0.7, fishTurnsStep: 0.45, restless: 2,
-  resultHold: 1, casts: 8, perfectGrace: 0.4, perfectBonus: 1.5,
+  resultHold: 1, homeTime: 2.4, casts: 8, perfectGrace: 0.4, perfectBonus: 1.5,
 };
 
 /** The same game for slower hands: the meter takes its time, a bite waits, the zone is taller, and the fish swims slower and leaves slower. */
@@ -186,8 +188,9 @@ export class Reel {
   }
 }
 
-export type State = "ready" | "charge" | "fly" | "wait" | "bite" | "reel" | "caught" | "lost" | "over";
-export type Ev = "charge" | "cast" | "land" | "nibble" | "bite" | "early" | "hooked" | "missed" | "caught" | "lost" | "ready" | "over";
+/** After a catch he has the fish over his head: "caught" while its card is up, "kept" once a press has put that away, and "home" while the fish flies back. */
+export type State = "ready" | "charge" | "fly" | "wait" | "bite" | "reel" | "caught" | "kept" | "home" | "lost" | "over";
+export type Ev = "charge" | "cast" | "land" | "nibble" | "bite" | "early" | "hooked" | "missed" | "caught" | "kept" | "home" | "lost" | "ready" | "over";
 /** What one cast came to. */
 export interface Entry { fish: Fish | null; points: number; perfect: boolean; why: "caught" | "missed" | "lost" }
 
@@ -209,7 +212,7 @@ export class Session {
   private blocked = false;
   /** Seconds into a result when a press asked to move on, or never. It moves on as soon as it may, and starts the next swing if it is still down. */
   private keen = Infinity;
-  /** Seconds before a press counts in "ready", while he gets up after a miss or a caught fish flies home. */
+  /** Seconds before a press counts in "ready", while he gets up after a miss. */
   private rest = 0;
   /** Seconds after landing when the fish bites, and when it only nibbles. */
   biteAt = 0;
@@ -279,9 +282,20 @@ export class Session {
         if (released && this.keen < (t.hookWindow < Infinity ? 0.5 : t.resultHold)) this.keen = Infinity;
         if (this.keen === Infinity || this.clock < t.resultHold) return [];
         if (this.state === "lost") return this.go(this.castsLeft > 0 ? "ready" : "over");
-        // this press sends the fish home and stops there: whatever comes next takes another
+        // this press puts the card away and stops there: throwing the fish back takes another
         this.keen = Infinity;
-        return this.go("ready");
+        return this.go("kept");
+      case "kept":
+        if (pressed) this.keen = this.clock;
+        // the card has to be out of the way first, so a press in a hurry waits for it
+        if (this.keen === Infinity || this.clock < 0.35) return [];
+        this.keen = Infinity;
+        return this.go("home");
+      case "home":
+        // a press held down since it left his hands casts as soon as it has landed
+        if (pressed) this.keen = this.clock;
+        if (released) this.keen = Infinity;
+        return this.clock >= t.homeTime ? this.go("ready") : [];
       default:
         return [];
     }
@@ -314,7 +328,7 @@ export class Session {
   private end(why: Entry["why"]): Ev[] {
     const got = why === "caught", perfect = got && this.reel!.perfect;
     this.keen = Infinity;
-    this.rest = got ? 0.6 : 0.2;
+    this.rest = got ? 0 : 0.2;
     this.log.push({ fish: got ? this.kind : null, points: got ? Math.round(this.kind!.points * (perfect ? this.t.perfectBonus : 1)) : 0, perfect, why });
     return this.go(got ? "caught" : "lost", why);
   }

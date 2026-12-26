@@ -22,7 +22,7 @@ export default function Fight() {
     <Box title="Setting how hard the fight is" alt="A hooked fish swims up and down, in and out of a block of liquid. Holding the button lifts the liquid and letting go drops it. The fish comes nearer the jetty while it is inside. A taller liquid makes the fight easier.">
       <div className="fm-side">
         <div>
-          <Lake handle={lake} make={() => begin("bite", { t, fish: id })} tall={(w) => (w > 480 ? 400 : w < 280 ? 330 : 280)} words={{ caught: "Fight again", lost: "Fight again" }} on={(ev) => { if (ev === "ready") lake.current!.again(); }} />
+          <Lake handle={lake} make={() => begin("bite", { t, fish: id })} tall={(w) => (w > 480 ? 400 : w < 280 ? 330 : 280)} words={{ caught: "Fight again", lost: "Fight again" }} on={(ev) => { if (ev === "ready" || ev === "home") lake.current!.again(); }} />
         </div>
         <div>
           <div className="sq-acts fm-pick">{PICK.map((f) => <button type="button" key={f} className={f === id ? "chip on" : "chip"} aria-pressed={f === id} aria-label={kind(f).name} onClick={() => { setId(f); queueMicrotask(() => lake.current!.again()); }}><Fish id={f} w={52} /></button>)}</div>

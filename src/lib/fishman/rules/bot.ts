@@ -21,6 +21,6 @@ export class Bot {
     this.seen.length = 0;
     if (s.state === "charge") return s.power < far;
     if (s.state === "bite") return s.clock > this.lag / 60;
-    return s.state === "ready" ? s.clock > 0.5 : (s.state === "caught" || s.state === "lost") && s.clock > s.t.resultHold + 0.6;
+    return s.state === "ready" || s.state === "kept" ? s.clock > 0.5 : (s.state === "caught" || s.state === "lost") && s.clock > s.t.resultHold + 0.6;
   }
 }

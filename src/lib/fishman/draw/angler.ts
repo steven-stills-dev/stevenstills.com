@@ -1,5 +1,5 @@
 // Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.
-import { Spring } from "../play/clock.ts";
+import { Spring, inOut } from "../play/clock.ts";
 import type { Ev, Session } from "../rules/fishing.ts";
 import type { Place } from "./scene.ts";
 import { ANGLER, bend } from "./shapes.ts";
@@ -39,6 +39,10 @@ const GIVE: Record<keyof Pose, [number, number]> = {
 const BODY = 0.78, LEG = 36, FEET = [-25, 25];
 /** The angle the rod stands at in its holder, at the end of the jetty. */
 const PARKED = 1.16;
+/** The angle of his arms with a fish held over his hat. */
+const OVER = 1.65;
+/** Seconds a fish stays in his hands once he starts to throw it back. */
+export const HEAVE = 0.66;
 
 /** The fisherman. In each state his whole body does one job: the feet push, the hips and back follow, then the arms, and the rod, the hat and the tail come last. */
 export class Angler {
@@ -51,9 +55,9 @@ export class Angler {
   private fin = new Spring(-0.5, 90, 15);
   /** Sitting on the deck, 0 to 1. */
   private sit = new Spring(0, 300, 25);
-  /** Hands off the rod and over his head, then how far they have thrown what was in them. */
+  /** Hands off the rod and on a fish, and the angle of the arms that hold it: 0 is straight out in front. */
   private lift = new Spring(0, 330, 30);
-  private toss = new Spring(0, 420, 32);
+  private arms = new Spring(OVER, 420, 33);
   /** Two hands to swing the rod at 0. At 1 the near one has moved to the reel's handle, and the far one up to the grip. */
   private wind = new Spring(1, 420, 36);
   private crank = 2.4;
@@ -67,6 +71,8 @@ export class Angler {
   private place!: Place;
   /** The arms and the rod at full power: as far back as they go with the rod's tip still in the picture. */
   private back = { arm: 2.3, rod: 2.35 };
+  /** Room to lean back with a big fish over his head, from 0 to 1. */
+  room = 1;
 
   stand(place: Place): void {
     this.place = place;
@@ -106,38 +112,50 @@ export class Angler {
           ? { sway: -16 - w * 5, knees: 10 + w * 7, lean: -0.2 - w * 0.13, arm: 0.45, reach: 46, rod: 1.24, flex: 0.52 + w * 0.42, toe: 0.32 + w * 0.2, tail: -1 }
           : { sway: -7 - w * 5, knees: 8 + w * 5, lean: -0.06 - w * 0.1, arm: 0.04, reach: 56, rod: 0.84, flex: 0.38 + w * 0.36, toe: 0.08, tail: -0.8 };
       }
-      case "caught": {
+      case "caught": case "kept": {
         const w = s.kind!.size / 3;
+        // the card is gone, so he shows off what is left
+        if (s.state === "kept") { if (t < 0.18) return { sway: 0, knees: -5, lean: -0.05, heel: 0.45, tail: 0.3, rod: PARKED }; }
         // one last heave, then he lets go of the rod, stretches up and takes the weight
-        if (t < 0.28) return { sway: -13, knees: 2, lean: -0.27, arm: 1.2, reach: 60, rod: 1.75, flex: 0.7, toe: 0.4, tail: -0.9 };
-        if (t < 0.6) return { sway: 0, knees: -5, lean: -0.05, heel: 0.45, tail: -0.2, rod: PARKED };
+        else if (t < 0.28) return { sway: -13, knees: 2, lean: -0.27, arm: 1.2, reach: 60, rod: 1.75, flex: 0.7, toe: 0.4, tail: -0.9 };
+        else if (t < 0.6) return { sway: 0, knees: -5, lean: -0.05, heel: 0.45, tail: -0.2, rod: PARKED };
         return { sway: Math.sin(this.time * 2.2) * (1.5 + w * 4), knees: 1 + w * 15, lean: Math.sin(this.time * 2.2 + 0.7) * 0.02 * (1 + w) - 0.02, tail: w > 0.5 ? -1 : 0.1, hat: 0, rod: PARKED };
+      }
+      case "home": {
+        // a throw starts by going the other way: down to his knees with a light fish, back under the weight of a heavy one, or straight down where there is no room for that. Then his legs do the work
+        const w = s.kind!.size / 3, light = w < 0.5, room = light ? 0 : this.room, fall = clamp((t - s.t.homeTime + 0.6) / 0.45, 0, 1);
+        if (t < HEAVE - 0.16) return { sway: mix(3, -13, room), knees: 20 + w * 8, lean: mix(light ? 0.16 : 0.04, -0.2, room), toe: room * 0.35, tail: -0.95, rod: PARKED };
+        if (t < HEAVE + 0.45) return { sway: 13, knees: -7, lean: light ? -0.1 : 0.15, heel: 0.72, tail: 0.5, rod: PARKED };
+        // he holds his breath while it hangs there, then leans out after it
+        return { sway: mix(7, 17, fall), knees: mix(0, 8, fall), lean: mix(-0.07, 0.2, fall), heel: mix(0.35, 0.6, fall), tail: mix(0.1, 0.5, fall), rod: PARKED };
       }
       case "lost":
         // the line goes slack while he is pulling on it, and he sits down
         if (did === "lost") return t < 0.3 ? { sway: -24, lean: -0.42, arm: 1.5, reach: 74, rod: Math.min(1.75, this.back.rod), tail: 0.5 } : { sway: -20, lean: -0.1, arm: 0.45, reach: 62, rod: 0.74, tail: -0.1, hat: 0.16 };
         return t < 0.22 ? { knees: 0, lean: -0.1, arm: 0.1, reach: 54, rod: 0.9, tail: 0.2 } : { sway: 3, knees: 10, lean: 0.11, arm: -0.28, reach: 48, rod: 0.62, tail: -0.7, hat: 0.15 };
       default:
-        // a throw starts by going the other way, and further for a heavy fish
-        if (did === "ready" && this.lift.x > 0.3) { const w = (s.last?.fish?.size ?? 0) / 3; return t < 0.09 ? { sway: -9, knees: 11 + w * 10, lean: -0.16, toe: 0.3, tail: -0.9, rod: PARKED } : { sway: 18, knees: 1 + w * 5, lean: 0.27, heel: 0.65, tail: 0.5, rod: PARKED }; }
         // pulled too soon, there is nothing on the end to stop him
         return did === "early" && t < 0.22 ? { sway: -15, knees: 8, lean: -0.24, arm: 0.8, reach: 52, rod: 1.55, toe: 0.45, tail: -0.9 } : {};
     }
   }
 
   step(ms: number, s: Session, held: boolean, calm: boolean): void {
-    const dt = ms / 1000, { did } = this, r = s.reel;
+    const dt = ms / 1000, { did } = this, r = s.reel, was = this.t;
     this.t += dt;
     this.time += dt;
     const want = { ...STAND, ...this.pose(s, held) };
     for (const k of Object.keys(want) as (keyof Pose)[]) { this.at[k].to = want[k]; this.at[k].step(ms); }
     this.sit.to = s.state === "lost" && did === "lost" ? 1 : 0;
-    this.lift.to = (s.state === "caught" && this.t > 0.26) || (did === "ready" && this.t < 0.4) ? 1 : 0;
-    this.toss.to = did === "ready" ? (this.t < 0.09 ? -0.16 : 1) : 0;
-    if (this.lift.x < 0.02 && !this.lift.to) this.toss.x = this.toss.v = 0;
+    this.lift.to = (s.state === "caught" && this.t > 0.26) || s.state === "kept" || s.state === "home" ? 1 : 0;
+    if (s.state === "home") {
+      const light = s.kind!.size < 2, { t } = this;
+      this.arms.to = t < HEAVE - 0.12 ? mix(OVER, light ? -0.3 : mix(1.5, 2.15, this.room), inOut(Math.min(1, t / 0.36))) : 1.5;
+      // his feet leave the deck with it, and his hat leaves him
+      if (!calm && was < HEAVE && t >= HEAVE) { this.hop.kick(light ? 3.4 : 1.8); this.lid.kick(170); this.squash.kick(3); }
+    } else if (this.lift.x < 0.02) { this.arms.x = this.arms.to = OVER; this.arms.v = 0; }
     this.wind.to = s.state === "charge" || (s.state === "fly" && this.t < 0.3) ? 0 : 1;
     this.fin.to = this.at.tail.x * 1.15;
-    for (const p of [this.squash, this.hop, this.lid, this.fin, this.sit, this.lift, this.toss, this.wind]) p.step(ms);
+    for (const p of [this.squash, this.hop, this.lid, this.fin, this.sit, this.lift, this.arms, this.wind]) p.step(ms);
     // slack is wound in fast, and a loaded reel turns slowly
     const speed = s.state === "reel" && r ? (!r.inside ? 19 : held ? 13 : 8) : did === "early" && this.t < 0.5 ? 24 : 0;
     // between fights the handle comes to rest under his other hand
@@ -160,6 +178,8 @@ export class Angler {
     if (ev === "bite") { lean.kick(2); sway.kick(120); this.squash.kick(3); this.lid.kick(70); }
     if (ev === "hooked") { lean.kick(-3.5); sway.kick(-160); this.lid.kick(45); }
     if (ev === "caught") this.hop.kick(2.5);
+    // the splash reaches the jetty
+    if (ev === "ready" && s.last?.fish) { this.lid.kick(70); knees.kick(110); }
     if (ev === "lost") { lean.kick(-3); this.lid.kick(190); this.hop.kick(2.2); }
     if (ev === "missed") { this.lid.kick(45); knees.kick(-60); }
   }
@@ -182,9 +202,9 @@ export class Angler {
     return new DOMMatrix().translate(p.x, p.y).rotate(((lean.x + shiver) * 180) / Math.PI).scale((k * BODY) / Math.sqrt(q), k * BODY * q);
   }
   private chest(): At { return this.torso().transformPoint({ x: 10, y: -36 }); }
-  /** Where his hands meet when they are off the rod: over his hat, or out in front at the end of a throw. */
+  /** Where his hands meet when they are off the rod: over his hat, or wherever a throw has taken them. */
   palms(): At {
-    const c = this.chest(), a = mix(1.65, 0.8, this.toss.x) - this.at.lean.x, r = this.place.u * 0.96;
+    const c = this.chest(), a = this.arms.x - this.at.lean.x, r = this.place.u * 0.96;
     return { x: c.x + Math.cos(a) * r, y: c.y - Math.sin(a) * r };
   }
   /** The rod is one curve from its butt to its tip. The harder something pulls, the more its tip follows. */
@@ -215,6 +235,8 @@ export class Angler {
     return { hub, knob: { x: hub.x + Math.cos(this.crank) * u * 0.14, y: hub.y + Math.sin(this.crank) * u * 0.14 } };
   }
 
+  /** Seconds since something last happened to him. */
+  get since(): number { return this.t; }
   /** Has he put the rod down? Then it is behind whatever is in his hands. */
   get parked(): boolean { return this.lift.x > 0.6; }
   pole(c: CanvasRenderingContext2D, lw: number): void {
@@ -266,7 +288,7 @@ export class Angler {
     for (const f of soles) { limb(f.hip, f.ankle, 38, -1, 15); put(ANGLER.boot, f.at, theme.hat); }
 
     // both hands swing the rod, then one winds while the other holds, and a fish takes both again
-    const palms = this.palms(), tilt = mix(0, 1.3, clamp(this.toss.x, 0, 1)), over = (side: number) => ({ x: palms.x + off + Math.cos(tilt) * side * wide, y: palms.y + Math.sin(tilt) * side * wide });
+    const palms = this.palms(), over = (side: number) => ({ x: palms.x + off + side * wide, y: palms.y });
     const to = (a: At, b: At, t: number) => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) });
     const wind = clamp(this.wind.x, 0, 1), far = to(to(rod.butt, rod.hand, wind), over(1), up), near = to(to(rod.hand, this.reel().knob, wind), over(-1), up), grip = u * 0.085;
     const holding = () => { if (!this.parked) this.pole(c, lw); this.dot(c, far, grip, theme.fish, lw); };

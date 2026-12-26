@@ -17,7 +17,7 @@ const BAIT = 8, END = Math.ceil(ends);
 
 /** A real trip of three casts. Pull the plug at any moment and see what the save file would hold. */
 export default function Saving() {
-  const [box, { w }] = useSize<HTMLDivElement>(), [at, setAt] = useState(30), [each, setEach] = useState(true);
+  const [box, { w }] = useSize<HTMLDivElement>(), [at, setAt] = useState(33), [each, setEach] = useState(true);
   // the plug stands over the slider's thumb, which is 16 pixels wide
   const X = (t: number) => 8 + (t / END) * (w - 16), over = at >= ends, mid = Math.max(92, Math.min(w - 92, X(at)));
   const kept = each || over ? CASTS.filter((c) => at >= c.done) : [], spent = each ? CASTS.filter((c) => at >= c.from).length : over ? CASTS.length : 0;
@@ -36,7 +36,7 @@ export default function Saving() {
               </g>
             ))}
             <path className="sq-line" d={`M0 102H${w}`} />
-            {[0, 10, 20, 30].map((t) => Math.abs(X(t) - mid) > 104 && <text key={t} x={X(t)} y={124} textAnchor={t ? "middle" : "start"} dx={t ? 0 : -8}>{t}</text>)}
+            {[0, 10, 20, 30, 40].map((t) => t <= END && Math.abs(X(t) - mid) > 104 && <text key={t} x={X(t)} y={124} textAnchor={t ? "middle" : "start"} dx={t ? 0 : -8}>{t}</text>)}
             {/* the plug's own time takes the place of any number it would cover */}
             <path className="fm-plug" d={`M${X(at)} 52V108`} />
             <text className="fm-n" x={mid} y={124} textAnchor="middle">{`Plug pulled at ${fmt(at, 1)} seconds`}</text>
