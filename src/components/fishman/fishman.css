@@ -64,7 +64,7 @@
 @media (prefers-reduced-motion: no-preference) { .fp-in .fm-lake { animation: fp-up .3s var(--out); } } @keyframes fp-up { from { transform: translateY(40px); opacity: 0; } }
 
 /* listings: on a phone each line wraps under itself, so its note is never off the edge */
-.code code > span { display: block; } @media (max-width: 760px) { .ar-body .code { white-space: pre-wrap; } .code code > span { padding-left: calc((var(--in) + 4) * 1ch); text-indent: calc((var(--in) + 4) * -1ch); } }
+.code code > span { display: block; } @media (max-width: 760px) { .ar-body .code { white-space: pre-wrap; overflow-wrap: anywhere; } .code code > span { padding-left: calc((var(--in) + 4) * 1ch); text-indent: calc((var(--in) + 4) * -1ch); } .code i { display: inline-block; padding-left: 2ch; text-indent: -2ch; } }
 
 /* the pictures on the two articles' cards: each part ends where it began */
 .fm-slosh { animation: fm-slosh 3.2s ease-in-out infinite; } @keyframes fm-slosh { 50% { transform: translateX(33px); } }
