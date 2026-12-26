@@ -9,6 +9,17 @@
   { "where": "back", "passes": 0.1, "tries": 13.2, "caught": 2 }
  ],
  "sends": { "paid": 61, "unpaid": 26 },
+ "sits": {
+  "matches": 240,
+  "usual": 2,
+  "fans": [
+   { "cheers": 0, "won": 92, "drawn": 25, "lost": 123 },
+   { "cheers": 1, "won": 61, "drawn": 29, "lost": 150 },
+   { "cheers": 2, "won": 26, "drawn": 23, "lost": 191 },
+   { "cheers": 3, "won": 9, "drawn": 10, "lost": 221 },
+   { "cheers": 4, "won": 2, "drawn": 5, "lost": 233 }
+  ]
+ },
  "crowd": { "middle": 26, "most": 61 },
  "beat": { "bootSunday": 93, "packSunday": 100, "packBoot": 72 },
  "usual": 45,

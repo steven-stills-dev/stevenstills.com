@@ -6,7 +6,7 @@ export const HZ: 30;
 export type Team = 0 | 1;
 export type DefenderId = "bag" | "tackler" | "punter" | "kicker";
 export type RunnerId = "winger" | "forward" | "flyhalf" | "number8";
-export const RULES: { half: number; payday: number; income: number; perPod: number; stand: number; most: number; push: number };
+export const RULES: { cheers: number; sendGap: number; half: number; payday: number; income: number; perPod: number; stand: number; most: number; push: number };
 export const DEFENDERS: Record<DefenderId, { name: string; cost: number; reach: number }>;
 export const RUNNERS: Record<RunnerId, { name: string; cost: number; speed: number; stamina: number }>;
 

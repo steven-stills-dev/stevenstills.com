@@ -20,9 +20,12 @@ type Change = [file: string, from: string | RegExp, to: string];
 const SAME_ORDER: Change = ["pitch.ts", /let best = c, rank = -1;[\s\S]*?return best;/, "const x = col(c), y = row(c);\n  for (const n of [y ? c - COLS : -1, x < COLS - 1 ? c + 1 : -1, y < ROWS - 1 ? c + COLS : -1, x ? c - 1 : -1]) if (n >= 0 && steps[n] >= 0 && steps[n] === steps[c] - 1) return n;\n  return c;"];
 const ball = (at: number): Change => ["match.ts", "ball: runners[1].id", `ball: runners[${at}].id`];
 const price = (cheers: number): Change => ["data.ts", /(tackler: \{.*?cost: )\d+/, `$1${cheers}`];
-const NOBODY_PAYS: Change = ["data.ts", /perPod: \d+/, "perPod: 0"];
+/** What each fan adds to a payment. */
+const fan = (cheers: number): Change => ["data.ts", /perPod: \d+/, `perPod: ${cheers}`];
+/** What a fan could pay, with the game's own number among them, and the coaches who test it: the two on a full crowd's cheers. */
+const FANS = [0, 1, 2, 3, 4], FULL = ["boot", "pack"];
 
-interface Job { dir: string; home: string; away: string; seed: number; mirrored?: boolean }
+interface Job { dir: string; home: string; away: string; seed: number; mirrored?: boolean; sits?: boolean }
 interface Seen { points: [number, number]; seconds: number; tries: number; sends: number; pods: number; passes: number; first: number[]; crowd: number[] }
 
 if (isMainThread) await main();
@@ -31,7 +34,7 @@ else {
   for (const j of jobs) {
     const { play } = await import(pathToFileURL(`${j.dir}/tools/play.ts`).href), { COACHES } = await import(pathToFileURL(`${j.dir}/src/rules/data.ts`).href);
     const crowd: number[] = [], first = [0, 0, 0], places = new Map<number, number>(), caught = new Set<number>();
-    const r = play(COACHES[j.home], COACHES[j.away], j.seed, j.mirrored, (m: any, ev: any[]) => {
+    const r = play(j.sits ? { ...COACHES[j.home], nerve: 0 } : COACHES[j.home], COACHES[j.away], j.seed, j.mirrored, (m: any, ev: any[]) => {
       if (m.phase === "play" && m.tick % 30 === 0) crowd.push(m.defenders.filter((d: any) => d.kind !== "bag").length + m.pods.reduce((n: number, p: any) => n + p.runners.length, 0));
       // which of the three is the first to be held or brought down
       for (const e of ev) if ((e.type === "grab" || e.type === "tackle") && places.has(e.id) && !caught.has(e.pod)) { caught.add(e.pod); first[places.get(e.id)!]++; }
@@ -95,10 +98,14 @@ async function main() {
     return dir;
   };
   const matches = (dir: string, mirrored = false): Job[] => PAIRS.flatMap(([home, away]) => Array.from({ length: n }, (_, s) => ({ dir, home, away, seed: s + 1, mirrored })));
-  const real = variant("real"), same = variant("same-order", SAME_ORDER), { DEFENDERS } = await import(pathToFileURL(`${real}/src/rules/data.ts`).href), usual: number = DEFENDERS.tackler.cost;
+  const real = variant("real"), same = variant("same-order", SAME_ORDER), { DEFENDERS, RULES } = await import(pathToFileURL(`${real}/src/rules/data.ts`).href), usual: number = DEFENDERS.tackler.cost;
+  // the home coach never sends a pod it has to pay for, and starts at each end in turn
+  const sits = (dir: string): Job[] => FULL.flatMap((home) => FULL.flatMap((away) => Array.from({ length: n }, (_, s) => ({ dir, home, away, seed: s + 1, mirrored: s % 2 === 1, sits: true }))));
+  const unpaid = variant("unpaid", fan(0));
   const jobs = {
     real: matches(real), swapped: matches(real, true), same: matches(same), sameSwapped: matches(same, true),
-    front: matches(variant("front", ball(0))), back: matches(variant("back", ball(2))), unpaid: matches(variant("unpaid", NOBODY_PAYS)),
+    front: matches(variant("front", ball(0))), back: matches(variant("back", ball(2))), unpaid: matches(unpaid),
+    ...Object.fromEntries(FANS.map((c) => [`sits${c}`, sits(c === RULES.perPod ? real : c ? variant(`fan${c}`, fan(c)) : unpaid)])),
     ...Object.fromEntries(PRICES.map((c) => [`price${c}`, c === usual ? [] : matches(variant(`price${c}`, price(c)))])),
   } as Record<string, Job[]>;
   const all = Object.values(jobs).flat(), of = availableParallelism();
@@ -129,6 +136,7 @@ async function main() {
     luck: { matches: level.length, home: level.filter((s) => s.points[0] > s.points[1]).length, away: level.filter((s) => s.points[0] < s.points[1]).length },
     ball: ([["front", "front"], ["middle", "real"], ["back", "back"]] as const).map(([where, id], k) => ({ where, passes: near(mean(seen[id], (s) => s.passes) / mean(seen[id], (s) => s.pods), 2), tries: near((100 * mean(seen[id], (s) => s.tries)) / mean(seen[id], (s) => s.pods)), caught: near((100 * first[k]) / caught, 0) })),
     sends: { paid: near(mean(seen.real, (s) => s.sends), 0), unpaid: near(mean(seen.unpaid, (s) => s.sends), 0) },
+    sits: { matches: jobs.sits0.length, usual: RULES.perPod, fans: FANS.map((c) => { const l = seen[`sits${c}`], won = l.filter((s) => s.points[0] > s.points[1]).length, lost = l.filter((s) => s.points[0] < s.points[1]).length; return { cheers: c, won, drawn: l.length - won - lost, lost }; }) },
     crowd: { middle: crowd[Math.floor(crowd.length / 2)], most: crowd[crowd.length - 1] },
     beat: { bootSunday: won("sunday", "boot", 1), packSunday: won("sunday", "pack", 1), packBoot: won("boot", "pack", 1) },
     usual, price: PRICES.map((c) => { const l = seen[c === usual ? "real" : `price${c}`], counts = Array<number>(Math.max(...l.map((s) => s.tries)) + 1).fill(0); for (const s of l) counts[s.tries]++; return { cheers: c, tries: near(mean(l, (s) => s.tries)), counts }; }),
@@ -137,5 +145,7 @@ async function main() {
   writeFileSync(`${site}src/articles/double-ended-tower-defence/data.json`, JSON.stringify(data, null, 1).replace(/([[{])\s+([^[\]{}]+?)\s+([\]}])/g, (_, a: string, l: string, b: string) => `${a} ${l.replace(/\s*\n\s*/g, " ")} ${b}`) + "\n");
   console.log(JSON.stringify({ ...data, moment: moment.tick }));
   // the article says these in words
+  const sat = data.sits.fans.map((f) => f.won / data.sits.matches);
+  if (sat[0] < 0.3 || sat[2] < 0.05 || sat[2] > 0.2 || sat[4] > 0.05) console.log("REWRITE 'Rewarding attack over defence': how often a team that never attacks wins has moved");
   if (data.swap.game !== data.matches || data.swap.sameOrder || data.beat.packSunday !== 100) console.log("REWRITE the swap test under 'Making both ends fair', or the article's last line");
 }

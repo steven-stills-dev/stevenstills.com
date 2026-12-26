@@ -16,14 +16,10 @@
 .sc-two { display: flex; justify-content: space-between; margin: 10px auto 0; font-size: .9375rem; } .sc-two b { font-weight: 600; }
 
 /* what the crowd pays */
-.sc-pay { display: grid; grid-template-columns: repeat(2, minmax(0, 391px)); justify-content: center; gap: 14px 40px; margin-top: 18px; font-size: .8125rem; color: var(--mute); }
-.sc-pay p { margin-bottom: 6px; }
-.sc-paid { display: grid; grid-template-columns: repeat(12, minmax(0, 28px)); gap: 5px; }
-.sc-paid i, .sc-paykey i { display: block; aspect-ratio: 1; border: 1.5px solid #6F7974; border-radius: 2px; transition: background-color .15s var(--out); }
-.sc-paid .back, .sc-paykey.sq-key .back { background: #4D5854; border-color: var(--ink); } .sc-paid .gain, .sc-paykey.sq-key .gain { background: var(--or-2); border-color: var(--ink); } .sc-paykey.sq-key i:not([class]) { border-color: #6F7974; background: none; }
-.sc-out { margin: 12px 0 0; text-align: center; font-size: .9375rem; line-height: 1.45; } .sc-out b { display: block; font-size: 2rem; line-height: 1.15; letter-spacing: -.03em; font-weight: 600; font-variant-numeric: tabular-nums; }
-.sq-key.sc-paykey { margin: 16px 0 12px; font-size: .875rem; color: var(--ink); } .sq-key.sc-paykey i { width: 16px; height: 16px; background-image: none; }
-@media (max-width: 760px) { .sq-acts.sc-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(5rem, 30%), 1fr)); width: 100%; max-width: 358px; margin-inline: auto; } .sq-acts.sc-steps .chip { justify-content: center; padding: 8px 6px; } .sc-pay { grid-template-columns: minmax(0, 1fr); } .sc-paid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; } }
+.sc-pay { display: grid; gap: 18px; margin: 18px 0 8px; }
+.sc-pay p { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: .9375rem; } .sc-pay b { margin-left: auto; font-size: 1.5rem; line-height: 1; letter-spacing: -.02em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sc-pay i { display: block; box-sizing: border-box; height: 34px; min-width: 2px; background: #4D5854; border: 1.5px solid var(--ink); border-radius: 2px; } .sc-pay .gain { background: var(--or-2); }
+@media (max-width: 760px) { .sq-acts.sc-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(5rem, 30%), 1fr)); width: 100%; max-width: 358px; margin-inline: auto; } .sq-acts.sc-steps .chip { justify-content: center; padding: 8px 6px; } }
 
 /* the two lists */
 .sc-pairs { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.35; }

@@ -1,5 +1,6 @@
 import { Article, Fn, Footnotes, Section, Wide } from "../../components/Article";
 import Code from "../../components/Code";
+import { RULES } from "../../components/scrum/game.js";
 import { fmt } from "../../lib/format";
 import { Coach } from "./Coach";
 import countSteps from "./countSteps.js?raw";
@@ -7,7 +8,7 @@ import data from "./data.json";
 import { Moment } from "./Moment";
 import nextStep from "./nextStep.js?raw";
 import { Pairs } from "./Pairs";
-import { Pay } from "./Pay";
+import { Fans, LEVEL, Pay } from "./Pay";
 import { Price } from "./Price";
 import quietRow from "./quietRow.js?raw";
 import { Ends, Ground, Maps, Sealed, Steps } from "./Routes";
@@ -15,7 +16,7 @@ import { Ball, Meet } from "./Runs";
 import { Attack, Defence } from "./Units";
 
 const ext = { target: "_blank", rel: "noopener" };
-const { matches, ball, sends, price } = data, tries = (cheers: number) => fmt(price.find((p) => p.cheers === cheers)!.tries, 0);
+const { matches, ball, sends, sits, price } = data, won = (cheers: number) => fmt((100 * sits.fans[cheers].won) / sits.matches, 0), tries = (cheers: number) => fmt(price.find((p) => p.cheers === cheers)!.tries, 0);
 
 export default function DoubleEnded() {
   return (
@@ -59,15 +60,11 @@ export default function DoubleEnded() {
       <Wide><Ball /></Wide>
       <p>For a while the front runner carried it, which makes about {fmt(ball[0].passes, 1)} passes a pod. With the back runner carrying there's one pass every ten pods. I settled on the middle one, at about {fmt(ball[1].passes, 1)}, so a tackle can go either way.</p>
 
-      <Section title="Paying for attack and defence" />
-      <p>A tower defence pays you for stopping enemies, but a crowd turns up to see its team attack, so I made the money follow the attack. The crowd gives each team 10 cheers every five seconds. Each of your first ten pods brings a fan who adds two more to every payment after that, so attacking early pays for defending later.</p>
-      <Wide><Pay /></Wide>
-
       <Section title="Writing a computer coach" />
       <p>By now there was a game to play and nobody to play it against, so I wrote a computer coach that makes the same moves you can. Before it attacks, it counts how many of your defenders could reach a runner starting in each of the pitch's 12 rows. It picks at random from the rows with the fewest or one more, so nobody can guess, then gives the game away by showing you the route two seconds early. Tap a square below to move your tacklers, then let it attack.</p>
       <Wide><Coach /></Wide>
       <Code src={quietRow} label="Code that picks one of the quietest rows" />
-      <p>Sunday League, the easy coach, runs the same code on 55% of the cheers, thinking every 2.6 seconds instead of every 0.6 and making 60% of its choices at random. Two coaches playing each other send about {sends.paid} pods a match between them. When I stopped the fans paying, that fell to {sends.unpaid}.</p>
+      <p>Sunday League, the easy coach, runs the same code on 55% of the cheers, thinking every 2.6 seconds instead of every 0.6 and making 60% of its choices at random.</p>
 
       <Section title="Showing attack and defence on one screen" />
       <p>In most tower defences whatever's moving is an enemy, but here both teams do both jobs, so with {data.crowd.middle} players on the pitch at a typical moment you have to tell at a glance whose side someone is on and how tired they are. I put white stripes on the away team for anyone who can't tell the colours apart, then made runners out of glass with their stamina as the liquid inside.</p>
@@ -84,6 +81,14 @@ export default function DoubleEnded() {
       <Code src={nextStep} label="Code that picks a runner's next square" />
       <p>To test it, I had the computer play itself {matches} times, then replay every match with the ends swapped.<Fn n={4} /> With one order for both teams, none of the replays matched the original to the second. With forwards first, all {matches} did.</p>
 
+      <Section title="Rewarding attack over defence" />
+      <p>Tacklers and runners are paid for out of the same cheers, so every tackler you build is a pod you can't send. A tower defence pays you for stopping enemies, which here would have both teams sat behind their tacklers waiting for the other to try something. I wanted going forward to be the better plan, so I made the money follow the attack, the way a crowd gets behind a team that's having a go.</p>
+      <p>Each team starts with {RULES.cheers} cheers and the crowd gives it {RULES.income} more every five seconds. Each of your first ten pods also brings a fan, who adds two cheers to every payment for the rest of the match. In the picture below, one team spends everything it starts with on ten pods of wingers while the other never attacks. For the first {LEVEL} seconds the attackers have less to spend on defenders than the team they're running at. After that they have more. By full time it's over twice as much.</p>
+      <Wide><Pay /></Wide>
+      <p>That left how much a fan should pay, because too little gives you no reason to leave your own half and too much gives you no reason to defend it. I had the computer play a team that never attacks against one that does, {sits.matches} times for each amount.<Fn n={5} /> Sitting back can still win, because a team that takes the ball off its opponents often gets three free wingers to run it back.</p>
+      <Wide><Fans /></Wide>
+      <p>When fans paid nothing, the team that sat back won {won(0)}% of its matches, so there wasn't much wrong with never attacking. At four cheers a fan it won {won(4)}%. I've left it at two, where it wins {won(2)}%: attacking is clearly the better plan, though a stubborn defence can still steal one. It gets the crowd a livelier match too, with about {sends.paid} pods between two computer coaches instead of {sends.unpaid}.</p>
+
       <Section title="Balancing the number of tries" />
       <p>I balanced the numbers last, starting from a set that had two computer coaches scoring between 18 and 48 tries a match, depending on who was playing. I made tacklers hold on for longer and gave every runner less stamina. With nothing to draw, a match takes my laptop about a tenth of a second, so I can change one price, play {matches} matches and count the tries.</p>
       <Wide><Price /></Wide>
@@ -98,6 +103,7 @@ export default function DoubleEnded() {
         <>World Rugby, <a href="https://passport.world.rugby/laws-of-the-game/laws-by-number/1-the-ground/" {...ext}>Law 1, The ground</a>. The 20 columns between the try lines make 100 metres, the most the law allows. The 12 rows make 60, narrower than the 68 the law asks for.</>,
         <>The map of numbers is called a distance field. The directions runners read off it are a flow field. Red Blob Games teaches the search and both fields, with pictures to play with, in <a href="https://www.redblobgames.com/pathfinding/tower-defense/" {...ext}>Flow Field Pathfinding for Tower Defense</a>.</>,
         <>My own simulation with SCRUM's rules. Three computer coaches make six pairings, counting each against itself. Every pairing plays {data.pair} matches. Each change is tested on the same {matches} matches. When the ends swap, each coach takes its own random numbers along, or a fair game would fail the test.</>,
+        <>The Boot and The Pack, the two coaches paid in full, each play both, {data.pair} matches a pairing. The team that never attacks builds as usual, never pays for a pod and swaps ends every match.</>,
       ]} />
     </Article>
   );
