@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { fmt } from "../../lib/format";
 import { useSize } from "../../lib/useSize";
 import { useSeen } from "../Liquid";
@@ -103,13 +103,13 @@ interface Spot { x: number; y: number; p: number; name: string; i: number; tone?
 
 /**
  * Draw the panels over one x axis. `near` picks what a pointer or the arrow keys read: every series at the nearest x, or the one nearest marker.
- * `foot` names the sample. The first panel is the main one; give the others a `share` of its height.
+ * `foot` names the sample. `onPick` hears which x is pressed, or passed over with a finger or button held down. The first panel is the main one; give the others a `share` of its height.
  */
-export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot, tip, alt, legend = true }: {
-  x: Axis; panels: QPanel[]; h?: number; near?: "x" | "point"; shade?: [from: number, to: number][]; foot?: string; tip?: (x: number, series: string, i: number) => string; alt: string; legend?: boolean;
+export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot, tip, alt, legend = true, onPick }: {
+  x: Axis; panels: QPanel[]; h?: number; near?: "x" | "point"; shade?: [from: number, to: number][]; foot?: string; tip?: (x: number, series: string, i: number) => string; alt: string; legend?: boolean; onPick?: (x: number) => void;
 }) {
   const [ref, { w }] = useSize<HTMLDivElement>(), seen = useSeen<HTMLElement>();
-  const [picked, setHi] = useState<Spot | null>(null), id = useId();
+  const [picked, setHi] = useState<Spot | null>(null), id = useId(), press = useRef<{ x: number; y: number; along: boolean } | null>(null);
   const small = w < 520, tagged = panels.some((p) => p.series?.some((s) => s.tag));
   const digits = Math.max(...panels.flatMap((p) => ticksOf(p.y).map((q) => q[1].length)));
   const L = small && digits < 5 ? (digits > 2 ? 50 : 46) : 58, R = tagged ? 50 : 18, T = 8, B = 44, GAP = 16;
@@ -134,6 +134,12 @@ export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot
       if (d < bd) { bd = d; best = near === "x" ? { ...s, p: Math.max(0, boxes.filter((o) => o.top <= my).length - 1) } : s; }
     }
     setHi(best);
+    if (e.type === "pointerdown") press.current = { x: e.clientX, y: e.clientY, along: e.pointerType === "mouse" };
+    else if (!e.buttons) press.current = null;
+    const p = press.current;
+    if (!p || e.type === "pointerdown") return;
+    p.along ||= Math.abs(e.clientX - p.x) > Math.max(8, Math.abs(e.clientY - p.y));   // a finger going up or down is scrolling the page
+    if (best && p.along) onPick?.(best.x);
   };
   const step = (e: KeyboardEvent<SVGSVGElement>) => {
     const all = spotsIn().sort((a, b) => a.x - b.x).filter((s, i, a) => near === "point" || !i || s.x !== a[i - 1].x);
@@ -219,7 +225,7 @@ export default function Quant({ x, panels, h = 420, near = "x", shade = [], foot
       )}
       <div ref={ref} className="qt-plot" style={{ height: h }}>
         {w > 0 && (
-          <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} onPointerMove={read} onPointerDown={read} onPointerLeave={(e) => { if (e.pointerType !== "touch") setHi(null); }} onPointerCancel={() => setHi(null)}
+          <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} onPointerMove={read} onPointerDown={read} onPointerLeave={(e) => { if (e.pointerType !== "touch") setHi(null); }} onPointerCancel={() => setHi(null)} onClick={() => { if (hi) onPick?.(hi.x); }} style={onPick && { cursor: "pointer" }}
             tabIndex={0} role="slider" aria-label={`Chart values, ${x.title}`} aria-valuemin={x.min} aria-valuemax={x.max} aria-valuenow={hi?.x ?? x.min} aria-valuetext={head ? `${head}: ${rows.map((r) => `${r.name} ${r.value}`).join(", ")}` : "The arrow keys read each one"} onKeyDown={step} onBlur={() => setHi(null)}>
             {panels.map((p, k) => {
               const { top, height, foot: base } = boxes[k], Y = Ys[k], yt = ticksOf(p.y), yf = p.y.minor ? stepped(p.y.min, p.y.max, p.y.step / p.y.minor) : [], right = w - R;

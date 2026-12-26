@@ -29,7 +29,7 @@ export default function Squad() {
         </div>
       </section>
 
-      <div className="panel dark sq-pic" data-pour><Fight /></div>
+      <a className="panel dark sq-pic" data-pour href={DEMO} target="_blank" rel="noopener" tabIndex={-1} aria-hidden="true"><Fight /></a>
 
       <article className="panel ar-body" data-pour>
         <Section title="What SQUAD is" />
@@ -41,11 +41,11 @@ export default function Squad() {
         <Wide><Practice /></Wide>
 
         <Section title="How the three sizes of unit compare" />
-        <p>Units come in three sizes: a basic takes up one space, an elite two and a mega four. An elite needs two basics of its own shape behind it before it will attack and a mega needs four. Three basic squares do {ARMY.basic[1][1]} points of damage after three turns, while one mega does {ARMY.mega[1][1]} after five, enough to finish a duel twice over. Move the slider to watch each size fill up and fire.</p>
+        <p>Units come in three sizes: a basic takes up one space, an elite two and a mega four. An elite needs two basics of its own shape behind it before it will attack and a mega needs four. Three basic squares do {ARMY.basic[1][1]} points of damage after three turns, while one mega does {ARMY.mega[1][1]} after five, enough to finish a duel twice over. Press End turn below to watch each size fill up and fire.</p>
         <Wide><Sizes /></Wide>
 
         <Section title="Which enemies you fight" />
-        <p>There are six fights: a tutorial, a duel, three bosses (one big enemy each) and the Demon King's army. You fight the Giant with one army, the Colossus and the Hydra with two and the Demon King with four. A friend can play one of the extra armies and the computer plays the rest. Pick any fight below to see who's in it.</p>
+        <p>There are six fights: a tutorial, a duel, three bosses (one big enemy each) and the Demon King's army. You fight the Giant with one army, the Colossus and the Hydra with two and the Demon King with four. A friend can play one of the extra armies and the computer plays the rest. Pick any fight below to see who's in it, then press the picture to play it.</p>
         <Wide><Foes /></Wide>
 
         <Section title="How I made SQUAD" />

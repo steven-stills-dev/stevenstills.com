@@ -29,7 +29,7 @@ export default function Themes() {
     });
   };
   const board = (bits: Bit[][], foe: boolean, x: number, y: number) => <g transform={`translate(${x} ${y})`}><Squares w={wide ? DEEP : ROWS} h={wide ? ROWS : DEEP} c={c} look={look} foe={foe} />{side(bits, foe)}</g>;
-  const mine = tube + 14, theirs = mine + DEEP * c + gap;
+  const mine = tube + 14, theirs = mine + DEEP * c + gap, play = { href: `https://squad.stevenstills.com/#duel+${LOOKS[on].id}`, target: "_blank", rel: "noopener" };
   return (
     <Box title="Keeping one colour strongest">
       <div className="sq-acts mid top">
@@ -37,7 +37,7 @@ export default function Themes() {
       </div>
       <div ref={box}>
         {w > 0 && (
-          <svg className="sq-svg sq-scene2" width={W + 2 * pad} height={H + 2 * pad} role="img" aria-label={`A fight in the ${LOOKS[on].name} theme${green ? ", as someone with red-green colour blindness sees it" : ""}`}>
+          <a className="sq-press" {...play} tabIndex={-1}><svg className="sq-svg sq-scene2" width={W + 2 * pad} height={H + 2 * pad} role="img" aria-label={`A fight in the ${LOOKS[on].name} theme${green ? ", as someone with red-green colour blindness sees it" : ""}`}>
             <rect width={W + 2 * pad} height={H + 2 * pad} rx={6} fill={look.page} stroke={look.line} strokeWidth={1.5} />
             <g transform={`translate(${pad} ${pad})`}>
               {wide ? <>
@@ -49,12 +49,12 @@ export default function Themes() {
                 {board(THEIRS, true, 0, mine)}{board(MINE, false, 0, theirs)}
               </>}
             </g>
-          </svg>
+          </svg></a>
         )}
       </div>
       <div className="sq-acts mid">
         <button type="button" className={green ? "chip on" : "chip"} aria-pressed={green} onClick={() => setGreen(!green)}>Show with red-green colour blindness</button>
-        <a className="chip" style={{ minWidth: 126, justifyContent: "center" }} href={`https://squad.stevenstills.com/#duel+${LOOKS[on].id}`} target="_blank" rel="noopener">Play SQUAD in {LOOKS[on].name}</a>
+        <a className="chip" style={{ minWidth: 126, justifyContent: "center" }} {...play}>Play SQUAD in {LOOKS[on].name}</a>
       </div>
     </Box>
   );

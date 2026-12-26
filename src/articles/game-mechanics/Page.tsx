@@ -19,11 +19,11 @@ export default function GameMechanics() {
       <p>In case you haven't played it: three of the same shape one behind the other start an attack and three side by side build a wall. You lose when your health runs out.</p>
 
       <Section title="How to communicate complex mechanics" />
-      <p>SQUAD had too much text on the screen, too much info not needed. This is a game, not a book. As a programmer I see every unit's health, damage and turns to fire, nearly 200 numbers in a duel and nearly 900 in the last fight. I only give the player numbers on an attack: how strong it is so far and how many turns are left. That leaves about 40 of them in a typical turn of the last fight. Press Start below, then tap the column that will hit you first.</p>
+      <p>SQUAD had too much text on the screen, too much info not needed. This is a game, not a book. As a programmer I see every unit's health, damage and turns to fire, nearly 200 numbers in a duel and nearly 900 in the last fight. I only give the player numbers on an attack: how strong it is so far and how many turns are left. That leaves about 40 of them in a typical turn of the last fight. Press Start below, then pick the column that will hit you first.</p>
       <Wide><Find /></Wide>
 
       <Section title="How to scale threat" />
-      <p>By threat I mean how likely a fight is to beat you. An early version of the last fight reused the numbers from two-army fights, so a computer playing your side lost all 40 tests. Now I have a hard and fast rule: each of your armies has {data.health} points of health while a boss has 100 for every army it faces, because I wanted boss fights to last twice as long as duels. I ran each fight {fmt(data.fights)} times<Fn n={1} /> to check that every one is harder than the last.</p>
+      <p>By threat I mean how likely a fight is to beat you. An early version of the last fight reused the numbers from two-army fights, so a computer playing your side lost all 40 tests. Now I have a hard and fast rule: each of your armies has {data.health} points of health while a boss has 100 for every army it faces, because I wanted boss fights to last twice as long as duels. I ran each fight {fmt(data.fights)} times<Fn n={1} /> to check that every one is harder than the last. You can play any of them by pressing its picture.</p>
       <Wide><Fights /></Wide>
       <p>I gave the Giant, the first boss, a five-turn countdown before a boulder that would knock you out twice over. With only one turn of warning your side would lose {data.warnings[0]}% of those fights instead of {lands}%, because boulders would land more than twice as often.</p>
       <Wide><Notice /></Wide>
@@ -37,11 +37,11 @@ export default function GameMechanics() {
       <Section title="How to script a boss fight" />
       <p>Bosses break the normal rules of the board, so I kept them fair another way: never more than four moves each, with every strike shown to you before it lands. The Giant picks each move at random, though it only goes for your walls when one stands in front of it.</p>
       <Wide><Giant /></Wide>
-      <p>I built the Hydra for two armies, with its own version of all four moves. Each of the two heads that grow back has just over half the health of the one you cut off, so every cut leaves you more to get through, until there are eight.</p>
+      <p>I built the Hydra for two armies, with its own version of all four moves. Each of the two heads that grow back has just over half the health of the one you cut off, so every cut leaves you more to get through, until there are eight. Press a head below to cut it off and watch its health run into the next two.</p>
       <Wide><Hydra /></Wide>
 
       <Section title="How to animate a hit" />
-      <p>When an attack crosses to the other board, it's important to give the animation weight for the game to feel grounded. Mine gets all of its weight from one number, the damage, which sets how long it freezes, how hard it shoves and how much it shakes and splashes. Small hits barely shake the screen, because the last fight has about eight a turn and shaking can make people feel sick.<Fn n={2} /> Change the damage below, then add each effect in order.</p>
+      <p>When an attack crosses to the other board, it's important to give the animation weight for the game to feel grounded. Mine gets all of its weight from one number, the damage, which sets how long it freezes, how hard it shoves and how much it shakes and splashes. Small hits barely shake the screen, because the last fight has about eight a turn and shaking can make people feel sick.<Fn n={2} /> Change the damage below, add each effect in order and press the scene to play it again.</p>
       <Wide><Hit /></Wide>
 
       <Section title="How to choose colours" />
@@ -51,7 +51,7 @@ export default function GameMechanics() {
       <Section title="How to cater for colour blindness" />
       <p>In my first version only colour told the units apart, so the blue and indigo ones looked nearly the same to someone with red-green colour blindness, which about 8% of men of European descent have.<Fn n={4} /> I moved the colours further apart and gave each a small mark. On a phone in the last fight that mark would be about 5 pixels wide, while the shape each kind has now gets the full 16.</p>
       <Wide><Since /></Wide>
-      <p>Microsoft's Xbox guidelines say not to rely on colour alone,<Fn n={5} /> so in SQUAD an attack changes shape as well as colour.<Fn n={6} /></p>
+      <p>Microsoft's Xbox guidelines say not to rely on colour alone,<Fn n={5} /> so in SQUAD an attack changes shape as well as colour.<Fn n={6} /> Press any column below to move the attack there.</p>
       <Wide><Warning /></Wide>
       <p>To check any game, take a screenshot of its busiest moment, turn it grey and see if you can still tell what's about to hit you.</p>
 
