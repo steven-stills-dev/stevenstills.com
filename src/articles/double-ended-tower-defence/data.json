@@ -1,56 +1,56 @@
 {
  "matches": 360,
  "pair": 60,
- "swap": { "game": 360, "sameOrder": 3 },
+ "swap": { "game": 360, "sameOrder": 1 },
  "ball": [
-  { "where": "front", "passes": 1.56, "tries": 2.79 },
-  { "where": "middle", "passes": 1.09, "tries": 2.32 },
-  { "where": "back", "passes": 0.65, "tries": 1.94 }
+  { "where": "front", "passes": 1.58, "tries": 2.49 },
+  { "where": "middle", "passes": 1.17, "tries": 2.05 },
+  { "where": "back", "passes": 0.8, "tries": 1.72 }
  ],
  "dice": { "three": 1.89, "one": 0.83 },
- "kicks": 79,
- "stars": 1,
+ "kicks": 82,
+ "stars": 1.6,
  "sits": {
   "matches": 240,
   "limits": [
-   { "most": 4, "tries": 27.7, "won": 0 },
-   { "most": 6, "tries": 20.4, "won": 0 },
-   { "most": 8, "tries": 11.7, "won": 0 },
-   { "most": 10, "tries": 6.8, "won": 0 },
-   { "most": 12, "tries": 4, "won": 0 },
-   { "most": 0, "tries": 2.9, "won": 0 }
+   { "most": 4, "tries": 37.1, "won": 0 },
+   { "most": 6, "tries": 29, "won": 0 },
+   { "most": 8, "tries": 21, "won": 0 },
+   { "most": 10, "tries": 13.5, "won": 0 },
+   { "most": 12, "tries": 9.3, "won": 0 },
+   { "most": 0, "tries": 3.2, "won": 0 }
   ]
  },
- "crowd": { "middle": 27, "most": 50 },
- "beat": { "bootSunday": 60, "packSunday": 75, "packBoot": 48 },
+ "crowd": { "middle": 33, "most": 66 },
+ "beat": { "bootSunday": 83, "packSunday": 93, "packBoot": 63 },
  "usual": 100,
  "price": [
   {
    "cheers": 50,
-   "tries": 9.9,
-   "counts": [ 0, 0, 8, 20, 46, 36, 32, 23, 27, 16, 15, 11, 20, 11, 5, 17, 11, 15, 7, 7, 9, 10, 5, 0, 5, 0, 0, 2, 1, 1 ]
+   "tries": 13.2,
+   "counts": [ 0, 0, 0, 0, 13, 18, 28, 26, 30, 14, 19, 25, 18, 18, 9, 18, 13, 20, 10, 12, 9, 12, 12, 10, 3, 4, 7, 3, 4, 3, 0, 0, 1, 0, 0, 0, 1 ]
   },
   {
    "cheers": 100,
-   "tries": 12.7,
-   "counts": [ 0, 0, 0, 1, 2, 8, 11, 24, 25, 22, 38, 31, 35, 25, 27, 22, 22, 12, 10, 10, 8, 6, 5, 5, 1, 2, 2, 2, 4 ]
+   "tries": 14.4,
+   "counts": [ 0, 0, 0, 1, 1, 7, 8, 16, 27, 29, 33, 22, 23, 18, 21, 17, 13, 14, 13, 14, 14, 11, 16, 12, 7, 8, 6, 3, 4, 2 ]
   },
   {
    "cheers": 150,
-   "tries": 19.9,
-   "counts": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 2, 6, 8, 19, 20, 25, 22, 32, 31, 25, 39, 29, 29, 17, 18, 5, 10, 5, 8, 3, 1, 0, 0, 0, 0, 1 ]
+   "tries": 20.1,
+   "counts": [ 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 8, 5, 14, 16, 20, 16, 22, 27, 22, 15, 27, 17, 32, 16, 23, 14, 16, 11, 10, 5, 1, 5, 4, 4, 1, 1, 0, 2, 0, 2 ]
   },
   {
    "cheers": 200,
-   "tries": 27.5,
-   "counts": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 2, 2, 4, 6, 8, 15, 9, 15, 17, 26, 28, 27, 22, 24, 21, 28, 22, 18, 14, 13, 9, 7, 9, 3, 6, 1, 1, 0, 0, 0, 0, 1 ]
+   "tries": 24.8,
+   "counts": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 2, 2, 6, 6, 11, 4, 15, 12, 16, 17, 21, 23, 27, 26, 29, 21, 23, 24, 24, 12, 5, 11, 5, 5, 4, 1, 1, 2, 0, 1 ]
   }
  ],
  "moment": {
-  "tick": 4873,
+  "tick": 4919,
   "sides": [
-   { "row": 2, "psyche": 37 },
-   { "row": 4, "psyche": 35 }
+   { "row": 5, "psyche": 29 },
+   { "row": 1, "psyche": 79 }
   ],
   "defenders": [
    {
@@ -59,19 +59,7 @@
     "kind": "tackler",
     "cell": 17,
     "holds": 0,
-    "tackles": 2,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 2,
-    "team": 1,
-    "kind": "tackler",
-    "cell": 78,
-    "holds": 0,
-    "tackles": 1,
+    "tackles": 0,
     "cool": 0,
     "held": 0,
     "quiet": 0,
@@ -114,10 +102,46 @@
     "hopped": []
    },
    {
+    "id": 6,
+    "team": 0,
+    "kind": "cheerleader",
+    "cell": 81,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 7,
+    "team": 1,
+    "kind": "cheerleader",
+    "cell": 30,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
     "id": 8,
     "team": 0,
     "kind": "cheerleader",
     "cell": 50,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 9,
+    "team": 1,
+    "kind": "cheerleader",
+    "cell": 29,
     "holds": 0,
     "tackles": 0,
     "cool": 0,
@@ -140,10 +164,58 @@
    {
     "id": 11,
     "team": 1,
-    "kind": "tackler",
-    "cell": 58,
+    "kind": "cheerleader",
+    "cell": 59,
     "holds": 0,
-    "tackles": 2,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 12,
+    "team": 0,
+    "kind": "cheerleader",
+    "cell": 51,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 13,
+    "team": 1,
+    "kind": "tackler",
+    "cell": 57,
+    "holds": 0,
+    "tackles": 11,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 14,
+    "team": 0,
+    "kind": "cheerleader",
+    "cell": 82,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 15,
+    "team": 1,
+    "kind": "punter",
+    "cell": 27,
+    "holds": 0,
+    "tackles": 0,
     "cool": 0,
     "held": 0,
     "quiet": 0,
@@ -151,6 +223,42 @@
    },
    {
     "id": 16,
+    "team": 0,
+    "kind": "cheerleader",
+    "cell": 83,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 25,
+    "team": 1,
+    "kind": "tackler",
+    "cell": 25,
+    "holds": 0,
+    "tackles": 7,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 26,
+    "team": 0,
+    "kind": "tackler",
+    "cell": 69,
+    "holds": 0,
+    "tackles": 7,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 31,
     "team": 1,
     "kind": "punter",
     "cell": 92,
@@ -162,58 +270,34 @@
     "hopped": []
    },
    {
-    "id": 21,
+    "id": 32,
     "team": 0,
     "kind": "tackler",
-    "cell": 36,
+    "cell": 70,
     "holds": 0,
-    "tackles": 6,
+    "tackles": 7,
     "cool": 0,
     "held": 0,
     "quiet": 0,
     "hopped": []
    },
    {
-    "id": 23,
-    "team": 0,
-    "kind": "tackler",
-    "cell": 68,
-    "holds": 0,
-    "tackles": 4,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 41,
-    "team": 0,
-    "kind": "tackler",
-    "cell": 54,
-    "holds": 0,
-    "tackles": 3,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 44,
-    "team": 0,
-    "kind": "tackler",
-    "cell": 67,
-    "holds": 0,
-    "tackles": 4,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 66,
+    "id": 33,
     "team": 1,
     "kind": "tackler",
-    "cell": 90,
+    "cell": 91,
+    "holds": 0,
+    "tackles": 9,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 38,
+    "team": 0,
+    "kind": "cheerleader",
+    "cell": 65,
     "holds": 0,
     "tackles": 0,
     "cool": 0,
@@ -222,10 +306,10 @@
     "hopped": []
    },
    {
-    "id": 67,
-    "team": 0,
+    "id": 39,
+    "team": 1,
     "kind": "tackler",
-    "cell": 22,
+    "cell": 28,
     "holds": 0,
     "tackles": 2,
     "cool": 0,
@@ -234,34 +318,10 @@
     "hopped": []
    },
    {
-    "id": 72,
+    "id": 44,
     "team": 0,
-    "kind": "tackler",
-    "cell": 20,
-    "holds": 0,
-    "tackles": 1,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 77,
-    "team": 1,
-    "kind": "tackler",
-    "cell": 93,
-    "holds": 0,
-    "tackles": 1,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 106,
-    "team": 0,
-    "kind": "tackler",
-    "cell": 6,
+    "kind": "cheerleader",
+    "cell": 66,
     "holds": 0,
     "tackles": 0,
     "cool": 0,
@@ -270,9 +330,21 @@
     "hopped": []
    },
    {
-    "id": 107,
+    "id": 49,
     "team": 0,
     "kind": "tackler",
+    "cell": 86,
+    "holds": 0,
+    "tackles": 2,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 50,
+    "team": 0,
+    "kind": "punter",
     "cell": 35,
     "holds": 0,
     "tackles": 0,
@@ -282,10 +354,34 @@
     "hopped": []
    },
    {
-    "id": 112,
+    "id": 59,
     "team": 1,
     "kind": "tackler",
-    "cell": 45,
+    "cell": 44,
+    "holds": 0,
+    "tackles": 3,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 68,
+    "team": 0,
+    "kind": "tackler",
+    "cell": 37,
+    "holds": 0,
+    "tackles": 3,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 73,
+    "team": 1,
+    "kind": "tackler",
+    "cell": 26,
     "holds": 0,
     "tackles": 2,
     "cool": 0,
@@ -294,22 +390,10 @@
     "hopped": []
    },
    {
-    "id": 123,
-    "team": 0,
+    "id": 75,
+    "team": 1,
     "kind": "tackler",
-    "cell": 70,
-    "holds": 160,
-    "tackles": 4,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 124,
-    "team": 0,
-    "kind": "cheerleader",
-    "cell": 69,
+    "cell": 9,
     "holds": 0,
     "tackles": 0,
     "cool": 0,
@@ -318,10 +402,46 @@
     "hopped": []
    },
    {
-    "id": 139,
+    "id": 76,
+    "team": 0,
+    "kind": "tackler",
+    "cell": 22,
+    "holds": 0,
+    "tackles": 13,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 117,
     "team": 1,
-    "kind": "cheerleader",
+    "kind": "punter",
+    "cell": 62,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 120,
+    "team": 1,
+    "kind": "tackler",
     "cell": 94,
+    "holds": 0,
+    "tackles": 5,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 125,
+    "team": 0,
+    "kind": "punter",
+    "cell": 54,
     "holds": 0,
     "tackles": 0,
     "cool": 0,
@@ -332,10 +452,10 @@
    {
     "id": 140,
     "team": 1,
-    "kind": "tackler",
-    "cell": 27,
+    "kind": "punter",
+    "cell": 10,
     "holds": 0,
-    "tackles": 2,
+    "tackles": 0,
     "cool": 0,
     "held": 0,
     "quiet": 0,
@@ -343,23 +463,11 @@
    },
    {
     "id": 145,
-    "team": 1,
-    "kind": "cheerleader",
-    "cell": 91,
-    "holds": 0,
-    "tackles": 0,
-    "cool": 0,
-    "held": 0,
-    "quiet": 0,
-    "hopped": []
-   },
-   {
-    "id": 150,
-    "team": 1,
+    "team": 0,
     "kind": "tackler",
-    "cell": 25,
-    "holds": 156,
-    "tackles": 1,
+    "cell": 19,
+    "holds": 0,
+    "tackles": 5,
     "cool": 0,
     "held": 0,
     "quiet": 0,
@@ -367,11 +475,59 @@
    },
    {
     "id": 155,
-    "team": 1,
+    "team": 0,
+    "kind": "kicker",
+    "cell": 21,
+    "holds": 0,
+    "tackles": 7,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 196,
+    "team": 0,
     "kind": "tackler",
-    "cell": 14,
+    "cell": 3,
+    "holds": 0,
+    "tackles": 3,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 243,
+    "team": 1,
+    "kind": "cheerleader",
+    "cell": 45,
     "holds": 0,
     "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 244,
+    "team": 0,
+    "kind": "cheerleader",
+    "cell": 34,
+    "holds": 0,
+    "tackles": 0,
+    "cool": 0,
+    "held": 0,
+    "quiet": 0,
+    "hopped": []
+   },
+   {
+    "id": 249,
+    "team": 1,
+    "kind": "tackler",
+    "cell": 89,
+    "holds": 246,
+    "tackles": 1,
     "cool": 0,
     "held": 0,
     "quiet": 0,
@@ -380,42 +536,53 @@
   ],
   "pods": [
    {
-    "id": 159,
+    "id": 242,
+    "team": 0,
+    "kind": "breaker",
+    "star": false,
+    "wait": 0,
+    "met": [],
+    "runners": [
+     { "id": 240, "x": 13.66, "y": 4.5, "cell": 77, "next": 78, "lean": -1, "stamina": 72, "ball": false, "held": 0, "air": 0 },
+     { "id": 241, "x": 13.35, "y": 4.5, "cell": 76, "next": 77, "lean": -1, "stamina": 72, "ball": false, "held": 0, "air": 0 }
+    ]
+   },
+   {
+    "id": 248,
     "team": 0,
     "kind": "forward",
     "star": false,
     "wait": 0,
     "met": [],
     "runners": [
-     { "id": 156, "x": 8, "y": 1.5, "cell": 23, "next": 24, "lean": 1, "stamina": 66, "ball": false, "held": 150, "air": 0 },
-     { "id": 157, "x": 8.3, "y": 1.5, "cell": 23, "next": 24, "lean": 1, "stamina": 80, "ball": true, "held": 0, "air": 0 },
-     { "id": 158, "x": 7.8, "y": 1.5, "cell": 23, "next": 24, "lean": 1, "stamina": 80, "ball": false, "held": 0, "air": 0 }
+     { "id": 246, "x": 10.5, "y": 4.5, "cell": 74, "next": 74, "lean": -1, "stamina": 35, "ball": true, "held": 249, "air": 0 },
+     { "id": 247, "x": 12.05, "y": 4.5, "cell": 75, "next": 76, "lean": -1, "stamina": 42, "ball": true, "held": 0, "air": 0 }
     ]
    },
    {
-    "id": 163,
+    "id": 253,
     "team": 1,
     "kind": "breaker",
     "star": false,
     "wait": 0,
     "met": [],
     "runners": [
-     { "id": 160, "x": 7.97, "y": 4.5, "cell": 72, "next": 71, "lean": -1, "stamina": 115, "ball": false, "held": 123, "air": 0 },
-     { "id": 161, "x": 8.18, "y": 4.5, "cell": 72, "next": 71, "lean": -1, "stamina": 120, "ball": true, "held": 0, "air": 0 },
-     { "id": 162, "x": 8.65, "y": 4.5, "cell": 73, "next": 72, "lean": -1, "stamina": 120, "ball": false, "held": 0, "air": 0 }
+     { "id": 250, "x": 6.45, "y": 0.5, "cell": 6, "next": 5, "lean": 1, "stamina": 66, "ball": false, "held": 0, "air": 0 },
+     { "id": 251, "x": 5.81, "y": 0.5, "cell": 6, "next": 5, "lean": 1, "stamina": 90, "ball": true, "held": 0, "air": 0 },
+     { "id": 252, "x": 6.29, "y": 0.5, "cell": 6, "next": 5, "lean": 1, "stamina": 90, "ball": false, "held": 0, "air": 0 }
     ]
    },
    {
-    "id": 167,
-    "team": 1,
-    "kind": "winger",
+    "id": 257,
+    "team": 0,
+    "kind": "breaker",
     "star": false,
     "wait": 0,
     "met": [],
     "runners": [
-     { "id": 164, "x": 13.34, "y": 4.5, "cell": 77, "next": 76, "lean": -1, "stamina": 60, "ball": true, "held": 0, "air": 0 },
-     { "id": 165, "x": 13.78, "y": 3.5, "cell": 62, "next": 61, "lean": -1, "stamina": 60, "ball": false, "held": 0, "air": 0 },
-     { "id": 166, "x": 14.26, "y": 2.5, "cell": 46, "next": 45, "lean": 1, "stamina": 60, "ball": false, "held": 0, "air": 0 }
+     { "id": 254, "x": 2.82, "y": 3.5, "cell": 50, "next": 51, "lean": -1, "stamina": 120, "ball": true, "held": 0, "air": 0 },
+     { "id": 255, "x": 2.35, "y": 3.5, "cell": 49, "next": 50, "lean": -1, "stamina": 120, "ball": false, "held": 0, "air": 0 },
+     { "id": 256, "x": 1.87, "y": 3.5, "cell": 49, "next": 50, "lean": -1, "stamina": 120, "ball": false, "held": 0, "air": 0 }
     ]
    }
   ]

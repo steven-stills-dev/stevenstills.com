@@ -5,7 +5,7 @@ import { Piece } from "../../components/scrum/Pitch";
 
 const DOES: [DefenderId, string][] = [
   ["tackler", "Grabs a runner next to it and drains its stamina."],
-  ["cheerleader", "Wins 50 cheers every ten seconds and blocks nobody. Three at most."],
+  ["cheerleader", "Wins 50 cheers every ten seconds and blocks nobody."],
   ["punter", "Boots a runner next to it two squares back."],
   ["kicker", "Kicks a ball up to two squares, taking stamina from everyone near where it lands."],
 ];
