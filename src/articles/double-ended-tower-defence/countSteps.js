@@ -1,4 +1,4 @@
-const WIDE = 22, HIGH = 12;   // a square is row * WIDE + column
+const WIDE = 16, HIGH = 6;   // a square is row * WIDE + column
 
 const around = (square) => [
   square - WIDE,

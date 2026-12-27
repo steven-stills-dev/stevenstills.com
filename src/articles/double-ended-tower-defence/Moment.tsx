@@ -6,12 +6,12 @@ import { still } from "../../components/squad/Parts";
 import { useSize } from "../../lib/useSize";
 import data from "./data.json";
 
-const { moment } = data, bags = moment.defenders.filter((d) => d.kind === "bag").length, players = moment.defenders.length - bags + moment.pods.reduce((n, p) => n + p.runners.length, 0);
+const { moment } = data, players = moment.defenders.length + moment.pods.reduce((n, p) => n + p.runners.length, 0);
 const ADDS: [name: string, say: string][] = [
-  ["Colour", `This busy moment has ${players} players and ${bags} tackle bags. Red is the home team, and blue, with white stripes, is away.`],
-  ["Shape", "Defenders are solid, with arms to tackle, a boot to punt or a ball to kick. Runners are glass, with a shape for each kind."],
+  ["Colour", `This busy moment has ${players} players. Red is the home team, and blue, with white stripes, is away.`],
+  ["Shape", "Defenders are solid, with arms to tackle, pom-poms to cheer, a boot to punt or a ball to kick. Runners are glass, with a shape for each kind."],
   ["Stamina", "The liquid in a runner is the stamina it has left."],
-  ["Balls", "The white ovals are balls, and every pod has one."],
+  ["Balls", "The white ovals are balls, with the runners who are carrying them."],
   ["Routes", "Each team's next pod starts at the square with a ball on it. Red's takes the dashed line and blue's the dotted one."],
   ["Everything", "Red is the home team and blue, with white stripes, is away. Solid players defend, glass ones run, and the white ovals are balls."],
 ];
@@ -22,10 +22,10 @@ function scene(all: boolean): Match {
   m.tick = moment.tick;
   m.sides.forEach((s, t) => { s.row = moment.sides[t].row; });
   if (!all) return m;
-  m.sides.forEach((s, t) => { s.pods = moment.sides[t].pods; });
+  m.sides.forEach((s, t) => { s.psyche = moment.sides[t].psyche; });
   m.defenders = moment.defenders as Defender[];
   m.pods = moment.pods as Pod[];
-  for (const d of m.defenders) m.walls[d.team ? 0 : 1][d.cell] = 1;
+  for (const d of m.defenders) m.walls[d.team ? 0 : 1][d.cell] = d.kind === "cheerleader" ? 0 : 1;
   m.steps = [flow(m.walls[0], 0), flow(m.walls[1], 1)];
   return m;
 }
@@ -37,7 +37,7 @@ export function Moment() {
     const s = new Show(FULL, false, (o) => { o.way = (_, t) => (step.current > 3 ? route(FULL.steps[t], t, cell(start(t), FULL.sides[t].row)) : []); });
     s.over = (ctx, L) => {
       if (step.current > 4) return;
-      const { c } = L, size = c * 0.66;
+      const { c } = L, size = c * 0.58;
       // the fans' places stay out of it until the fans are in them
       for (const x of [-1.2, COLS + 0.1]) { const q = L.box(x, 0, 1.1, ROWS); ctx.clearRect(q.x, q.y, q.w, q.h); }
       const plain = (x: number, y: number, team: number) => {
@@ -51,17 +51,17 @@ export function Moment() {
         ctx.lineWidth = Math.max(1.5, c * 0.045);
         ctx.stroke();
       };
-      for (const d of FULL.defenders) { const p = L.at((d.cell % COLS) + 0.5, Math.floor(d.cell / COLS) + 0.5); if (step.current) drawDefender(ctx, d.kind, d.team, p.x, p.y, c, {}); else plain(p.x, p.y, d.team); }
+      for (const d of FULL.defenders) { const p = L.at((d.cell % COLS) + 0.5, Math.floor(d.cell / COLS) + 0.5); if (step.current) drawDefender(ctx, d.kind, d.team, p.x, p.y, c * 0.86, {}); else plain(p.x, p.y, d.team); }
       for (const p of FULL.pods) for (const r of p.runners) {
         const q = L.at(r.x, r.y), dx = Math.sign((r.next % COLS) - (r.cell % COLS)), dy = Math.sign(r.next - r.cell), way = dx || !dy ? { x: dx || (p.team ? -1 : 1), y: 0 } : { x: 0, y: dy }, ahead = L.wide ? way : { x: way.y, y: -way.x };
-        if (step.current) drawRunner(ctx, p.kind, p.team, q.x, q.y, c * 0.96, { ahead, level: step.current > 1 ? r.stamina / RUNNERS[p.kind].stamina : 1 }); else plain(q.x, q.y, p.team);
-        if (step.current > 2 && r.id === p.ball) drawCarried(ctx, p.kind, q.x, q.y, c * 0.96, ahead);
+        if (step.current) drawRunner(ctx, p.kind, p.team, q.x, q.y, c * 0.76, { ahead, level: step.current > 1 ? r.stamina / RUNNERS[p.kind].stamina : 1 }); else plain(q.x, q.y, p.team);
+        if (step.current > 2 && r.ball) drawCarried(ctx, p.kind, q.x, q.y, c * 0.76, ahead);
       }
     };
     return s;
   });
   const pick = (to: number) => { step.current = to; setN(to); show.now(to > 4 ? FULL : BARE); if (still()) show.settle(); };
-  const up = w < 560, frame = { cols: [-0.9, 22.9] as [number, number], rows: [0, ROWS] as [number, number], c: half(up ? Math.min(24, w / 12.8) : Math.min(42, w / 24.6)), up, pad: 0 };
+  const up = w < 560, frame = { cols: [-0.9, COLS + 0.9] as [number, number], rows: [0, ROWS] as [number, number], c: half(up ? Math.min(34, w / 6.8) : Math.min(54, w / (COLS + 2.6))), up, pad: 0 };
   // players in the top row lean out over the edge
   frame.pad = Math.floor(frame.c * 0.4);
   return (
@@ -71,7 +71,7 @@ export function Moment() {
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{ADDS[n][1]}{up && n > 4 && " The pitch stands on its end here, with red at the bottom."}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={frame} />}</div>
-      <p className="sr-only">The pitch has {players} players and {bags} tackle bags on it, with each team's fans behind its try line. The buttons build it up from plain squares, in red or in blue with white stripes. Then each gets the shape of its job, solid for a defender and glass for a runner. Then come the runners' stamina as liquid, the balls and both teams' routes.</p>
+      <p className="sr-only">The pitch has {players} players on it, with each team's fans behind its try line. The buttons build it up from plain squares, in red or in blue with white stripes. Then each gets the shape of its job, solid for a defender and glass for a runner. Then come the runners' stamina as liquid, the balls and both teams' routes.</p>
     </Box>
   );
 }

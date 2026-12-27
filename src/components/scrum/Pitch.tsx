@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { still } from "../squad/Parts";
-import { cell, COLS, type DefenderId, drawBall, drawCarried, drawDefender, drawFan, drawRunner, type Ev, HZ, type Layout, make, type Match, newMatch, ROWS, type RunnerId, Scene, step, type Team, ZONE } from "./game.js";
+import { cell, COLS, type DefenderId, drawBall, drawCarried, drawDefender, drawDice, drawFan, drawRunner, type Ev, HZ, type Layout, make, type Match, newMatch, ROWS, type RunnerId, Scene, step, type Team, ZONE } from "./game.js";
 import "./scrum.css";
 
 /** The squares a figure shows, how many pixels one is, whether the pitch stands on its end with home at the bottom, and any pixels round the outside. */
@@ -9,14 +9,15 @@ const STEP = 1000 / HZ;
 /** The game measures squares in half pixels. */
 export const half = (c: number) => Math.floor(c * 2) / 2;
 
-/** A match under way, with more cheers than a figure can spend. It counts on from the last one, so nobody new is taken for somebody old. */
-export function open(last?: Match, keep = false): Match {
-  const m = newMatch();
+/** A match under way, late enough for every player and with more cheers than a figure can spend. It counts on from the last one, so nobody new is taken for somebody old. */
+export function open(last?: Match, keep = false, seed = 1): Match {
+  const m = newMatch({ seed });
   m.phase = "play";
+  m.clock = 3750;
   for (const s of m.sides) s.cheers = 1e6;
   if (!last) return m;
   m.ids = last.ids;
-  if (keep) Object.assign(m, { walls: last.walls, steps: last.steps, defenders: last.defenders.map((d) => ({ ...d, cool: 0, holds: 0, held: 0, tackles: 0 })) });
+  if (keep) Object.assign(m, { walls: last.walls, steps: last.steps, defenders: last.defenders.map((d) => ({ ...d, cool: 0, holds: 0, held: 0, tackles: 0, quiet: 0, hopped: [] })) });
   return m;
 }
 
@@ -71,7 +72,7 @@ export class Show {
 
   fit({ cols: [a, b], rows: [r0, r1], c, up, pad = 0 }: Frame): void {
     // the scene puts the pitch in the middle of its box, so the box goes where that puts the right square in the corner
-    const long = 23.8 * c + 0.5, short = 12 * c + 0.5, along = (long - COLS * c) / 2, across = (short - ROWS * c) / 2;
+    const long = (COLS + 1.8) * c + 0.5, short = ROWS * c + 0.5, along = (long - COLS * c) / 2, across = (short - ROWS * c) / 2;
     this.size = [(up ? r1 - r0 : b - a) * c + pad * 2, (up ? b - a : r1 - r0) * c + pad * 2];
     this.box = up ? { x: pad - r0 * c - across, y: pad + (b - COLS) * c - along, w: short, h: long } : { x: pad - a * c - along, y: pad - r0 * c - across, w: long, h: short };
     this.draw(true);
@@ -164,7 +165,7 @@ export function Pitch({ show, frame, whole, children }: { show: Show; frame: Fra
 const WAYS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 /** The squares home can build on, as buttons over a pitch that lies down. One of them takes the Tab key and the arrow keys move between them. */
 export function Ground({ c, wide = ZONE, high = ROWS, what, taken, pick }: { c: number; wide?: number; high?: number; what: string; taken: (at: number) => boolean; pick: (at: number) => void }) {
-  const [at, setAt] = useState<[x: number, y: number]>([4, Math.floor(high / 2) - 1]), box = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<[x: number, y: number]>([3, Math.floor(high / 2) - 1]), box = useRef<HTMLDivElement>(null);
   const key = (e: KeyboardEvent) => {
     const way = WAYS[e.key];
     if (!way || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -193,8 +194,23 @@ export function Piece({ kind, team = 0, size, ball, level = 1 }: { kind: Defende
     ctx.lineJoin = ctx.lineCap = "round";
     if (kind === "ball") drawBall(ctx, mid, mid, c, -0.5, 1.9);
     else if (kind === "fan") drawFan(ctx, team, mid, mid, c * 1.25, ahead);
-    else if (kind === "bag" || kind === "tackler" || kind === "punter" || kind === "kicker") drawDefender(ctx, kind, team, mid + (kind === "bag" ? 0 : c * 0.04 * ahead.x), mid, c, {});
+    else if (kind === "tackler" || kind === "punter" || kind === "kicker") drawDefender(ctx, kind, team, mid + c * 0.04 * ahead.x, mid, c, {});
+    // her pom-poms stick out further than an arm
+    else if (kind === "cheerleader") drawDefender(ctx, kind, team, mid, mid, c * 0.84, {});
     else { drawRunner(ctx, kind, team, mid, mid, c, { ahead, level }); if (ball) drawCarried(ctx, kind, mid, mid, c, ahead); }
   }, [kind, team, size, ball, level]);
   return <canvas ref={ref} className="sc-piece" style={{ width: size, height: size }} aria-hidden="true" />;
+}
+
+/** Dice in a team's colour, highest first, with the ones that lost faded. */
+export function Dice({ team, faces, lost, size = 34 }: { team: Team; faces: number[]; lost: boolean[]; size?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null), gap = 8, w = faces.length * (size + gap) - gap + 4, h = size + 4;
+  useLayoutEffect(() => {
+    const canvas = ref.current!, ctx = canvas.getContext("2d")!, k = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * k);
+    canvas.height = Math.round(h * k);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    faces.forEach((face, i) => { ctx.globalAlpha = lost[i] ? 0.3 : 1; drawDice(ctx, team, face, 2 + size / 2 + i * (size + gap), h / 2, size); });
+  });
+  return <canvas ref={ref} style={{ width: w, height: h }} aria-hidden="true" />;
 }

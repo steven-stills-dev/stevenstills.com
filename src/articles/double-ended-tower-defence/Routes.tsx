@@ -15,11 +15,11 @@ const kickOff = (m: Match, t: Team) => cell(t ? COLS - 1 : 0, m.sides[t].row);
 // ── the pitch ────────────────────────────────────────────────
 
 /** Whose ground is whose: the columns it covers and its name. */
-const GROUND: [from: number, to: number, name: string, ink: string][] = [[1, 9, "Red builds here", `${theme.home[1]}2E`], [9, 13, "Nobody builds here", "#FFFFFF66"], [13, 21, "Blue builds here", `${theme.away[1]}2E`]];
+const GROUND: [from: number, to: number, name: string, ink: string][] = [[1, 7, "Red builds here", `${theme.home[1]}2E`], [7, 9, "Nobody builds here", "#FFFFFF66"], [9, 15, "Blue builds here", `${theme.away[1]}2E`]];
 export function Ground() {
   const [box, { w }] = useSize<HTMLDivElement>(), [show] = useState(() => {
     const m = open();
-    m.sides[0].row = 1; m.sides[1].row = 10;
+    m.sides[0].row = 1; m.sides[1].row = 4;
     const s = new Show(m, false, (scene) => {
       scene.lanes = [0, 0];
       scene.under = (ctx, L) => { for (const [a, b, , ink] of GROUND) { const q = L.box(a, 0, b - a, ROWS); ctx.fillStyle = ink; ctx.fillRect(q.x, q.y, q.w, q.h); } };
@@ -29,8 +29,8 @@ export function Ground() {
       ctx.font = `600 ${size}px Geist, system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const label = (text: string, x: number, turn = 0) => {
-        const p = L.at(x, ROWS / 2), lines = small && !turn ? text.split(" ") : [text], long = Math.max(...lines.map((l) => ctx.measureText(l).width)) + (small ? 6 : 16), tall = size * 1.3 * lines.length;
+      const label = (text: string, x: number, turn = 0, split = small && !turn) => {
+        const p = L.at(x, ROWS / 2), lines = split ? text.split(" ") : [text], long = Math.max(...lines.map((l) => ctx.measureText(l).width)) + (small ? 6 : 16), tall = size * 1.3 * lines.length;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(turn);
@@ -40,30 +40,29 @@ export function Ground() {
         lines.forEach((l, i) => ctx.fillText(l, 0, 1 + (i - (lines.length - 1) / 2) * size * 1.3));
         ctx.restore();
       };
-      for (const [a, b, name] of GROUND) label(name, (a + b) / 2);
+      for (const [a, b, name] of GROUND) label(name, (a + b) / 2, 0, small || b - a < 3);
       label("Red's try line", 0.5, -Math.PI / 2);
       label("Blue's try line", COLS - 0.5, -Math.PI / 2);
     };
     return s;
-  }), c = half(Math.min(42, (w - 4) / COLS));
+  }), c = half(Math.min(56, (w - 4) / COLS));
   return (
     <Box title="Laying out a pitch for two teams">
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={{ cols: [0, COLS], rows: [0, ROWS], c, pad: 2 }} />}</div>
-      <p className="sr-only">The whole pitch from above, with a try line at each end. Red builds in the eight columns in front of its own try line, blue builds in the eight in front of its own, and nobody builds in the four between them. Each team's runners set off from the square with a ball on it, red's crossing the pitch one way and blue's the other.</p>
+      <p className="sr-only">The whole pitch from above, with a try line at each end. Red builds in the six columns in front of its own try line, blue builds in the six in front of its own, and nobody builds in the two between them. Each team's runners set off from the square with a ball on it, red's crossing the pitch one way and blue's the other.</p>
     </Box>
   );
 }
 
 // ── both ends ────────────────────────────────────────────────
 
-/** The same wall at each end: three tacklers in it, tackle bags in the rest, and one gap in row 10. */
-const WALL = [7, 14] as const;
+/** The same wall at each end: five tacklers with one gap below them. */
+const WALL = [6, 9] as const;
 function mirrored(): Match {
   const m = open();
   for (const t of [0, 1] as const) {
-    build(m, t, "tackler", ...[4, 5, 6].map((y): [number, number] => [WALL[t], y]));
-    build(m, t, "bag", ...[0, 1, 2, 3, 7, 8, 10, 11].map((y): [number, number] => [WALL[t], y]));
-    m.sides[t].row = 2;
+    build(m, t, "tackler", ...[0, 1, 2, 3, 4].map((y): [number, number] => [WALL[t], y]));
+    m.sides[t].row = 1;
   }
   return m;
 }
@@ -71,7 +70,7 @@ function mirrored(): Match {
 export function Ends() {
   const [box, { w }] = useSize<HTMLDivElement>(), own = useRef(false), [mine, setMine] = useState(false);
   const way = (m: Match, t: Team) => {
-    const steps = countSteps(walls(m, t), tryLine(t)), out = [kickOff(m, t)], order = own.current ? forTeam(t ? -1 : 1, m.sides[t].row < ROWS / 2 ? 22 : -22) : forEveryone;
+    const steps = countSteps(walls(m, t), tryLine(t)), out = [kickOff(m, t)], order = own.current ? forTeam(t ? -1 : 1, m.sides[t].row < ROWS / 2 ? 16 : -16) : forEveryone;
     for (let at = out[0]; steps.get(at); out.push(at)) at = nextStep(steps, at, order)!;
     return out;
   };
@@ -85,7 +84,7 @@ export function Ends() {
     return s;
   });
   const pick = (to: boolean) => { own.current = to; setMine(to); show.now(show.m); };
-  const [red, blue] = ([0, 1] as const).map((t) => met(show.m, t).length), c = half(Math.min(42, (w - 4) / COLS));
+  const [red, blue] = ([0, 1] as const).map((t) => met(show.m, t).length), c = half(Math.min(56, (w - 4) / COLS));
   return (
     <Box title="Making both ends play the same">
       <div className="sq-acts mid top" role="group" aria-label="Runners check">
@@ -95,7 +94,7 @@ export function Ends() {
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{red === blue ? `Both teams run past ${red} tacklers.` : `Red runs past ${red} tacklers and blue runs past ${blue || "none"}.`}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={{ cols: [0, COLS], rows: [0, ROWS], c, pad: 2 }} />}</div>
-      <p className="sr-only">The whole pitch, with the same wall across each half: three tacklers above one gap, and tackle bags in the rest. When every runner checks up, right, down and left, red runs up to the wall and along it, past the three tacklers, and blue goes across at its own try line first and misses them. With forwards first both run up to the wall and along it, and both pass three.</p>
+      <p className="sr-only">The whole pitch, with the same wall across each half: five tacklers with one gap below them. When every runner checks up, right, down and left, red runs up to the wall and along it, past the tacklers, and blue goes across at its own try line first and misses most of them. With forwards first both run up to the wall and along it, and both pass the same number.</p>
     </Box>
   );
 }
@@ -106,11 +105,11 @@ export function Ends() {
 const WIDE = 8, HIGH = 5, RUNNER = cell(WIDE - 1, 1), PAST = Array.from({ length: COLS * ROWS }, (_, at) => at).filter((at) => col(at) >= WIDE || row(at) >= HIGH);
 /** Milliseconds the picture takes over each step of a count, which the game does all at once. */
 const PACE = 60;
-interface Tally { steps: Map<number, number>; /** The squares the runner steps on. */ trail: Set<number>; born: number; /** A bag that's only up while the count is tried. */ trial: number }
+interface Tally { steps: Map<number, number>; /** The squares the runner steps on. */ trail: Set<number>; born: number; /** A tackler who's only up while the count is tried. */ trial: number }
 
 function tallied(m: Match, trial = -1): Tally {
   const steps = countSteps(new Set([...PAST, ...walls(m, 1), trial]), tryLine(1)), trail = new Set<number>();
-  for (let at = RUNNER; steps.get(at); trail.add(at)) at = nextStep(steps, at, forTeam(-1, 22))!;
+  for (let at = RUNNER; steps.get(at); trail.add(at)) at = nextStep(steps, at, forTeam(-1, COLS))!;
   return { steps, trail, born: still() ? -1e9 : performance.now(), trial };
 }
 
@@ -137,33 +136,33 @@ function write(ctx: CanvasRenderingContext2D, L: Layout, { steps, trail, born }:
   }
 }
 
-/** The small pitch, with these bags on it. Tap a square to put a tackle bag up or take it down. */
-function useSteps(bags: [number, number][]) {
+/** The small pitch, with these tacklers on it. Tap a square to put a tackler up or take one down. */
+function useSteps(posts: [number, number][]) {
   const timer = useRef(0), tally = useRef<Tally | null>(null);
   // both kick-off spots are out of the picture
-  const lay = () => { const m = open(); m.sides[0].row = m.sides[1].row = ROWS - 1; return build(m, 0, "bag", ...bags); };
+  const lay = () => { const m = open(); m.sides[0].row = m.sides[1].row = ROWS - 1; return build(m, 0, "tackler", ...posts); };
   const [show] = useState(() => {
     const s = new Show(lay(), false, (scene) => { scene.way = () => []; scene.under = (ctx, L) => write(ctx, L, tally.current!); });
     s.over = (ctx, L) => {
       const { trial } = tally.current!, { c } = L, spot = (at: number) => L.at(col(at) + 0.5, row(at) + 0.5), p = spot(RUNNER);
-      if (trial >= 0) { const q = spot(trial); ctx.globalAlpha = 0.6; drawDefender(ctx, "bag", 0, q.x, q.y, c, {}); ctx.globalAlpha = 1; }
-      drawRunner(ctx, "winger", 1, p.x, p.y, c, { ahead: { x: -1, y: 0 } });
+      if (trial >= 0) { const q = spot(trial); ctx.globalAlpha = 0.6; drawDefender(ctx, "tackler", 0, q.x, q.y, c * 0.86, {}); ctx.globalAlpha = 1; }
+      drawRunner(ctx, "runner", 1, p.x, p.y, c * 0.8, { ahead: { x: -1, y: 0 } });
     };
     return s;
   });
   tally.current ??= { ...tallied(show.m), born: -1e9 };
   const again = (m = show.m) => { tally.current = tallied(m); show.wake(); };
-  /** Returns why a bag can't go there, or "". */
+  /** Returns why a tackler can't go there, or "". */
   const pick = (at: number): string => {
     const m = show.m, up = m.defenders.some((d) => d.cell === at), trial = tallied(m, at);
     clearTimeout(timer.current);
     if (up || trial.steps.has(RUNNER)) {
-      const ev = make(m, 0, up ? { do: "sell", cell: at } : { do: "build", cell: at, kind: "bag" }), no = ev.find((e) => e.type === "refused");
+      const ev = make(m, 0, up ? { do: "sell", cell: at } : { do: "build", cell: at, kind: "tackler" }), no = ev.find((e) => e.type === "refused");
       again();
       show.now(m, ev);
       return no?.type === "refused" ? no.why : "";
     }
-    // the count can't reach the runner: show that at a speed you can follow, and then the bag coming down
+    // the count can't reach the runner: show that at a speed you can follow, and then the tackler coming down
     tally.current = trial;
     show.now(m);
     timer.current = window.setTimeout(() => { again(); show.now(m, [{ type: "refused", team: 0, why: "seal", cell: at }]); }, (still() ? 0 : Math.max(...trial.steps.values()) * PACE) + 2500);
@@ -175,17 +174,17 @@ function useSteps(bags: [number, number][]) {
 
 function Board({ c, t, pick }: { c: number; t: ReturnType<typeof useSteps>; pick: (at: number) => void }) {
   const ref = useArrival<HTMLDivElement>(() => t.again());
-  return <div ref={ref}><Pitch show={t.show} frame={{ cols: [0, WIDE], rows: [0, HIGH], c }}><Squares c={c} wide={WIDE - 2} high={HIGH} what="a tackle bag" taken={(at) => t.show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>;
+  return <div ref={ref}><Pitch show={t.show} frame={{ cols: [0, WIDE], rows: [0, HIGH], c }}><Squares c={c} wide={WIDE - 2} high={HIGH} what="a tackler" taken={(at) => t.show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>;
 }
 const room = (w: number) => half(Math.min(56, (w - 3) / WIDE));
-const FULL = "That's 16 bags, which is all the defenders a team can have. Tap one to take it down.";
+const FULL = "That's eight tacklers, which is all the defenders a team can have. Tap one to take it down.";
 
 export function Steps() {
   const [box, { w }] = useSize<HTMLDivElement>(), t = useSteps([0, 1, 2, 3].map((y): [number, number] => [4, y])), [no, setNo] = useState(""), left = t.left();
   return (
     <Box title="Counting the steps to a try line" sub="steps">
-      <p className="sr-only">A small pitch, eight squares by five, with red's try line on the left, a wall of tackle bags with a gap below it, and blue's runner on the right. Every open square holds its number of steps to the try line, counted round the bags, and the runner follows the numbers down.</p>
-      <p className="sr-only" aria-live="polite" aria-atomic="true">{no === "full" ? FULL : no === "seal" ? "A bag there would leave blue no way through, so it comes back down." : `Blue's runner has ${left} steps to go.`}</p>
+      <p className="sr-only">A small pitch, eight squares by five, with red's try line on the left, a wall of tacklers with a gap below it, and blue's runner on the right. Every open square holds its number of steps to the try line, counted round the tacklers, and the runner follows the numbers down.</p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{no === "full" ? FULL : no === "seal" ? "A tackler there would leave blue no way through, so it comes back down." : `Blue's runner has ${left} steps to go.`}</p>
       <div ref={box}>{w > 0 && <Board c={room(w)} t={t} pick={(at) => setNo(t.pick(at) || `${at}`)} />}</div>
       <div className="sq-acts mid"><button type="button" className="chip" onClick={() => { t.reset(); setNo(`again ${no}`); }}>Start again</button></div>
     </Box>
@@ -198,11 +197,11 @@ export function Sealed() {
   const first = "One gap is left in this wall, and blue's route goes through it.", [text, setText] = useState(first);
   const pick = (at: number) => {
     const why = t.pick(at);
-    setText(why === "seal" ? "The count stops at the wall, so the squares behind it get no number and blue has no way through. The bag comes straight back down." : why === "full" ? FULL : `Blue still has a way through, ${t.left()} steps long.`);
+    setText(why === "seal" ? "The count stops at the wall, so the squares behind it get no number and blue has no way through. The tackler comes straight back down." : why === "full" ? FULL : `Blue still has a way through, ${t.left()} steps long.`);
   };
   return (
     <Box title="Keeping a way through every wall" sub="steps">
-      <p className="sr-only">The same small pitch, with a wall of tackle bags right across it and one gap. When a bag goes in the gap the count starts again from the try line and stops at the wall, and blue has no route, so the bag comes down, the gap lights up and the count carries on through it.</p>
+      <p className="sr-only">The same small pitch, with a wall of tacklers right across it and one gap. When a tackler goes in the gap the count starts again from the try line and stops at the wall, and blue has no route, so the tackler comes down, the gap lights up and the count carries on through it.</p>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{text}</p>
       <div ref={box}>{w > 0 && <Board c={room(w)} t={t} pick={pick} />}</div>
       <div className="sq-acts mid">
@@ -213,29 +212,29 @@ export function Sealed() {
   );
 }
 
-// ── whose bags stop whom ─────────────────────────────────────
+// ── whose defenders stop whom ─────────────────────────────────────
 
-/** Red's bags, in one wall with the way round it at the top. */
-const MAZE = [3, 4, 5, 6, 7, 8, 9, 10, 11].map((y): [number, number] => [6, y]);
+/** Red's tacklers, in one wall with the way round it at the top. */
+const MAZE = [1, 2, 3, 4, 5].map((y): [number, number] => [5, y]);
 export function Maps() {
   const [box, { w }] = useSize<HTMLDivElement>(), shared = useRef(true), [both, setBoth] = useState(true);
   const way = (m: Match, t: Team): number[] => {
     const steps = countSteps(walls(m, t || !shared.current ? t : 1), tryLine(t)), out = [kickOff(m, t)];
-    for (let at = out[0]; steps.get(at); out.push(at)) at = nextStep(steps, at, forTeam(t ? -1 : 1, m.sides[t].row < ROWS / 2 ? 22 : -22))!;
+    for (let at = out[0]; steps.get(at); out.push(at)) at = nextStep(steps, at, forTeam(t ? -1 : 1, m.sides[t].row < ROWS / 2 ? 16 : -16))!;
     return out;
   };
-  const [show] = useState(() => { const m = open(); m.sides[0].row = 8; m.sides[1].row = 6; return new Show(build(m, 0, "bag", ...MAZE), false, (scene) => { scene.way = way; }); });
+  const [show] = useState(() => { const m = open(); m.sides[0].row = 4; m.sides[1].row = 3; return new Show(build(m, 0, "tackler", ...MAZE), false, (scene) => { scene.way = way; }); });
   const pick = (to: boolean) => { shared.current = to; setBoth(to); show.now(show.m); };
-  const [red, blue] = ([0, 1] as const).map((t) => way(show.m, t).length - 1), c = half(Math.min(42, (w - 4) / COLS));
+  const [red, blue] = ([0, 1] as const).map((t) => way(show.m, t).length - 1), c = half(Math.min(56, (w - 4) / COLS));
   return (
-    <Box title="Letting a team walk through its own bags">
+    <Box title="Letting a team walk through its own defenders">
       <div className="sq-acts mid top">
-        <button type="button" className={both ? "chip on" : "chip"} aria-pressed={both} onClick={() => pick(true)}>Bags block both teams</button>
-        <button type="button" className={both ? "chip" : "chip on"} aria-pressed={!both} onClick={() => pick(false)}>Bags block blue only</button>
+        <button type="button" className={both ? "chip on" : "chip"} aria-pressed={both} onClick={() => pick(true)}>Defenders block both teams</button>
+        <button type="button" className={both ? "chip" : "chip on"} aria-pressed={!both} onClick={() => pick(false)}>Defenders block blue only</button>
       </div>
-      <p className="sr-only" aria-live="polite" aria-atomic="true">{both ? `Red's own runners have to go round red's bags, and take ${red} steps to cross the pitch.` : `Red's runners go straight past their own bags, in ${red} steps, and blue's still have to go round, in ${blue}.`}</p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{both ? `Red's own runners have to go round red's tacklers, and take ${red} steps to cross the pitch.` : `Red's runners go straight past their own tacklers, in ${red} steps, and blue's still have to go round, in ${blue}.`}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={{ cols: [0, COLS], rows: [0, ROWS], c, pad: 2 }} />}</div>
-      <p className="sr-only">The whole pitch, with a wall of red's tackle bags across red's half and the way round it at one end. When the bags block both teams, both routes go round the wall. When they block blue only, red's route goes straight past the bags and blue's still goes round.</p>
+      <p className="sr-only">The whole pitch, with a wall of red's tacklers across red's half and the way round it at one end. When they block both teams, both routes go round the wall. When they block blue only, red's route goes straight past them and blue's still goes round.</p>
     </Box>
   );
 }
