@@ -2,7 +2,7 @@
 var ue = Object.defineProperty;
 var pe = (e, t, s) => t in e ? ue(e, t, { enumerable: !0, configurable: !0, writable: !0, value: s }) : e[t] = s;
 var m = (e, t, s) => pe(e, typeof t != "symbol" ? t + "" : t, s);
-const gs = 16, Ms = 6, Ss = 6, w = {
+const xs = 16, gs = 6, Ms = 6, w = {
   match: 180,
   /** Three, two, one before kick-off. */
   ready: 3,
@@ -33,8 +33,6 @@ const gs = 16, Ms = 6, Ss = 6, w = {
   sendGap: 1.5,
   /** A coach's runners show at its line for this long before they set off. */
   warning: 1.5,
-  /** Defenders that stand in the way, a team. */
-  most: 8,
   pass: 2,
   /** Runners who meet stop for the dice, for this long. */
   clash: 1,
@@ -54,11 +52,11 @@ const gs = 16, Ms = 6, Ss = 6, w = {
   winger: { ...Z, name: "Winger", cost: 2, line: "Fast, across three lanes", speed: 2.4, stamina: 60, spread: !0 },
   forward: { ...Z, name: "Forward", cost: 3, line: "Slow, hard to stop", speed: 1.5, stamina: 80, armour: 0.2, from: 60 },
   breaker: { ...Z, name: "Breaker", cost: 4, line: "Breaks out of tackles", speed: 1.6, stamina: 120, breaks: !0, from: 120 }
-}, vs = Object.keys(S), ke = Object.keys(C), Fs = {
-  sunday: { name: "Sunday League", line: "Plays for fun and leaves gaps", runners: { runner: 1, winger: 0.5, forward: 0.5, breaker: 0.3 }, defenders: { tackler: 2, cheerleader: 1, punter: 1, kicker: 1.5 }, nerve: 0.45, think: 2, careless: 0.5, crowd: 0.55, opening: 0 },
+}, Ss = Object.keys(S), ke = Object.keys(C), vs = {
+  sunday: { name: "Sunday League", line: "Plays for fun and leaves gaps", runners: { runner: 1, winger: 0.5, forward: 0.5, breaker: 0.3 }, defenders: { tackler: 2, cheerleader: 1, punter: 1, kicker: 1.5 }, nerve: 0.45, think: 2, careless: 0.5, crowd: 0.55, opening: 0, most: 7 },
   boot: { name: "The Boot", line: "Kicks you back and cheers loud", runners: { runner: 1, winger: 1.5, forward: 1, breaker: 0.7 }, defenders: { tackler: 2, cheerleader: 2, punter: 2, kicker: 1.5 }, nerve: 0.55, think: 1, careless: 0.15, crowd: 1, opening: 2 },
   pack: { name: "The Pack", line: "Tacklers everywhere, waves of runners", runners: { runner: 1, winger: 1, forward: 1.5, breaker: 1 }, defenders: { tackler: 4, cheerleader: 2, punter: 1, kicker: 1.5 }, nerve: 0.55, think: 0.7, careless: 0.08, crowd: 1, opening: 2 }
-}, _ = (e, t) => t * 16 + e, O = (e) => e % 16, g = (e) => Math.floor(e / 16), V = (e) => e ? -1 : 1, U = (e) => e ? 15 : 0, Ut = (e) => e ? 0 : 15, me = (e, t) => e ? 15 - t : t, at = (e, t) => {
+}, B = (e, t) => t * 16 + e, O = (e) => e % 16, g = (e) => Math.floor(e / 16), V = (e) => e ? -1 : 1, U = (e) => e ? 15 : 0, Ut = (e) => e ? 0 : 15, me = (e, t) => e ? 15 - t : t, at = (e, t) => {
   const s = me(e, O(t));
   return s >= 1 && s <= 6;
 };
@@ -69,7 +67,7 @@ function Gt(e) {
 function et(e, t) {
   const s = new Int16Array(96).fill(-1), a = [];
   for (let o = 0; o < 6; o++) {
-    const i = _(Ut(t), o);
+    const i = B(Ut(t), o);
     s[i] = 0, a.push(i);
   }
   for (let o = 0; o < a.length; o++) for (const i of Gt(a[o]))
@@ -95,15 +93,15 @@ function Ht(e, t, s, a = []) {
   if (e[s]) return null;
   e[s] = 1;
   const o = et(e, t);
-  return e[s] = 0, Array.from({ length: 6 }, (n, h) => _(U(t), h)).some((n) => o[n] >= 0) && a.every((n) => n !== s && o[n] >= 0) ? o : null;
+  return e[s] = 0, Array.from({ length: 6 }, (n, h) => B(U(t), h)).some((n) => o[n] >= 0) && a.every((n) => n !== s && o[n] >= 0) ? o : null;
 }
-const $ = 30, M = (e) => Math.round(e * $), st = 4096, we = Object.fromEntries(Object.entries(C).map(([e, t]) => [e, Math.round(t.speed / $ * st) / st])), be = Math.round(w.gap * st) / st, F = (e) => ({ x: O(e) + 0.5, y: g(e) + 0.5 }), L = (e, t) => Math.hypot(e.x - t.x, e.y - t.y), xe = [0, 1], z = (e) => e ? 0 : 1, ot = (e) => e.tick + e.first & 1 ? [1, 0] : [0, 1], wt = (e) => [e.sides[0].points, e.sides[1].points];
+const $ = 30, M = (e) => Math.round(e * $), st = 4096, we = Object.fromEntries(Object.entries(C).map(([e, t]) => [e, Math.round(t.speed / $ * st) / st])), be = Math.round(w.gap * st) / st, F = (e) => ({ x: O(e) + 0.5, y: g(e) + 0.5 }), L = (e, t) => Math.hypot(e.x - t.x, e.y - t.y), xe = [0, 1], N = (e) => e ? 0 : 1, ot = (e) => e.tick + e.first & 1 ? [1, 0] : [0, 1], wt = (e) => [e.sides[0].points, e.sides[1].points];
 function T(e) {
   e.seed = e.seed + 1831565813 | 0;
   let t = Math.imul(e.seed ^ e.seed >>> 15, 1 | e.seed);
   return t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t, ((t ^ t >>> 14) >>> 0) / 4294967296;
 }
-function Rs({ crowd: e = [1, 1], coached: t = [!1, !1], first: s = 0, seed: a = 1 } = {}) {
+function Fs({ crowd: e = [1, 1], coached: t = [!1, !1], first: s = 0, seed: a = 1 } = {}) {
   const o = (n) => ({
     cheers: Math.round(w.cheers * e[n]),
     psyche: 0,
@@ -161,34 +159,33 @@ function Xt(e, t, s = !1) {
   return Array.from({ length: w.pod }, (o, i) => e + i * a);
 }
 function Zt(e, t, s, a, o) {
-  const i = Xt(a, s, o).map((h, l) => {
-    const r = _(U(t), h), c = F(r);
-    return { id: e.ids++, x: c.x - l * be * V(t), y: c.y, cell: r, next: r, lean: $t(h), trail: [r], stamina: C[s].stamina, ball: !l, held: 0, safe: 0, still: 0, air: 0 };
+  const i = Xt(a, s, o).map((h, r) => {
+    const l = B(U(t), h), c = F(l);
+    return { id: e.ids++, x: c.x - r * be * V(t), y: c.y, cell: l, next: l, lean: $t(h), trail: [l], stamina: C[s].stamina, ball: !r, held: 0, safe: 0, still: 0, air: 0 };
   }), n = { id: e.ids++, team: t, kind: s, runners: i, wait: o ? e.tick + M(w.starCharge) : 0, star: o, met: [] };
   return e.pods.push(n), e.sides[t].rows = [...e.sides[t].rows.slice(-7), a], { type: "sent", team: t, kind: s, pod: n.id, row: a, star: o };
 }
-const D = (e, t) => e.defenders.filter((s) => s.team === t && s.kind !== "cheerleader");
+const z = (e, t) => e.defenders.filter((s) => s.team === t && s.kind !== "cheerleader");
 function bt(e, t, s, a) {
   const o = S[a];
   if (e.phase === "over") return "wait";
   if (!at(t, s)) return "ground";
   if (e.defenders.some((i) => i.cell === s)) return "taken";
-  if (D(e, t).length >= w.most) return "full";
   if (nt(e, o.from)) return "early";
   if (o.each) {
     if (e.defenders.filter((i) => i.team === t && i.kind === a).length >= o.each) return "each";
   } else {
     const i = Fe(e, t);
     if (i.includes(s)) return "runner";
-    if (!Ht(e.walls[z(t)], z(t), s, i)) return "seal";
+    if (!Ht(e.walls[N(t)], N(t), s, i)) return "seal";
   }
   return e.sides[t].cheers < o.cost ? "cheers" : "";
 }
 function Se(e, t, s, a) {
   const o = bt(e, t, s, a);
   if (o) return [{ type: "refused", team: t, why: o, cell: s }];
-  const { cost: i, each: n, rate: h } = S[a], l = { id: e.ids++, team: t, kind: a, cell: s, cool: n ? M(h) : 0, holds: 0, held: 0, tackles: 0, quiet: 0, hopped: [] };
-  return e.sides[t].cheers -= i, e.defenders.push(l), n || Kt(e, z(t), s, 1), [{ type: "built", team: t, kind: a, id: l.id, cell: s, cheers: i }];
+  const { cost: i, each: n, rate: h } = S[a], r = { id: e.ids++, team: t, kind: a, cell: s, cool: n ? M(h) : 0, holds: 0, held: 0, tackles: 0, quiet: 0, hopped: [] };
+  return e.sides[t].cheers -= i, e.defenders.push(r), n || Kt(e, N(t), s, 1), [{ type: "built", team: t, kind: a, id: r.id, cell: s, cheers: i }];
 }
 const Ft = (e) => Math.round(S[e].cost * w.refund);
 function ve(e, t, s) {
@@ -196,7 +193,7 @@ function ve(e, t, s) {
   return !a || e.phase === "over" ? [] : (xt(e, a), e.sides[t].cheers += Ft(a.kind), [{ type: "sold", team: t, kind: a.kind, id: a.id, cell: s, cheers: Ft(a.kind) }]);
 }
 function xt(e, t) {
-  lt(e, t), e.defenders.splice(e.defenders.indexOf(t), 1), S[t.kind].each || Kt(e, z(t.team), t.cell, 0);
+  lt(e, t), e.defenders.splice(e.defenders.indexOf(t), 1), S[t.kind].each || Kt(e, N(t.team), t.cell, 0);
 }
 function Kt(e, t, s, a) {
   e.walls[t][s] = a, e.steps[t] = et(e.walls[t], t);
@@ -204,7 +201,7 @@ function Kt(e, t, s, a) {
 function Fe(e, t) {
   return e.pods.filter((s) => s.team !== t).flatMap((s) => s.runners.flatMap((a) => [a.cell, a.next]));
 }
-function As(e) {
+function Rs(e) {
   const t = [];
   if (e.phase === "over") return t;
   if (e.phase !== "play")
@@ -238,9 +235,9 @@ function Oe(e, t) {
     const o = we[a.kind] * (a.star ? w.starPace : 1);
     for (const i of [...a.runners]) {
       if (i.held || e.tick < i.air) continue;
-      const n = F(i.next), h = n.x - i.x, l = n.y - i.y;
-      if (Math.abs(h) + Math.abs(l) > o) {
-        h ? i.x += Math.sign(h) * o : i.y += Math.sign(l) * o;
+      const n = F(i.next), h = n.x - i.x, r = n.y - i.y;
+      if (Math.abs(h) + Math.abs(r) > o) {
+        h ? i.x += Math.sign(h) * o : i.y += Math.sign(r) * o;
         continue;
       }
       if (i.x = n.x, i.y = n.y, i.cell = i.next, i.trail[i.trail.length - 1] !== i.cell && i.trail.push(i.cell), O(i.cell) === Ut(s)) {
@@ -250,8 +247,8 @@ function Oe(e, t) {
         }
         rt(e, a, i);
       } else if (a.star) {
-        const r = e.defenders.find((c) => c.cell === i.cell && c.team !== s);
-        r && (xt(e, r), t.push({ type: "smashed", by: r.id, team: r.team, at: F(r.cell) })), i.next = i.cell + V(s);
+        const l = e.defenders.find((c) => c.cell === i.cell && c.team !== s);
+        l && (xt(e, l), t.push({ type: "smashed", by: l.id, team: l.team, at: F(l.cell) })), i.next = i.cell + V(s);
       } else i.next = jt(e.steps[s], s, i.cell, i.lean);
     }
   }
@@ -289,10 +286,10 @@ function Pe(e, t) {
     const i = Te(o.rolls);
     t.push({ type: "settled", at: { x: o.x, y: o.y }, lost: i });
     for (const n of ot(e)) for (let h = 0; h < i[n]; h++) {
-      const l = e.pods.find((f) => f.id === o.pods[n]), r = l && De(e, l, o.rows[n]);
-      if (!l || !r) break;
-      const c = { x: r.x, y: r.y };
-      if (rt(e, l, r), t.push({ type: "knocked", id: r.id, at: c, team: n }), r.ball && ee(e, l, c, z(n), t), e.phase !== "play") return;
+      const r = e.pods.find((f) => f.id === o.pods[n]), l = r && De(e, r, o.rows[n]);
+      if (!r || !l) break;
+      const c = { x: l.x, y: l.y };
+      if (rt(e, r, l), t.push({ type: "knocked", id: l.id, at: c, team: n }), l.ball && ee(e, r, c, N(n), t), e.phase !== "play") return;
     }
   }
   const [s, a] = ot(e).map((o) => e.pods.filter((i) => i.team === o && !i.star));
@@ -301,8 +298,8 @@ function Pe(e, t) {
     const n = o.runners.filter((y) => !y.held).flatMap((y) => i.runners.filter((b) => !b.held && L(y, b) <= w.meet).map((b) => [y, b]))[0];
     if (!n) continue;
     o.met.push(i.id), i.met.push(o.id), o.wait = i.wait = e.tick + M(w.clash);
-    const [h, l] = n, r = Rt(e, o, g(h.cell)), c = Rt(e, i, g(l.cell)), f = !o.team, d = { x: (h.x + l.x) / 2, y: (h.y + l.y) / 2 }, u = f ? [o.id, i.id] : [i.id, o.id], k = f ? [r, c] : [c, r];
-    e.clashes.push({ ...d, pods: u, rolls: k, rows: f ? [g(h.cell), g(l.cell)] : [g(l.cell), g(h.cell)], until: o.wait }), t.push({ type: "clash", at: d, pods: u, rolls: k });
+    const [h, r] = n, l = Rt(e, o, g(h.cell)), c = Rt(e, i, g(r.cell)), f = !o.team, d = { x: (h.x + r.x) / 2, y: (h.y + r.y) / 2 }, u = f ? [o.id, i.id] : [i.id, o.id], k = f ? [l, c] : [c, l];
+    e.clashes.push({ ...d, pods: u, rolls: k, rows: f ? [g(h.cell), g(r.cell)] : [g(r.cell), g(h.cell)], until: o.wait }), t.push({ type: "clash", at: d, pods: u, rolls: k });
     return;
   }
 }
@@ -325,20 +322,20 @@ function Qt(e, t, s) {
   for (const i of e.pods) if (i.team !== t.team && !i.star) for (const n of i.runners) {
     const h = L(n, F(t.cell));
     if (h > S[t.kind].reach || !s(n)) continue;
-    const l = h - (n.ball ? 10 : 0);
-    l < o && (o = l, a = [i, n]);
+    const r = h - (n.ball ? 10 : 0);
+    r < o && (o = r, a = [i, n]);
   }
   return a;
 }
 function Be(e, t, s) {
   const a = S.tackler;
   if (t.holds) {
-    const l = e.pods.find((f) => f.runners.some((d) => d.id === t.holds)), r = l.runners.find((f) => f.id === t.holds), c = C[l.kind];
-    r.stamina -= a.power * (1 - c.armour) / $, t.held += c.breaks ? 2 : 1, r.stamina <= 0 ? yt(e, t, l, r, s) : t.held >= M(a.hold) && (lt(e, t), r.safe = e.tick + M(w.loose), t.cool = M(a.rate), s.push({ type: "break", by: t.id, id: r.id, pod: l.id, at: { x: r.x, y: r.y } }));
+    const r = e.pods.find((f) => f.runners.some((d) => d.id === t.holds)), l = r.runners.find((f) => f.id === t.holds), c = C[r.kind];
+    l.stamina -= a.power * (1 - c.armour) / $, t.held += c.breaks ? 2 : 1, l.stamina <= 0 ? yt(e, t, r, l, s) : t.held >= M(a.hold) && (lt(e, t), l.safe = e.tick + M(w.loose), t.cool = M(a.rate), s.push({ type: "break", by: t.id, id: l.id, pod: r.id, at: { x: l.x, y: l.y } }));
     return;
   }
   if (t.cool > 0) return;
-  const o = Qt(e, t, (l) => !l.held && e.tick >= l.safe);
+  const o = Qt(e, t, (r) => !r.held && e.tick >= r.safe);
   if (!o) return;
   const [i, n] = o, h = { x: n.x, y: n.y };
   t.holds = n.id, t.held = 0, n.held = t.id, s.push({ type: "grab", by: t.id, id: n.id, pod: i.id, at: h }), n.ball && te(e, i.team, h, s) && (n.ball = !1), Math.abs(n.x - F(t.cell).x) < 0.6 && (g(n.cell) === 0 || g(n.cell) === 5) && (s.push({ type: "touch", by: t.id, id: n.id, at: h }), yt(e, t, i, n, s, t.team, !0));
@@ -374,9 +371,9 @@ function lt(e, t) {
   for (const s of e.pods) for (const a of s.runners) a.held === t.id && (a.held = 0);
   t.holds = t.held = 0;
 }
-function yt(e, t, s, a, o, i = t?.team ?? z(s.team), n = !1) {
-  const { ball: h } = a, l = { x: a.x, y: a.y };
-  rt(e, s, a), t && (t.cool = M(S[t.kind].rate), t.tackles++), e.sides[i].tackles++, gt(e, i, 1, o), o.push({ type: "tackle", by: t?.id ?? 0, id: a.id, pod: s.id, at: l, team: i, ball: h }), h && ee(e, s, l, i, o, n);
+function yt(e, t, s, a, o, i = t?.team ?? N(s.team), n = !1) {
+  const { ball: h } = a, r = { x: a.x, y: a.y };
+  rt(e, s, a), t && (t.cool = M(S[t.kind].rate), t.tackles++), e.sides[i].tackles++, gt(e, i, 1, o), o.push({ type: "tackle", by: t?.id ?? 0, id: a.id, pod: s.id, at: r, team: i, ball: h }), h && ee(e, s, r, i, o, n);
 }
 function Ne(e, t) {
   e.clock < M(w.match) || (e.hooter || (e.hooter = !0, t.push({ type: "hooter" })), (!e.pods.some(Ee) || ++e.extra >= M(w.hooter)) && Mt(e, t));
@@ -430,7 +427,7 @@ class $e {
     return a;
   }
 }
-class N {
+class I {
   constructor(t = 0, s = 320, a = 16) {
     m(this, "x");
     m(this, "v", 0);
@@ -644,9 +641,9 @@ class Je {
   build(t) {
     const s = (o, i) => {
       const n = t.createProgram();
-      for (const [h, l] of [[t.VERTEX_SHADER, o], [t.FRAGMENT_SHADER, i]]) {
-        const r = t.createShader(h);
-        t.shaderSource(r, l), t.compileShader(r), t.attachShader(n, r);
+      for (const [h, r] of [[t.VERTEX_SHADER, o], [t.FRAGMENT_SHADER, i]]) {
+        const l = t.createShader(h);
+        t.shaderSource(l, r), t.compileShader(l), t.attachShader(n, l);
       }
       if (t.bindAttribLocation(n, 0, "q"), t.bindAttribLocation(n, 1, "ball"), t.linkProgram(n), !t.getProgramParameter(n, t.LINK_STATUS)) throw new Error(t.getProgramInfoLog(n) ?? "shader");
       return n;
@@ -686,9 +683,9 @@ class Je {
 }
 function Et(e, t, s) {
   const [a, o] = t[t.length - 1], [i, n] = t[0];
-  e.beginPath(), e.moveTo((a + i) / 2, (o + n) / 2), t.forEach(([h, l], r) => {
-    const [c, f] = t[(r + 1) % t.length];
-    e.arcTo(h, l, c, f, s);
+  e.beginPath(), e.moveTo((a + i) / 2, (o + n) / 2), t.forEach(([h, r], l) => {
+    const [c, f] = t[(l + 1) % t.length];
+    e.arcTo(h, r, c, f, s);
   }), e.closePath();
 }
 const Qe = {
@@ -719,12 +716,12 @@ function it(e, t, s, a, o = 0, i = 1) {
   e.beginPath(), e.ellipse(0, 0, n, h, 0, 0, 7), e.fillStyle = "#FFFFFF", e.fill(), e.strokeStyle = p.line, e.lineWidth = Math.max(1.5, a * 0.045 * i), e.stroke(), e.beginPath(), e.moveTo(-n * 0.45, 0), e.lineTo(n * 0.45, 0), e.lineWidth = Math.max(1, a * 0.03 * i), e.stroke(), e.restore();
 }
 function Ot(e, t, s, a, o, i, n) {
-  const h = se(n.ahead), l = Math.max(0, Math.min(1, n.level ?? 1)), r = n.now ?? 0, c = Qe[t].map(([v, E]) => h(v, E)), [f, d, u] = P(s);
+  const h = se(n.ahead), r = Math.max(0, Math.min(1, n.level ?? 1)), l = n.now ?? 0, c = Qe[t].map(([v, E]) => h(v, E)), [f, d, u] = P(s);
   oe(e, a, o, i, n), Et(e, c, 0.05), e.fillStyle = p.glass, e.fill(), e.save(), e.clip(), e.globalAlpha *= 0.3, e.fillStyle = f, e.fill(), e.globalAlpha /= 0.3, s && kt(e, d, 0.35);
-  const k = Math.min(...c.map(([, v]) => v)), y = 0.32 + (k - 0.17) * l, b = 0.012 + 0.09 * (n.slosh ?? 0);
-  if (l > 0) {
+  const k = Math.min(...c.map(([, v]) => v)), y = 0.32 + (k - 0.17) * r, b = 0.012 + 0.09 * (n.slosh ?? 0);
+  if (r > 0) {
     e.beginPath(), e.moveTo(-0.6, 0.6);
-    for (let E = 0; E <= 8; E++) e.lineTo(-0.6 + E * 0.15, y + Math.sin(E * 1.1 + r / 150) * b);
+    for (let E = 0; E <= 8; E++) e.lineTo(-0.6 + E * 0.15, y + Math.sin(E * 1.1 + l / 150) * b);
     e.lineTo(0.6, 0.6), e.closePath();
     const v = e.createLinearGradient(0, y, 0, 0.5);
     v.addColorStop(0, f), v.addColorStop(0.35, d), v.addColorStop(1, u), e.fillStyle = n.lit ? p.light : v, e.fill(), s && (e.clip(), kt(e, p.light, 0.85));
@@ -735,28 +732,28 @@ function Ot(e, t, s, a, o, i, n) {
 }
 const ne = (e, t, s = 1) => se(t)(e === "runner" ? 0.26 : 0.34, 0.16 * s), ts = (e) => [e ? -0.33 : 0.33, 0.1];
 function re(e, t, s, a, o, i, n = 1) {
-  const [h, l] = ne(t, i, n);
-  it(e, s + h * o, a + l * o, o, i.x ? -0.5 * i.x : -0.9, 1.1);
+  const [h, r] = ne(t, i, n);
+  it(e, s + h * o, a + r * o, o, i.x ? -0.5 * i.x : -0.9, 1.1);
 }
 function es(e, t, s, a, o, i) {
-  const [n, h, l] = P(t), r = o * 0.33, c = e.createLinearGradient(0, a - r, 0, a + r), f = () => {
-    e.beginPath(), e.arc(s, a, r, 0, 7);
+  const [n, h, r] = P(t), l = o * 0.33, c = e.createLinearGradient(0, a - l, 0, a + l), f = () => {
+    e.beginPath(), e.arc(s, a, l, 0, 7);
   };
-  c.addColorStop(0, n), c.addColorStop(0.5, h), c.addColorStop(1, l), e.fillStyle = c, f(), e.fill(), t && (e.save(), e.clip(), e.fillStyle = p.light, e.fillRect(s - r, a + r * 0.3, r * 2, r * 0.26), e.restore()), e.strokeStyle = p.line, e.lineWidth = Math.max(1.5, o * 0.04), f(), e.stroke(), e.fillStyle = p.light;
+  c.addColorStop(0, n), c.addColorStop(0.5, h), c.addColorStop(1, r), e.fillStyle = c, f(), e.fill(), t && (e.save(), e.clip(), e.fillStyle = p.light, e.fillRect(s - l, a + l * 0.3, l * 2, l * 0.26), e.restore()), e.strokeStyle = p.line, e.lineWidth = Math.max(1.5, o * 0.04), f(), e.stroke(), e.fillStyle = p.light;
   for (const d of [-1, 1])
-    e.beginPath(), e.arc(s + d * r * 0.36 + i.x * r * 0.2, a - r * 0.12 + i.y * r * 0.15, Math.max(1, r * 0.15), 0, 7), e.fill();
+    e.beginPath(), e.arc(s + d * l * 0.36 + i.x * l * 0.2, a - l * 0.12 + i.y * l * 0.15, Math.max(1, l * 0.15), 0, 7), e.fill();
 }
 function ss(e, t, s, a, o) {
-  const i = Math.hypot(a.x - s.x, a.y - s.y) || 1, n = (a.x - s.x) / i, h = (a.y - s.y) / i, l = o * 0.2, r = Math.max(l, i - o * 0.24);
+  const i = Math.hypot(a.x - s.x, a.y - s.y) || 1, n = (a.x - s.x) / i, h = (a.y - s.y) / i, r = o * 0.2, l = Math.max(r, i - o * 0.24);
   e.save(), e.lineCap = "round";
   for (const c of [-0.2, 0.2]) {
     const f = s.x - h * c * o, d = s.y + n * c * o;
     for (const [u, k] of [[p.line, 0.12 * o + 2 * Math.max(1.5, o * 0.045)], [P(t)[1], 0.12 * o], [p.light, 0]]) {
       if (e.beginPath(), k) {
-        e.moveTo(f + n * l, d + h * l), e.lineTo(f + n * r, d + h * r), e.strokeStyle = u, e.lineWidth = k, e.stroke();
+        e.moveTo(f + n * r, d + h * r), e.lineTo(f + n * l, d + h * l), e.strokeStyle = u, e.lineWidth = k, e.stroke();
         continue;
       }
-      e.arc(f + n * r, d + h * r, o * 0.085, 0, 7), e.fillStyle = u, e.fill();
+      e.arc(f + n * l, d + h * l, o * 0.085, 0, 7), e.fillStyle = u, e.fill();
     }
   }
   e.restore();
@@ -770,25 +767,25 @@ function os(e, t, s, a) {
   e.closePath();
 }
 function Ct(e, t, s, a, o, i, n) {
-  const h = { x: !!s == !n.back ? -1 : 1, y: 0 }, l = n.out ?? 0, [, r, c] = P(s), f = Math.max(1.5, i * 0.045), d = (y, b, x, A, v = 0.05) => {
+  const h = { x: !!s == !n.back ? -1 : 1, y: 0 }, r = n.out ?? 0, [, l, c] = P(s), f = Math.max(1.5, i * 0.045), d = (y, b, x, A, v = 0.05) => {
     e.beginPath(), e.roundRect(y * h.x - x / 2, b - A / 2, x, A, v);
   }, u = (y, b = y) => {
     const x = e.createLinearGradient(0, -0.4, 0, 0.42);
     x.addColorStop(0, y), x.addColorStop(1, b), e.fillStyle = n.lit ? p.light : x, e.fill(), ie(e, i, f);
   };
   if (oe(e, a, o, i, { ...n, ahead: h }), t === "tackler" && !n.busy) for (const y of [-0.24, 0.24])
-    d(0.17 + l * 0.08, y, 0.42 + l * 0.16, 0.15), u(r, c), d(0.37 + l * 0.16, y, 0.15, 0.19), u(p.light);
+    d(0.17 + r * 0.08, y, 0.42 + r * 0.16, 0.15), u(l, c), d(0.37 + r * 0.16, y, 0.15, 0.19), u(p.light);
   if (t === "punter") {
-    const y = 0.24 + l * 0.16;
+    const y = 0.24 + r * 0.16;
     d(y, 0.2, 0.34, 0.14), u(p.light), d(y + 0.15, 0.1, 0.16, 0.34, 0.06), u(p.dark);
   }
   t === "kicker" && (d(0.33, 0.29, 0.2, 0.08, 0.02), u(p.dark));
   const k = t === "cheerleader";
   if (k) for (const y of [-1, 1])
-    e.beginPath(), e.moveTo(y * 0.24, 0.06), e.lineTo(y * 0.36, 0.14 - l * 0.46), e.strokeStyle = p.line, e.lineWidth = (0.1 * i + 2 * f) / i, e.stroke(), e.strokeStyle = r, e.lineWidth = 0.1, e.stroke();
-  if (e.translate(k ? 0 : -0.13 * h.x, 0), k && e.scale(0.8, 0.8), e.beginPath(), e.roundRect(-0.3, -0.3, 0.6, 0.6, 0.06), u(r, c), s && (e.save(), e.clip(), kt(e, p.light, 0.85, 0.3 - f / i / 2), e.restore()), ae(e, n.lit ? p.dark : p.light, h, -0.1, 0.13, 0.058, n.shut || n.quiet), k) for (const y of [-1, 1])
-    os(e, y * 0.46, 0.17 - l * 0.62, 0.21), u(n.quiet ? p.glass : p.light);
-  e.restore(), t === "kicker" && l < 1 && it(e, a + 0.33 * h.x * i, o + 0.1 * i, i, -Math.PI / 2, 0.95);
+    e.beginPath(), e.moveTo(y * 0.24, 0.06), e.lineTo(y * 0.36, 0.14 - r * 0.46), e.strokeStyle = p.line, e.lineWidth = (0.1 * i + 2 * f) / i, e.stroke(), e.strokeStyle = l, e.lineWidth = 0.1, e.stroke();
+  if (e.translate(k ? 0 : -0.13 * h.x, 0), k && e.scale(0.8, 0.8), e.beginPath(), e.roundRect(-0.3, -0.3, 0.6, 0.6, 0.06), u(l, c), s && (e.save(), e.clip(), kt(e, p.light, 0.85, 0.3 - f / i / 2), e.restore()), ae(e, n.lit ? p.dark : p.light, h, -0.1, 0.13, 0.058, n.shut || n.quiet), k) for (const y of [-1, 1])
+    os(e, y * 0.46, 0.17 - r * 0.62, 0.21), u(n.quiet ? p.glass : p.light);
+  e.restore(), t === "kicker" && r < 1 && it(e, a + 0.33 * h.x * i, o + 0.1 * i, i, -Math.PI / 2, 0.95);
 }
 const is = [
   [[0, 0]],
@@ -800,12 +797,12 @@ const is = [
 ];
 function as(e, t, s, a, o, i, n = 0) {
   e.save(), e.translate(a, o), e.rotate(n), e.beginPath(), e.roundRect(-i / 2, -i / 2, i, i, Math.min(4, i * 0.12)), e.fillStyle = P(t)[1], e.fill(), e.strokeStyle = p.line, e.lineWidth = Math.max(1.5, i * 0.06), e.stroke(), e.fillStyle = p.light;
-  for (const [h, l] of is[s - 1])
-    e.beginPath(), e.arc(h * i * 0.25, l * i * 0.25, i * 0.09, 0, 7), e.fill();
+  for (const [h, r] of is[s - 1])
+    e.beginPath(), e.arc(h * i * 0.25, r * i * 0.25, i * 0.09, 0, 7), e.fill();
   e.restore();
 }
-const Lt = () => ({ kind: null, at: -1, by: "mouse", why: "", say: "", blocked: /* @__PURE__ */ new Set(), detour: null, sell: -1, built: -1 }), Tt = 0.3, Pt = 0.62, ns = 0.35, Y = 0.76, J = 0.86, rs = 300, Dt = 700, ls = 480, Wt = 150, ut = 28, hs = [[0.5, 0.34], [0.04, 0.34]], qt = 0.55, Q = () => new N(0, 420, 17), G = [4, 5, 3, 6, 2, 7, 1, 8, 0, 9], pt = (e, t) => ({ x: e ? 16 + H / 2 : -H / 2, y: 0.39 + G[t] * 0.58 }), Bt = (e) => Math.floor(e.psyche / w.psyched * G.length), I = (e, t, s) => ({ x: e.x + (t.x - e.x) * s, y: e.y + (t.y - e.y) * s });
-class Es {
+const Lt = () => ({ kind: null, at: -1, by: "mouse", why: "", say: "", blocked: /* @__PURE__ */ new Set(), detour: null, sell: -1, built: -1 }), Tt = 0.3, Pt = 0.62, ns = 0.35, Y = 0.76, J = 0.86, rs = 300, Dt = 700, ls = 480, Wt = 150, ut = 28, hs = [[0.5, 0.34], [0.04, 0.34]], qt = 0.55, Q = () => new I(0, 420, 17), G = [4, 5, 3, 6, 2, 7, 1, 8, 0, 9], pt = (e, t) => ({ x: e ? 16 + H / 2 : -H / 2, y: 0.39 + G[t] * 0.58 }), Bt = (e) => Math.floor(e.psyche / w.psyched * G.length), _ = (e, t, s) => ({ x: e.x + (t.x - e.x) * s, y: e.y + (t.y - e.y) * s });
+class As {
   /** A dry scene has no splashes, so a page can hold many of them. */
   constructor(t, s, a = !1) {
     m(this, "clock", new $e());
@@ -826,7 +823,7 @@ class Es {
     /** The pause menu is up. */
     m(this, "board", !1);
     /** The route to draw for a team, and anything to paint on the grass under the players. The article's figures change these. */
-    m(this, "way", (t, s) => mt(t.steps[s], s, _(U(s), t.sides[s].row)));
+    m(this, "way", (t, s) => mt(t.steps[s], s, B(U(s), t.sides[s].row)));
     m(this, "under", null);
     /** How far each team's line sits from the middle of its row, in cells, so two in one row both show. */
     m(this, "lanes", [-0.13, 0.13]);
@@ -843,8 +840,8 @@ class Es {
     m(this, "rings", []);
     m(this, "flashes", []);
     m(this, "lines", [0, 1].map(() => ({ key: "", seen: "", now: [], was: [], born: -1e4, lit: -1e4 })));
-    m(this, "tees", [0, 1].map(() => ({ row: new N(2, 300, 24), pop: Q() })));
-    m(this, "fans", [0, 1].map(() => ({ size: G.map(() => new N(0, 380, 15)), hop: -1e4, hops: 1 })));
+    m(this, "tees", [0, 1].map(() => ({ row: new I(2, 300, 24), pop: Q() })));
+    m(this, "fans", [0, 1].map(() => ({ size: G.map(() => new I(0, 380, 15)), hop: -1e4, hops: 1 })));
     m(this, "dice", []);
     /** Points for a kick that is still in the air. */
     m(this, "aloft", [0, 0]);
@@ -883,26 +880,26 @@ class Es {
   /** Take in where everything is after a step. */
   sync(t) {
     const s = this.clock.now, a = /* @__PURE__ */ new Set();
-    for (const l of t.pods) for (const r of l.runners) {
-      a.add(r.id);
-      const c = { x: r.x, y: r.y };
-      let f = this.bodies.get(r.id);
+    for (const r of t.pods) for (const l of r.runners) {
+      a.add(l.id);
+      const c = { x: l.x, y: l.y };
+      let f = this.bodies.get(l.id);
       f || (f = {
-        id: r.id,
-        pod: l.id,
-        team: l.team,
-        kind: l.kind,
-        star: l.star,
+        id: l.id,
+        pod: r.id,
+        team: r.team,
+        kind: r.kind,
+        star: r.star,
         off: s + w.starCharge * 1e3,
         from: c,
         to: c,
-        dir: { x: l.team ? -1 : 1, y: 0 },
+        dir: { x: r.team ? -1 : 1, y: 0 },
         level: 1,
         shown: 1,
         slosh: 0,
         ball: !1,
         held: 0,
-        size: new N(0, 420, 20),
+        size: new I(0, 420, 20),
         squash: Q(),
         side: Q(),
         aside: { x: 0, y: 1 },
@@ -910,34 +907,34 @@ class Es {
         fly: null,
         hop: -1e4,
         gone: 0,
-        seed: r.id * 7919 % 1e3
-      }, f.size.to = 1, this.bodies.set(r.id, f)), f.from = f.to, f.to = c;
+        seed: l.id * 7919 % 1e3
+      }, f.size.to = 1, this.bodies.set(l.id, f)), f.from = f.to, f.to = c;
       const d = c.x - f.from.x, u = c.y - f.from.y;
-      !f.fly && Math.abs(d) + Math.abs(u) > 1e-3 && (f.dir = Math.abs(d) > Math.abs(u) ? { x: Math.sign(d), y: 0 } : { x: 0, y: Math.sign(u) }), f.level = r.stamina / C[l.kind].stamina, f.ball = r.ball, f.held = r.held;
+      !f.fly && Math.abs(d) + Math.abs(u) > 1e-3 && (f.dir = Math.abs(d) > Math.abs(u) ? { x: Math.sign(d), y: 0 } : { x: 0, y: Math.sign(u) }), f.level = l.stamina / C[r.kind].stamina, f.ball = l.ball, f.held = l.held;
     }
-    for (const l of this.bodies.values()) !a.has(l.id) && !l.gone && (l.gone = s || 1, l.from = l.to, l.ball = !1, l.held = 0);
-    const o = [...this.bodies.values()].filter((l) => !l.gone), i = new Map(t.pods.map((l) => [l.id, l])), n = (l, r) => l.star || r.star || !!i.get(l.pod)?.met.includes(r.pod);
-    for (const l of o) {
-      const r = !l.held && !l.star && !this.rolling(l.pod), c = (y) => Math.hypot(y.to.x - l.to.x, y.to.y - l.to.y), f = r ? o.find((y) => y.pod === l.pod && y.held && c(y) < Pt) : void 0, d = !!f || r && o.some((y) => y.pod === l.pod ? y.id < l.id && c(y) < ns : y.team !== l.team && c(y) < Pt && n(l, y));
-      d && !l.side.to && this.turnAside(l);
-      const u = f && this.posts.get(f.held), k = l.aside.x ? "x" : "y";
-      l.side.to = d ? Tt * (u ? Math.sign(Math.round((l.to[k] - F(u.cell)[k]) * 10)) || 1 : l.team ? -1 : 1) : 0;
+    for (const r of this.bodies.values()) !a.has(r.id) && !r.gone && (r.gone = s || 1, r.from = r.to, r.ball = !1, r.held = 0);
+    const o = [...this.bodies.values()].filter((r) => !r.gone), i = new Map(t.pods.map((r) => [r.id, r])), n = (r, l) => r.star || l.star || !!i.get(r.pod)?.met.includes(l.pod);
+    for (const r of o) {
+      const l = !r.held && !r.star && !this.rolling(r.pod), c = (y) => Math.hypot(y.to.x - r.to.x, y.to.y - r.to.y), f = l ? o.find((y) => y.pod === r.pod && y.held && c(y) < Pt) : void 0, d = !!f || l && o.some((y) => y.pod === r.pod ? y.id < r.id && c(y) < ns : y.team !== r.team && c(y) < Pt && n(r, y));
+      d && !r.side.to && this.turnAside(r);
+      const u = f && this.posts.get(f.held), k = r.aside.x ? "x" : "y";
+      r.side.to = d ? Tt * (u ? Math.sign(Math.round((r.to[k] - F(u.cell)[k]) * 10)) || 1 : r.team ? -1 : 1) : 0;
     }
     const h = /* @__PURE__ */ new Set();
-    for (const l of t.defenders) {
-      h.add(l.id);
-      let r = this.posts.get(l.id);
-      r || (r = { id: l.id, team: l.team, kind: l.kind, cell: l.cell, size: new N(0.2, 460, 19), squash: Q(), out: new N(0, 300, 16), born: this.ui, down: !1, lit: 0, holds: 0, gone: 0, seed: l.id * 6151 % 1e3, quiet: !1, left: 1 }, r.size.to = 1, this.posts.set(l.id, r)), r.holds = l.holds, r.quiet = t.tick < l.quiet, r.left = S[l.kind].life ? 1 - l.tackles / S[l.kind].life : 1, l.kind === "kicker" ? r.out.x = r.out.to = l.cool > 0 ? 1 : 0 : l.kind === "tackler" && (r.out.to = l.holds ? 1 : 0);
+    for (const r of t.defenders) {
+      h.add(r.id);
+      let l = this.posts.get(r.id);
+      l || (l = { id: r.id, team: r.team, kind: r.kind, cell: r.cell, size: new I(0.2, 460, 19), squash: Q(), out: new I(0, 300, 16), born: this.ui, down: !1, lit: 0, holds: 0, gone: 0, seed: r.id * 6151 % 1e3, quiet: !1, left: 1 }, l.size.to = 1, this.posts.set(r.id, l)), l.holds = r.holds, l.quiet = t.tick < r.quiet, l.left = S[r.kind].life ? 1 - r.tackles / S[r.kind].life : 1, r.kind === "kicker" ? l.out.x = l.out.to = r.cool > 0 ? 1 : 0 : r.kind === "tackler" && (l.out.to = r.holds ? 1 : 0);
     }
-    for (const l of this.posts.values()) !h.has(l.id) && !l.gone && (l.gone = this.ui || 1, l.size.to = 0);
-    for (const l of [0, 1]) {
-      const r = this.way(t, l), c = r.join(), f = this.lines[l];
+    for (const r of this.posts.values()) !h.has(r.id) && !r.gone && (r.gone = this.ui || 1, r.size.to = 0);
+    for (const r of [0, 1]) {
+      const l = this.way(t, r), c = l.join(), f = this.lines[r];
       if (c !== f.key) {
-        const d = c === f.seen || r[0] !== f.now[0];
-        f.was = d ? [] : f.now, f.now = r, f.key = c, f.born = d ? -1e4 : this.ui;
+        const d = c === f.seen || l[0] !== f.now[0];
+        f.was = d ? [] : f.now, f.now = l, f.key = c, f.born = d ? -1e4 : this.ui;
       }
-      this.tees[l].row.to = t.sides[l].row, this.fans[l].size.forEach((d, u) => {
-        d.to = u < Bt(t.sides[l]) ? 1 : 0;
+      this.tees[r].row.to = t.sides[r].row, this.fans[r].size.forEach((d, u) => {
+        d.to = u < Bt(t.sides[r]) ? 1 : 0;
       });
     }
   }
@@ -1018,8 +1015,8 @@ class Es {
       }
       case "kick":
         n(t.by)?.squash.kick(-9);
-        const h = a.at(t.from.x, t.from.y), [l, r] = ts(t.team);
-        this.flights.push({ what: "ball", team: t.team, id: 0, from: a.hit(h.x + l * a.c * J, h.y + r * a.c * J), to: () => t.to, born: o, ms: w.kicked * 1e3, high: 2 });
+        const h = a.at(t.from.x, t.from.y), [r, l] = ts(t.team);
+        this.flights.push({ what: "ball", team: t.team, id: 0, from: a.hit(h.x + r * a.c * J, h.y + l * a.c * J), to: () => t.to, born: o, ms: w.kicked * 1e3, high: 2 });
         break;
       case "landed":
         this.knock(R.landed), this.rings.push({ at: t.at, r: S.kicker.splash, born: o });
@@ -1080,9 +1077,9 @@ class Es {
   }
   /** Throw drops away from a blow. They fly, land, run together and dry up. */
   splash(t, s, a, o, i = 1) {
-    const { c: n } = this.layout, h = this.layout.at(t.x, t.y), l = this.layout.at(s.x, s.y), r = Math.hypot(h.x - l.x, h.y - l.y) < 1, c = Math.atan2(h.y - l.y, h.x - l.x);
+    const { c: n } = this.layout, h = this.layout.at(t.x, t.y), r = this.layout.at(s.x, s.y), l = Math.hypot(h.x - r.x, h.y - r.y) < 1, c = Math.atan2(h.y - r.y, h.x - r.x);
     for (let f = 0; f < Math.round(a * (this.look.calm ? 0.35 : 1)); f++) {
-      const d = r ? Math.random() * 6.3 : c + (Math.random() - 0.5) * (f % 3 ? 2.2 : 5.6), u = n * (2 + Math.random() * 8) * i;
+      const d = l ? Math.random() * 6.3 : c + (Math.random() - 0.5) * (f % 3 ? 2.2 : 5.6), u = n * (2 + Math.random() * 8) * i;
       this.drops.push({
         x: h.x + (Math.random() - 0.5) * n * 0.4,
         y: h.y + (Math.random() - 0.5) * n * 0.4,
@@ -1098,14 +1095,14 @@ class Es {
   }
   /** A word that rises from a spot, clear of the runners there: over them, or under them at the top of the pitch, and beside them on an upright one. */
   pop(t, s, a = 0.5, o = 950) {
-    const { layout: i, ctx: n } = this, { c: h } = i, l = i.at(t.x, t.y), r = Math.max(15, Math.min(22, h * 0.42));
-    if (i.wide) l.y += l.y - h * a - ut - r * 0.5 < i.y ? h * 0.8 + ut : -h * a;
+    const { layout: i, ctx: n } = this, { c: h } = i, r = i.at(t.x, t.y), l = Math.max(15, Math.min(22, h * 0.42));
+    if (i.wide) r.y += r.y - h * a - ut - l * 0.5 < i.y ? h * 0.8 + ut : -h * a;
     else {
-      this.font(r, 700);
+      this.font(l, 700);
       const c = n.measureText(s).width, f = c / 2 + h * 0.8;
-      l.x += l.x + f + c / 2 > this.w ? -f : f;
+      r.x += r.x + f + c / 2 > this.w ? -f : f;
     }
-    this.popups.push({ at: l, text: s, size: r, born: this.ui, ms: o });
+    this.popups.push({ at: r, text: s, size: l, born: this.ui, ms: o });
   }
   stamp(t, s = "", a = 1100, o = () => this.layout.at(16 / 2, 6 / 2), i = 56) {
     this.stamps = [{ text: t, sub: s, born: this.clock.now, ms: a, at: o, size: Math.max(24, Math.min(i, i * Math.min(this.w, this.h) / 560)) }];
@@ -1138,10 +1135,10 @@ class Es {
       i.air > 0 ? (i.air -= t, i.vx *= Math.exp(-t / 320), i.vy *= Math.exp(-t / 320), i.air <= 0 && (i.vx *= 0.06, i.vy *= 0.06, i.r *= 1.3)) : (i.life -= t, i.life < 380 && (i.r *= Math.exp(-t / 170))), i.x += i.vx * s, i.y += i.vy * s;
     const o = this.drops.filter((i) => i.air <= 0);
     for (let i = 0; i < o.length; i++) for (let n = i + 1; n < o.length; n++) {
-      const h = o[i], l = o[n], r = l.x - h.x, c = l.y - h.y, f = Math.hypot(r, c) || 1;
-      if (f > a * 0.5 || h.ink !== l.ink) continue;
+      const h = o[i], r = o[n], l = r.x - h.x, c = r.y - h.y, f = Math.hypot(l, c) || 1;
+      if (f > a * 0.5 || h.ink !== r.ink) continue;
       const d = a * 0.7 * s / f / 2;
-      h.x += r * d, h.y += c * d, l.x -= r * d, l.y -= c * d;
+      h.x += l * d, h.y += c * d, r.x -= l * d, r.y -= c * d;
     }
     this.drops = this.drops.filter((i) => i.r > 0.8 && i.life > 0);
   }
@@ -1151,8 +1148,8 @@ class Es {
   /** Where a runner is on the pitch right now, with its step aside. */
   where(t) {
     if (!t) return null;
-    if (t.fly) return I(t.fly.from, t.to, tt(Math.min(1, (this.clock.now - t.fly.born) / t.fly.ms)));
-    const s = I(t.from, t.to, this.part);
+    if (t.fly) return _(t.fly.from, t.to, tt(Math.min(1, (this.clock.now - t.fly.born) / t.fly.ms)));
+    const s = _(t.from, t.to, this.part);
     return { x: s.x + t.aside.x * t.side.x, y: s.y + t.aside.y * t.side.x };
   }
   /** The way a runner faces on the screen. */
@@ -1174,7 +1171,7 @@ class Es {
   draw(t, s = 0) {
     const { ctx: a, layout: o, scale: i } = this;
     if (this.part = s, this.dyed !== p.id && (this.dyed = p.id, this.paint()), a.setTransform(1, 0, 0, 1, 0, 0), a.clearRect(0, 0, this.canvas.width, this.canvas.height), a.setTransform(i, 0, 0, i, 0, 0), a.lineJoin = a.lineCap = "round", this.trauma > 0 && !this.held) {
-      const h = this.trauma ** 2, l = this.clock.now / 34, r = Math.min(1, o.c / 48), c = o.at(16 / 2, 6 / 2), f = (k) => Math.sin(l * k) * 0.6 + Math.sin(l * k * 1.9 + k) * 0.4, d = K.x * h * f(1) * r, u = K.y * h * f(1.3) * r;
+      const h = this.trauma ** 2, r = this.clock.now / 34, l = Math.min(1, o.c / 48), c = o.at(16 / 2, 6 / 2), f = (k) => Math.sin(r * k) * 0.6 + Math.sin(r * k * 1.9 + k) * 0.4, d = K.x * h * f(1) * l, u = K.y * h * f(1.3) * l;
       this.most.shake = Math.max(this.most.shake, Math.hypot(d, u)), a.translate(c.x + d, c.y + u), a.rotate(K.roll * h * f(0.8) * Math.PI / 180), a.translate(-c.x, -c.y);
     }
     a.drawImage(this.grass, 0, 0, this.w, this.h), this.drawSeats();
@@ -1200,14 +1197,14 @@ class Es {
     o.setTransform(s, 0, 0, s, 0, 0), o.clearRect(0, 0, this.w, this.h);
     const i = t.box(0, 0, 16, 6), n = Math.min(13, a * 0.3), h = Math.max(1.5, a * 0.045);
     o.save(), o.beginPath(), o.roundRect(i.x, i.y, i.w, i.h, n), o.clip();
-    const l = (f, d) => {
+    const r = (f, d) => {
       const u = t.box(f, 0, d, 6);
       o.fillRect(u.x, u.y, u.w, u.h);
     };
     for (const f of [0, 1])
-      o.fillStyle = p.pitch[f], l(f ? 16 / 2 : 0, 16 / 2);
+      o.fillStyle = p.pitch[f], r(f ? 16 / 2 : 0, 16 / 2);
     o.fillStyle = `${p.chalk}22`;
-    for (let f = 1; f < 15; f += 4) l(f, 2);
+    for (let f = 1; f < 15; f += 4) r(f, 2);
     o.strokeStyle = p.chalk, o.lineWidth = h;
     for (const f of [0, 1]) {
       const d = t.box(f ? 15 : 0, 0, 1, 6), u = a * 0.42;
@@ -1216,13 +1213,13 @@ class Es {
         o.moveTo(d.x + k, d.y + d.h), o.lineTo(d.x + k + d.h, d.y);
       o.stroke(), o.restore();
     }
-    const r = (f, d, u = []) => {
+    const l = (f, d, u = []) => {
       const k = t.at(f, 0), y = t.at(f, 6);
       o.setLineDash(u.map((b) => b * a)), o.lineWidth = d, o.beginPath(), o.moveTo(k.x, k.y), o.lineTo(y.x, y.y), o.stroke();
     }, c = 14 / 100;
-    for (const f of [1, 15]) r(f, h * 1.8);
-    for (const f of [1 + 22 * c, 15 - 22 * c, 16 / 2]) r(f, h);
-    for (const f of [16 / 2 - 10 * c, 16 / 2 + 10 * c]) r(f, h, [0.36, 0.24]);
+    for (const f of [1, 15]) l(f, h * 1.8);
+    for (const f of [1 + 22 * c, 15 - 22 * c, 16 / 2]) l(f, h);
+    for (const f of [16 / 2 - 10 * c, 16 / 2 + 10 * c]) l(f, h, [0.36, 0.24]);
     o.setLineDash([]), o.restore(), o.strokeStyle = o.fillStyle = p.chalk, o.lineWidth = h * 1.6;
     for (const f of [1, 15]) {
       const [d, u] = [-1, 1].map((k) => t.at(f, 3 + k * qt));
@@ -1247,10 +1244,10 @@ class Es {
     for (const o of [0, 1]) {
       const i = this.fans[o], n = s.ahead(o);
       for (let h = 0; h < G.length; h++) {
-        const l = i.size[h].x;
-        if (l < 0.05) continue;
-        const r = (this.clock.now - i.hop - h * 24) / 380, c = r > 0 && (r < i.hops || i.size.every((u) => u.to)) ? Math.abs(Math.sin(r * Math.PI)) : 0, f = pt(o, h), d = s.at(f.x, f.y);
-        es(t, o, d.x, d.y - (this.look.calm ? 0 : c * a * 0.3), a * 0.8 * l, n);
+        const r = i.size[h].x;
+        if (r < 0.05) continue;
+        const l = (this.clock.now - i.hop - h * 24) / 380, c = l > 0 && (l < i.hops || i.size.every((u) => u.to)) ? Math.abs(Math.sin(l * Math.PI)) : 0, f = pt(o, h), d = s.at(f.x, f.y);
+        es(t, o, d.x, d.y - (this.look.calm ? 0 : c * a * 0.3), a * 0.8 * r, n);
       }
     }
   }
@@ -1265,17 +1262,17 @@ class Es {
     }
     s.strokeStyle = `${p.line}38`, s.lineWidth = 1, s.beginPath();
     for (let h = 0; h <= 6; h++) {
-      const l = a.at(i + h, 0), r = a.at(i + h, 6);
-      s.moveTo(l.x, l.y), s.lineTo(r.x, r.y);
+      const r = a.at(i + h, 0), l = a.at(i + h, 6);
+      s.moveTo(r.x, r.y), s.lineTo(l.x, l.y);
     }
     for (let h = 0; h <= 6; h++) {
-      const l = a.at(i, h), r = a.at(i + 6, h);
-      s.moveTo(l.x, l.y), s.lineTo(r.x, r.y);
+      const r = a.at(i, h), l = a.at(i + 6, h);
+      s.moveTo(r.x, r.y), s.lineTo(l.x, l.y);
     }
     s.stroke(), s.strokeStyle = `${p.line}8C`, s.lineWidth = Math.max(1.5, a.c * 0.05), s.beginPath();
     for (const h of o.blocked) if (h !== o.built) {
-      const l = a.at(O(h) + 0.5, g(h) + 0.5), r = a.c * 0.14;
-      s.moveTo(l.x - r, l.y - r), s.lineTo(l.x + r, l.y + r), s.moveTo(l.x + r, l.y - r), s.lineTo(l.x - r, l.y + r);
+      const r = a.at(O(h) + 0.5, g(h) + 0.5), l = a.c * 0.14;
+      s.moveTo(r.x - l, r.y - l), s.lineTo(r.x + l, r.y + l), s.moveTo(r.x + l, r.y - l), s.lineTo(r.x - l, r.y + l);
     }
     s.stroke();
   }
@@ -1286,30 +1283,30 @@ class Es {
   }
   trace(t, s = 1) {
     const { ctx: a } = this, o = this.layout.c * 0.3;
-    let i = s * t.reduce((n, h, l) => n + (l ? Math.hypot(h.x - t[l - 1].x, h.y - t[l - 1].y) : 0), 0);
+    let i = s * t.reduce((n, h, r) => n + (r ? Math.hypot(h.x - t[r - 1].x, h.y - t[r - 1].y) : 0), 0);
     if (a.beginPath(), !(t.length < 2)) {
       a.moveTo(t[0].x, t[0].y);
       for (let n = 1; n < t.length; n++) {
-        const h = t[n - 1], l = t[n], r = Math.hypot(l.x - h.x, l.y - h.y) || 1;
-        if (i < r) {
-          a.lineTo(h.x + (l.x - h.x) * i / r, h.y + (l.y - h.y) * i / r);
+        const h = t[n - 1], r = t[n], l = Math.hypot(r.x - h.x, r.y - h.y) || 1;
+        if (i < l) {
+          a.lineTo(h.x + (r.x - h.x) * i / l, h.y + (r.y - h.y) * i / l);
           return;
         }
-        i -= r, n < t.length - 1 ? a.arcTo(l.x, l.y, t[n + 1].x, t[n + 1].y, o) : a.lineTo(l.x, l.y);
+        i -= l, n < t.length - 1 ? a.arcTo(r.x, r.y, t[n + 1].x, t[n + 1].y, o) : a.lineTo(r.x, r.y);
       }
     }
   }
   /** A team's way to the try line: chalk, dashed, moving the way its runners will. Away's dashes are short, so the two differ by more than colour. */
   drawLine(t) {
-    const { ctx: s, layout: a } = this, { c: o } = a, i = this.lines[t], n = this.ui - i.born, h = this.ui - i.lit < 900, l = (c, f, d = 1) => {
+    const { ctx: s, layout: a } = this, { c: o } = a, i = this.lines[t], n = this.ui - i.born, h = this.ui - i.lit < 900, r = (c, f, d = 1) => {
       if (c.length < 2 || f <= 0) return;
       const u = this.bends(c, t);
       s.globalAlpha = f, s.setLineDash(hs[t].map((k) => k * o)), s.lineDashOffset = -(this.beat / 1e3) * o * 0.8;
       for (const [k, y] of [[p.chalk, 0.2], [P(t)[1], 0.095]])
         this.trace(u, d), s.strokeStyle = k, s.lineWidth = o * y * (h ? 1.6 : 1), s.stroke();
       s.setLineDash([]), s.globalAlpha = 1;
-    }, r = this.hands[t ? 0 : 1].detour;
-    l(i.was, this.look.calm ? 0 : 1 - n / 260), l(i.now, r ? 0.3 : 1, this.look.calm ? 1 : Ge(Math.min(1, n / 520))), r && (l(r, 1), i.seen = r.join());
+    }, l = this.hands[t ? 0 : 1].detour;
+    r(i.was, this.look.calm ? 0 : 1 - n / 260), r(i.now, l ? 0.3 : 1, this.look.calm ? 1 : Ge(Math.min(1, n / 520))), l && (r(l, 1), i.seen = l.join());
   }
   /** A new lane has been picked: its spot pops and the lane lights up. */
   aim(t) {
@@ -1318,9 +1315,9 @@ class Es {
   /** Where runners can start: a button for each lane along the try line, and light down the one in use. */
   drawLanes(t) {
     if (!this.people.includes(t)) return;
-    const { ctx: s, layout: a } = this, { c: o } = a, i = this.tees[t].row.x, n = (y, b) => a.at(t ? 16 - y : y, b), h = a.ahead(t), l = Math.max(this.pull[t] ? 1 : 0, 1 - (this.ui - this.aimed[t]) / 700), r = 6, c = n(1, i), f = n(1 + r, i), d = (this.touch ? 0.4 : 0) + 0.45 * Math.max(0, l);
+    const { ctx: s, layout: a } = this, { c: o } = a, i = this.tees[t].row.x, n = (y, b) => a.at(t ? 16 - y : y, b), h = a.ahead(t), r = Math.max(this.pull[t] ? 1 : 0, 1 - (this.ui - this.aimed[t]) / 700), l = 6, c = n(1, i), f = n(1 + l, i), d = (this.touch ? 0.4 : 0) + 0.45 * Math.max(0, r);
     if (d > 0) {
-      const y = s.createLinearGradient(c.x, c.y, a.wide ? f.x : c.x, a.wide ? c.y : f.y), b = a.box(t ? 15 - r : 1, i, r, 1);
+      const y = s.createLinearGradient(c.x, c.y, a.wide ? f.x : c.x, a.wide ? c.y : f.y), b = a.box(t ? 15 - l : 1, i, l, 1);
       y.addColorStop(0, `${p.light}FF`), y.addColorStop(1, `${p.light}00`), s.globalAlpha = d, s.fillStyle = y, s.fillRect(b.x, b.y, b.w, b.h), s.globalAlpha = 1;
     }
     if (!this.touch) return;
@@ -1335,11 +1332,11 @@ class Es {
   }
   /** The kick-off spot: a ball on its tee, on a tab that slides along the line. */
   drawTee(t, s) {
-    const { ctx: a, layout: o } = this, { c: i } = o, n = this.tees[s], h = t.sides[s], l = o.at(s ? 16 - 0.5 : 0.5, n.row.x + 0.5), r = 1 + n.pop.x * 0.6, c = i * (this.touch && this.people.includes(s) ? 0.98 : 0.76) * r, d = [...this.bodies.values()].some((u) => u.team === s && u.ball && (u.to.x <= 0 || u.to.x >= 16)) || t.phase !== "play" || t.tick - h.sent >= M(w.sendGap);
-    if (a.beginPath(), a.roundRect(l.x - c / 2, l.y - c / 2, c, c, i * 0.09), a.fillStyle = P(s)[1], a.fill(), a.strokeStyle = p.line, a.lineWidth = Math.max(1.5, i * 0.045), a.stroke(), d) it(a, l.x, l.y, i, o.wide ? 0 : -Math.PI / 2, 1.15);
+    const { ctx: a, layout: o } = this, { c: i } = o, n = this.tees[s], h = t.sides[s], r = o.at(s ? 16 - 0.5 : 0.5, n.row.x + 0.5), l = 1 + n.pop.x * 0.6, c = i * (this.touch && this.people.includes(s) ? 0.98 : 0.76) * l, d = [...this.bodies.values()].some((u) => u.team === s && u.ball && (u.to.x <= 0 || u.to.x >= 16)) || t.phase !== "play" || t.tick - h.sent >= M(w.sendGap);
+    if (a.beginPath(), a.roundRect(r.x - c / 2, r.y - c / 2, c, c, i * 0.09), a.fillStyle = P(s)[1], a.fill(), a.strokeStyle = p.line, a.lineWidth = Math.max(1.5, i * 0.045), a.stroke(), d) it(a, r.x, r.y, i, o.wide ? 0 : -Math.PI / 2, 1.15);
     else {
       const u = Math.min(1, (t.tick - h.sent) / M(w.sendGap)), k = i * 0.1;
-      a.fillStyle = `${p.light}B3`, a.fillRect(l.x - c / 2 + k, l.y + c / 2 - k - (c - k * 2) * u, c - k * 2, (c - k * 2) * u);
+      a.fillStyle = `${p.light}B3`, a.fillRect(r.x - c / 2 + k, r.y + c / 2 - k - (c - k * 2) * u, c - k * 2, (c - k * 2) * u);
     }
     this.pull[s] && this.drawWaiting(s, this.pull[s], n.row.x, j(h), 0.75);
     for (const u of t.due) u.team === s && this.drawWaiting(s, u.kind, u.row, u.star, this.look.calm ? 0.7 : 0.45 + 0.35 * Math.abs(Math.sin(this.clock.now / 170)));
@@ -1354,16 +1351,16 @@ class Es {
     }
   }
   drawWaiting(t, s, a, o, i) {
-    const { ctx: n, layout: h } = this, l = h.ahead(t);
-    n.globalAlpha = i, Xt(a, s, o).map((r, c) => ({ i: c, p: h.at(t ? 16 - 2.4 + c * w.gap : 2.4 - c * w.gap, r + 0.5) })).reverse().forEach(({ i: r, p: c }) => Ot(n, s, t, c.x, c.y, h.c * Y * (o ? 1.3 : 1), { ahead: l, level: 0.8, ball: !r })), n.globalAlpha = 1;
+    const { ctx: n, layout: h } = this, r = h.ahead(t);
+    n.globalAlpha = i, Xt(a, s, o).map((l, c) => ({ i: c, p: h.at(t ? 16 - 2.4 + c * w.gap : 2.4 - c * w.gap, l + 0.5) })).reverse().forEach(({ i: l, p: c }) => Ot(n, s, t, c.x, c.y, h.c * Y * (o ? 1.3 : 1), { ahead: r, level: 0.8, ball: !l })), n.globalAlpha = 1;
   }
   /** Both sides' dice on a board clear of the runners: they tumble, settle in pairs, and the ones that lose fade. */
   drawRoll(t) {
-    const { ctx: s, layout: a } = this, o = this.clock.now - t.born, i = Math.max(20, Math.min(34, a.c * 0.5)), n = i * 0.28, l = Math.max(...t.rolls.map((y) => y.length)) * (i + n) + n, r = 2 * (i + n) + n, c = a.at(t.at.x, t.at.y), f = this.look.calm || o > ls, d = this.look.calm ? 1 : ft(Math.min(1, o / 200)), u = a.wide ? c.x : c.x + (c.x + a.c + l > this.w ? -1 : 1) * (a.c * 0.7 + l / 2), k = a.wide ? c.y - a.c * 0.7 - r < 4 ? c.y + a.c * 0.7 + r / 2 : c.y - a.c * 0.7 - r / 2 : c.y;
-    s.save(), s.translate(Math.max(l / 2 + 4, Math.min(this.w - l / 2 - 4, u)), k), s.scale(d, d), s.beginPath(), s.roundRect(-l / 2, -r / 2, l, r, 9), s.fillStyle = p.page, s.fill(), s.strokeStyle = p.text, s.lineWidth = 1.5, s.stroke();
+    const { ctx: s, layout: a } = this, o = this.clock.now - t.born, i = Math.max(20, Math.min(34, a.c * 0.5)), n = i * 0.28, r = Math.max(...t.rolls.map((y) => y.length)) * (i + n) + n, l = 2 * (i + n) + n, c = a.at(t.at.x, t.at.y), f = this.look.calm || o > ls, d = this.look.calm ? 1 : ft(Math.min(1, o / 200)), u = a.wide ? c.x : c.x + (c.x + a.c + r > this.w ? -1 : 1) * (a.c * 0.7 + r / 2), k = a.wide ? c.y - a.c * 0.7 - l < 4 ? c.y + a.c * 0.7 + l / 2 : c.y - a.c * 0.7 - l / 2 : c.y;
+    s.save(), s.translate(Math.max(r / 2 + 4, Math.min(this.w - r / 2 - 4, u)), k), s.scale(d, d), s.beginPath(), s.roundRect(-r / 2, -l / 2, r, l, 9), s.fillStyle = p.page, s.fill(), s.strokeStyle = p.text, s.lineWidth = 1.5, s.stroke();
     for (const y of [1, 0]) t.rolls[y].forEach((b, x) => {
       const A = t.rolls[y ? 0 : 1][x], v = f && A !== void 0 && b <= A, E = Math.floor(o / 70) + x * 2 + y * 3;
-      s.globalAlpha = v ? 0.28 : 1, as(s, y, f ? b : E % 6 + 1, -l / 2 + n + i / 2 + x * (i + n), y ? -(i + n) / 2 : (i + n) / 2, i * (f && !v && A !== void 0 ? 1.1 : 1), f ? 0 : Math.sin(E * 2.1) * 0.35);
+      s.globalAlpha = v ? 0.28 : 1, as(s, y, f ? b : E % 6 + 1, -r / 2 + n + i / 2 + x * (i + n), y ? -(i + n) / 2 : (i + n) / 2, i * (f && !v && A !== void 0 ? 1.1 : 1), f ? 0 : Math.sin(E * 2.1) * 0.35);
     });
     s.restore();
   }
@@ -1380,48 +1377,48 @@ class Es {
   }
   /** Returns what goes over everything else: arms and the ball. */
   drawPlayers() {
-    const { ctx: t, layout: s } = this, { c: a } = s, o = this.clock.now, i = [], n = [], h = (r) => !this.look.calm && (o + r * 17) % 4300 < 110, l = s.box(0, -1, 16, 8);
-    for (const r of this.posts.values()) {
-      const c = F(r.cell), f = s.at(c.x, c.y), d = r.holds ? this.bodies.get(r.holds) : void 0, u = this.where(d), k = u ? s.at(u.x, u.y) : null;
-      u && (r.at = u);
-      const y = r.at ? Math.max(0, r.out.x) * (r.kind === "tackler" ? 0.38 : r.kind === "punter" ? 0.5 : 0) : 0, b = r.at ? I(c, r.at, y) : c, x = s.at(b.x, b.y), A = this.look.calm ? 0 : 1 - Ue(Math.min(1, (this.ui - r.born) / Wt)), v = k ?? (r.kind === "punter" && r.at && r.out.x > 0.05 ? s.at(r.at.x, r.at.y) : null), E = !!v && (v.x - x.x) * (r.team ? -1 : 1) < -a * 0.2;
-      k && n.push(() => ss(t, r.team, x, I(x, k, Math.min(1, Math.max(r.kind === "tackler" ? r.out.x : 0, a * 0.5 / Math.hypot(k.x - x.x, k.y - x.y)))), a)), i.push({ y: x.y, draw: () => {
-        if (t.globalAlpha = Math.min(1, Math.max(0, r.size.x)), this.shade((f.x + x.x) / 2, (f.y + x.y) / 2 + a * 0.4, a * 0.36), Ct(t, r.kind, r.team, x.x, x.y - A * a * 0.9, a * J * Math.max(0.05, r.size.x), { squash: this.look.calm ? 0 : r.squash.x, out: Math.max(0, Math.min(1.2, r.out.x)), shut: h(r.seed), lit: this.look.flash && o < r.lit, back: E, busy: !!k, quiet: r.quiet }), r.left < 1) {
-          const W = a * 0.56, q = Math.max(3, a * 0.07), B = x.y + a * 0.42;
-          t.fillStyle = p.line, t.fillRect(x.x - W / 2 - 1, B - 1, W + 2, q + 2), t.fillStyle = p.light, t.fillRect(x.x - W / 2, B, W * r.left, q);
+    const { ctx: t, layout: s } = this, { c: a } = s, o = this.clock.now, i = [], n = [], h = (l) => !this.look.calm && (o + l * 17) % 4300 < 110, r = s.box(0, -1, 16, 8);
+    for (const l of this.posts.values()) {
+      const c = F(l.cell), f = s.at(c.x, c.y), d = l.holds ? this.bodies.get(l.holds) : void 0, u = this.where(d), k = u ? s.at(u.x, u.y) : null;
+      u && (l.at = u);
+      const y = l.at ? Math.max(0, l.out.x) * (l.kind === "tackler" ? 0.38 : l.kind === "punter" ? 0.5 : 0) : 0, b = l.at ? _(c, l.at, y) : c, x = s.at(b.x, b.y), A = this.look.calm ? 0 : 1 - Ue(Math.min(1, (this.ui - l.born) / Wt)), v = k ?? (l.kind === "punter" && l.at && l.out.x > 0.05 ? s.at(l.at.x, l.at.y) : null), E = !!v && (v.x - x.x) * (l.team ? -1 : 1) < -a * 0.2;
+      k && n.push(() => ss(t, l.team, x, _(x, k, Math.min(1, Math.max(l.kind === "tackler" ? l.out.x : 0, a * 0.5 / Math.hypot(k.x - x.x, k.y - x.y)))), a)), i.push({ y: x.y, draw: () => {
+        if (t.globalAlpha = Math.min(1, Math.max(0, l.size.x)), this.shade((f.x + x.x) / 2, (f.y + x.y) / 2 + a * 0.4, a * 0.36), Ct(t, l.kind, l.team, x.x, x.y - A * a * 0.9, a * J * Math.max(0.05, l.size.x), { squash: this.look.calm ? 0 : l.squash.x, out: Math.max(0, Math.min(1.2, l.out.x)), shut: h(l.seed), lit: this.look.flash && o < l.lit, back: E, busy: !!k, quiet: l.quiet }), l.left < 1) {
+          const D = a * 0.56, W = Math.max(3, a * 0.07), q = x.y + a * 0.42;
+          t.fillStyle = p.line, t.fillRect(x.x - D / 2 - 1, q - 1, D + 2, W + 2), t.fillStyle = p.light, t.fillRect(x.x - D / 2, q, D * l.left, W);
         }
         t.globalAlpha = 1;
       } });
     }
-    for (const r of this.bodies.values()) {
-      const c = this.where(r), f = r.gone ? Math.max(0, 1 - (o - r.gone) / 420) : 1, d = s.at(c.x, c.y), u = r.fly ? Math.min(1, (o - r.fly.born) / r.fly.ms) : 0, k = (o - r.hop) / 380, y = r.fly ? Math.sin(u * Math.PI) * a * 0.9 : k < 1 && !this.look.calm ? Math.sin(k * Math.PI) * a * 0.75 : 0, b = Math.abs(r.to.x - r.from.x) + Math.abs(r.to.y - r.from.y) > 1e-3, x = b && !this.look.calm && !r.fly ? Math.abs(Math.sin((c.x + c.y) * 3.6 + r.seed)) * a * 0.07 : 0, A = this.rolling(r.pod), v = r.star ? Math.min(1, 1 - (r.off - o) / (w.starCharge * 1e3)) : 1, E = (r.held || A || v < 1) && !this.look.calm ? Math.sin(o / 24 + r.seed) * a * 0.02 : 0, W = this.facing(r), q = d.x + E, B = d.y, de = r.ball && this.flights.some((vt) => vt.what === "ball" && vt.id === r.id), ct = a * Y * (r.star ? 1 + 0.4 * v : 1);
+    for (const l of this.bodies.values()) {
+      const c = this.where(l), f = l.gone ? Math.max(0, 1 - (o - l.gone) / 420) : 1, d = s.at(c.x, c.y), u = l.fly ? Math.min(1, (o - l.fly.born) / l.fly.ms) : 0, k = (o - l.hop) / 380, y = l.fly ? Math.sin(u * Math.PI) * a * 0.9 : k < 1 && !this.look.calm ? Math.sin(k * Math.PI) * a * 0.75 : 0, b = Math.abs(l.to.x - l.from.x) + Math.abs(l.to.y - l.from.y) > 1e-3, x = b && !this.look.calm && !l.fly ? Math.abs(Math.sin((c.x + c.y) * 3.6 + l.seed)) * a * 0.07 : 0, A = this.rolling(l.pod), v = l.star ? Math.min(1, 1 - (l.off - o) / (w.starCharge * 1e3)) : 1, E = (l.held || A || v < 1) && !this.look.calm ? Math.sin(o / 24 + l.seed) * a * 0.02 : 0, D = this.facing(l), W = d.x + E, q = d.y, de = l.ball && this.flights.some((vt) => vt.what === "ball" && vt.id === l.id), ct = a * Y * (l.star ? 1 + 0.4 * v : 1);
       i.push({ y: d.y + 0.1, draw: () => {
-        t.save(), t.beginPath(), t.rect(l.x, l.y, l.w, l.h), t.clip(), t.globalAlpha = f * Math.min(1, Math.max(0, r.size.x * 1.5)), this.shade(q, B + a * 0.32, a * (0.28 - y / a * 0.08)), r.star && this.drawStar(r, q, B, v, ct), Ot(t, r.kind, r.team, q, B - y - x, ct * Math.max(0.05, r.size.x), {
-          ahead: W,
-          level: r.shown,
-          slosh: this.look.calm ? 0 : Math.min(1, r.slosh + (b ? 0.12 : 0)),
-          now: this.beat + r.seed,
-          squash: this.look.calm ? 0 : r.squash.x + (A ? 0.12 : 0),
-          lit: this.look.flash && o < r.lit,
-          shut: h(r.seed),
-          spin: r.fly && !this.look.calm ? u * Math.PI * 2 * (r.team ? 1 : -1) : 0
+        t.save(), t.beginPath(), t.rect(r.x, r.y, r.w, r.h), t.clip(), t.globalAlpha = f * Math.min(1, Math.max(0, l.size.x * 1.5)), this.shade(W, q + a * 0.32, a * (0.28 - y / a * 0.08)), l.star && this.drawStar(l, W, q, v, ct), Ot(t, l.kind, l.team, W, q - y - x, ct * Math.max(0.05, l.size.x), {
+          ahead: D,
+          level: l.shown,
+          slosh: this.look.calm ? 0 : Math.min(1, l.slosh + (b ? 0.12 : 0)),
+          now: this.beat + l.seed,
+          squash: this.look.calm ? 0 : l.squash.x + (A ? 0.12 : 0),
+          lit: this.look.flash && o < l.lit,
+          shut: h(l.seed),
+          spin: l.fly && !this.look.calm ? u * Math.PI * 2 * (l.team ? 1 : -1) : 0
         }), t.restore();
-      } }), r.ball && !de && c.x > 0 && c.x < 16 && n.push(() => re(t, r.kind, q, B - y - x, ct, W, this.arm(r)));
+      } }), l.ball && !de && c.x > 0 && c.x < 16 && n.push(() => re(t, l.kind, W, q - y - x, ct, D, this.arm(l)));
     }
-    return i.sort((r, c) => r.y - c.y).forEach((r) => r.draw()), n;
+    return i.sort((l, c) => l.y - c.y).forEach((l) => l.draw()), n;
   }
   /** A superstar draws the light in while it charges up, then leaves a streak behind it. */
   drawStar(t, s, a, o, i) {
     const { ctx: n } = this, h = this.facing(t);
     if (n.save(), o < 1) {
       n.strokeStyle = p.accent[1], n.lineWidth = Math.max(2, i * 0.09);
-      for (const l of [0, 0.5]) {
-        const r = (o * 2 + l) % 1;
-        n.globalAlpha = r, n.beginPath(), n.arc(s, a, i * (1.5 - r), 0, 7), n.stroke();
+      for (const r of [0, 0.5]) {
+        const l = (o * 2 + r) % 1;
+        n.globalAlpha = l, n.beginPath(), n.arc(s, a, i * (1.5 - l), 0, 7), n.stroke();
       }
     } else {
-      const l = i * 2.6, r = n.createLinearGradient(s, a, s - h.x * l, a - h.y * l);
-      r.addColorStop(0, p.accent[1]), r.addColorStop(1, `${p.accent[0]}00`), n.strokeStyle = r, n.lineCap = "butt", n.lineWidth = i * 0.72, n.beginPath(), n.moveTo(s, a), n.lineTo(s - h.x * l, a - h.y * l), n.stroke();
+      const r = i * 2.6, l = n.createLinearGradient(s, a, s - h.x * r, a - h.y * r);
+      l.addColorStop(0, p.accent[1]), l.addColorStop(1, `${p.accent[0]}00`), n.strokeStyle = l, n.lineCap = "butt", n.lineWidth = i * 0.72, n.beginPath(), n.moveTo(s, a), n.lineTo(s - h.x * r, a - h.y * r), n.stroke();
     }
     n.restore();
   }
@@ -1444,36 +1441,36 @@ class Es {
       c && (n(i.sell, S[c.kind].reach), h(i.sell));
     }
     if (!i.kind || i.at < 0 || i.at === i.built) return;
-    const l = [...this.posts.values()].find((c) => c.team === t && c.cell === i.at && !c.gone);
-    if (l) {
-      n(i.at, S[l.kind].reach), h(i.at);
+    const r = [...this.posts.values()].find((c) => c.team === t && c.cell === i.at && !c.gone);
+    if (r) {
+      n(i.at, S[r.kind].reach), h(i.at);
       return;
     }
-    const r = a.at(O(i.at) + 0.5, g(i.at) + 0.5);
-    (!i.why || i.why === "cheers") && n(i.at, S[i.kind].reach), s.globalAlpha = i.why ? 0.45 : 0.9, Ct(s, i.kind, t, r.x, r.y, o * J, {}), s.globalAlpha = 1, h(i.at);
+    const l = a.at(O(i.at) + 0.5, g(i.at) + 0.5);
+    (!i.why || i.why === "cheers") && n(i.at, S[i.kind].reach), s.globalAlpha = i.why ? 0.45 : 0.9, Ct(s, i.kind, t, l.x, l.y, o * J, {}), s.globalAlpha = 1, h(i.at);
   }
   /** Words over a hand: the price, or why not. Clear of the finger that is pressing there. */
   drawBubble(t) {
     const { ctx: s, layout: a } = this, o = this.hands[t], i = o.kind ? o.at : o.sell;
     if (i < 0 || !o.say || i === o.built) return;
-    const n = a.box(O(i), g(i), 1, 1), h = o.by === "touch" ? 46 : 8, l = 30;
+    const n = a.box(O(i), g(i), 1, 1), h = o.by === "touch" ? 46 : 8, r = 30;
     this.font(15);
-    const r = s.measureText(o.say).width + 26, c = Math.max(r / 2 + 6, Math.min(this.w - r / 2 - 6, n.x + n.w / 2)), f = n.y - h - l / 2, d = f < l / 2 + 4 ? n.y + n.h + h + l / 2 : f, u = this.board && (this.clock.paused || o.by !== "touch") && !a.wide && !t ? Math.max(d, a.at(7, 0).y + l / 2 + 4) : d;
-    this.chip(o.say, c, u, r, l, 1, !!o.why);
+    const l = s.measureText(o.say).width + 26, c = Math.max(l / 2 + 6, Math.min(this.w - l / 2 - 6, n.x + n.w / 2)), f = n.y - h - r / 2, d = f < r / 2 + 4 ? n.y + n.h + h + r / 2 : f, u = this.board && (this.clock.paused || o.by !== "touch") && !a.wide && !t ? Math.max(d, a.at(7, 0).y + r / 2 + 4) : d;
+    this.chip(o.say, c, u, l, r, 1, !!o.why);
   }
   balls() {
     const { c: t } = this.layout, s = this.clock.now, a = this.drops.map((o) => o);
     for (const o of this.flights) {
       const i = (s - o.born) / o.ms;
       if (o.what !== "cheer" || i < 0) continue;
-      const n = o.to(), h = i * i * (3 - 2 * i), l = I(o.from, n, h);
-      a.push({ x: l.x, y: l.y - Math.sin(h * Math.PI) * 26, r: Math.max(4, t * 0.13) * (1 - 0.35 * i), ink: o.team === 1 });
+      const n = o.to(), h = i * i * (3 - 2 * i), r = _(o.from, n, h);
+      a.push({ x: r.x, y: r.y - Math.sin(h * Math.PI) * 26, r: Math.max(4, t * 0.13) * (1 - 0.35 * i), ink: o.team === 1 });
     }
     return a;
   }
   /** A pass or a kick: up and over, end over end, with its shadow on the grass. */
   drawFlight(t) {
-    const { layout: s } = this, { c: a } = s, o = Math.min(1, (this.clock.now - t.born) / t.ms), i = I(t.from, t.to(), o), n = s.at(i.x, i.y), h = Math.sin(o * Math.PI) * t.high;
+    const { layout: s } = this, { c: a } = s, o = Math.min(1, (this.clock.now - t.born) / t.ms), i = _(t.from, t.to(), o), n = s.at(i.x, i.y), h = Math.sin(o * Math.PI) * t.high;
     this.ctx.globalAlpha = t.high ? 1 : Math.min(1, t.ms * (1 - o) / 150), this.shade(n.x, n.y + a * 0.3, a * 0.2), it(this.ctx, n.x, n.y - h * a, a, this.look.calm || !t.high ? 0 : o * Math.PI * (t.high > 1.5 ? 4 : 2), 1.15 + h * 0.2), this.ctx.globalAlpha = 1;
   }
   // ── words ──────────────────────────────────────────────────
@@ -1482,8 +1479,8 @@ class Es {
   }
   /** A small raised label. */
   chip(t, s, a, o, i, n = 1, h = !1) {
-    const { ctx: l } = this;
-    l.save(), l.translate(s, a), l.scale(n, n), l.beginPath(), l.roundRect(-o / 2, -i / 2, o, i, i / 2), l.fillStyle = h ? p.text : p.page, l.fill(), l.strokeStyle = h ? p.page : p.text, l.lineWidth = 1.5, l.stroke(), l.fillStyle = h ? p.page : p.text, l.textAlign = "center", l.textBaseline = "middle", l.fillText(t, 0, i * 0.04), l.restore();
+    const { ctx: r } = this;
+    r.save(), r.translate(s, a), r.scale(n, n), r.beginPath(), r.roundRect(-o / 2, -i / 2, o, i, i / 2), r.fillStyle = h ? p.text : p.page, r.fill(), r.strokeStyle = h ? p.page : p.text, r.lineWidth = 1.5, r.stroke(), r.fillStyle = h ? p.page : p.text, r.textAlign = "center", r.textBaseline = "middle", r.fillText(t, 0, i * 0.04), r.restore();
   }
   drawPopup(t) {
     const { ctx: s } = this, a = (this.ui - t.born) / t.ms, o = this.look.calm ? 1 : a < 0.16 ? ft(a / 0.16) : 1;
@@ -1496,13 +1493,13 @@ class Es {
     s.save(), s.globalAlpha = Math.max(0, Math.min(1, a / 90, o / 160));
     const h = Math.max(15, t.size * 0.36);
     this.font(t.size);
-    let l = s.measureText(t.text).width;
-    this.font(h, 500), t.sub && (l = Math.max(l, s.measureText(t.sub).width));
-    const r = t.size * 1.4 + (t.sub ? h * 1.5 : 0), c = Math.min(this.w / 2, l / 2 + 34);
-    s.translate(Math.max(c, Math.min(this.w - c, i.x)), i.y), s.scale(n, n), s.beginPath(), s.roundRect(-l / 2 - 28, -r / 2, l + 56, r, 17), s.fillStyle = p.page, s.fill(), s.strokeStyle = p.text, s.lineWidth = 1.5, s.stroke(), s.textAlign = "center", s.textBaseline = "middle", s.fillStyle = p.text, this.font(t.size), s.fillText(t.text, 0, t.sub ? -h * 0.68 : t.size * 0.04), t.sub && (this.font(h, 500), s.fillStyle = p.mute, s.fillText(t.sub, 0, t.size * 0.58)), s.restore();
+    let r = s.measureText(t.text).width;
+    this.font(h, 500), t.sub && (r = Math.max(r, s.measureText(t.sub).width));
+    const l = t.size * 1.4 + (t.sub ? h * 1.5 : 0), c = Math.min(this.w / 2, r / 2 + 34);
+    s.translate(Math.max(c, Math.min(this.w - c, i.x)), i.y), s.scale(n, n), s.beginPath(), s.roundRect(-r / 2 - 28, -l / 2, r + 56, l, 17), s.fillStyle = p.page, s.fill(), s.strokeStyle = p.text, s.lineWidth = 1.5, s.stroke(), s.textAlign = "center", s.textBaseline = "middle", s.fillStyle = p.text, this.font(t.size), s.fillText(t.text, 0, t.sub ? -h * 0.68 : t.size * 0.04), t.sub && (this.font(h, 500), s.fillStyle = p.mute, s.fillText(t.sub, 0, t.size * 0.58)), s.restore();
   }
 }
-const cs = 20, Os = (e, t, s) => ({ team: e, style: t, seed: s | 0, wait: 1 }), le = (e, t) => t[Math.floor(T(e) * t.length)];
+const cs = 20, Es = (e, t, s) => ({ team: e, style: t, seed: s | 0, wait: 1 }), le = (e, t) => t[Math.floor(T(e) * t.length)];
 function _t(e, t) {
   let s = T(e) * t.reduce((a, [, o]) => a + o, 0);
   return (t.find(([, a]) => (s -= a) <= 0) ?? t[t.length - 1])[0];
@@ -1517,43 +1514,42 @@ function fs(e, t, s) {
       return ve(e, t, s.cell);
   }
 }
-function Cs(e, t) {
+function Os(e, t) {
   if (e.phase !== "play" || --t.wait > 0) return [];
   t.wait = M(t.style.think);
   const s = ds(e, t);
   return s ? fs(e, t.team, s) : [];
 }
 function ds(e, t) {
-  const { team: s, style: a } = t, { cheers: o } = e.sides[s], i = (r) => o >= S[r].cost, n = (r) => {
-    const c = zt(e, t, r);
-    return c < 0 ? null : { do: "build", cell: c, kind: r };
-  };
-  if (ms(e, s)) {
-    const r = t.want?.defender ?? "tackler", c = r !== "cheerleader" && i(r) ? r : "tackler", f = i(c) && n(c);
-    if (f) return f;
+  const { team: s, style: a } = t, { cheers: o } = e.sides[s], i = (c) => o >= S[c].cost, n = (c) => {
+    const f = zt(e, t, c);
+    return f < 0 ? null : { do: "build", cell: f, kind: c };
+  }, h = z(e, s).length < (a.most ?? 1 / 0);
+  if (h && ms(e, s)) {
+    const c = t.want?.defender ?? "tackler", f = c !== "cheerleader" && i(c) ? c : "tackler", d = i(f) && n(f);
+    if (d) return d;
   }
-  const h = D(e, s).length < a.opening && i("tackler") && n("tackler") || i("cheerleader") && n("cheerleader");
-  if (h) return h;
+  const r = z(e, s).length < a.opening && i("tackler") && n("tackler") || i("cheerleader") && n("cheerleader");
+  if (r) return r;
   const l = T(t) < a.careless;
-  if ((!t.want || e.tick >= t.want.until) && (t.want = { runner: _t(t, us(e, t)), defender: _t(t, Object.entries(a.defenders).filter(([r]) => !nt(e, S[r].from))), until: e.tick + M(cs) }), T(t) < a.nerve) {
-    const r = t.want.runner;
-    return Vt(e, s, r) ? null : (t.want = void 0, { do: "send", kind: r, row: l ? Math.floor(T(t) * 6) : ys(e, t) });
+  if ((!t.want || e.tick >= t.want.until) && (t.want = { runner: _t(t, us(e, t)), defender: _t(t, Object.entries(a.defenders).filter(([c]) => !nt(e, S[c].from))), until: e.tick + M(cs) }), T(t) < a.nerve) {
+    const c = t.want.runner;
+    return Vt(e, s, c) ? null : (t.want = void 0, { do: "send", kind: c, row: l ? Math.floor(T(t) * 6) : ys(e, t) });
   }
-  if (l || ws(e, s) < 0.75) {
-    const r = t.want.defender;
-    if (!i(r)) return null;
-    if (D(e, s).length >= w.most) return { do: "sell", cell: bs(e, s) };
-    const c = l ? ks(e, t, r) : zt(e, t, r);
-    if (c >= 0)
-      return t.want = void 0, { do: "build", cell: c, kind: r };
+  if (h && (l || ws(e, s) < 0.75)) {
+    const c = t.want.defender;
+    if (!i(c)) return null;
+    const f = l ? ks(e, t, c) : zt(e, t, c);
+    if (f >= 0)
+      return t.want = void 0, { do: "build", cell: f, kind: c };
   }
   return null;
 }
 function us(e, t) {
-  const s = D(e, t.team ? 0 : 1).length >= 6;
+  const s = z(e, t.team ? 0 : 1).length >= 6;
   return ke.filter((a) => !nt(e, C[a].from)).map((a) => [a, t.style.runners[a] * (s && C[a].stamina < 60 ? 0.15 : 1)]);
 }
-const It = Array.from({ length: 16 * 6 }, (e, t) => t), St = Object.fromEntries(Object.entries(S).map(([e, t]) => [e, It.map((s) => It.filter((a) => t.reach > 0 && L(F(s), F(a)) <= t.reach))])), he = (e, t, s) => mt(e.steps[t], t, _(U(t), s)), ht = Array.from({ length: 6 }, (e, t) => t);
+const It = Array.from({ length: 16 * 6 }, (e, t) => t), St = Object.fromEntries(Object.entries(S).map(([e, t]) => [e, It.map((s) => It.filter((a) => t.reach > 0 && L(F(s), F(a)) <= t.reach))])), he = (e, t, s) => mt(e.steps[t], t, B(U(t), s)), ht = Array.from({ length: 6 }, (e, t) => t);
 function ce(e, t) {
   const s = /* @__PURE__ */ new Map(), a = (i, n) => {
     for (const h of i) s.set(h, (s.get(h) ?? 0) + n);
@@ -1563,7 +1559,7 @@ function ce(e, t) {
   return s;
 }
 function ps(e, t) {
-  const s = D(e, t ? 0 : 1);
+  const s = z(e, t ? 0 : 1);
   return ht.map((a) => {
     const o = new Set(he(e, t, a));
     return s.filter((i) => St[i.kind][i.cell].some((n) => o.has(n))).length;
@@ -1574,27 +1570,27 @@ function ys(e, t) {
   return le(t, ht.filter((o) => s[o] <= a + 1));
 }
 const Nt = (e, t) => ht.reduce((s, a) => {
-  const o = e[_(U(t), a)];
+  const o = e[B(U(t), a)];
   return s + (o < 0 ? 99 : Math.min(o, 99));
 }, 0) / 6;
 function zt(e, t, s) {
-  const a = t.team, o = a ? 0 : 1, i = ce(e, o), n = Nt(e.steps[o], o), h = s === "cheerleader", l = e.defenders.filter((f) => f.team === a), r = fe(e, t).map((f) => {
+  const a = t.team, o = a ? 0 : 1, i = ce(e, o), n = Nt(e.steps[o], o), h = s === "cheerleader", r = e.defenders.filter((f) => f.team === a), l = fe(e, t).map((f) => {
     if (h) return { at: f, s: 1 / (1 + (i.get(f) ?? 0)) };
     let d = St[s][f].reduce((u, k) => u + (k === f ? 0 : i.get(k) ?? 0), 0);
-    for (const u of l) L(F(u.cell), F(f)) < 2 && (d *= 0.7);
+    for (const u of r) L(F(u.cell), F(f)) < 2 && (d *= 0.7);
     return { at: f, s: d };
   }).filter((f) => f.s > 0).sort((f, d) => d.s - f.s), c = (f) => {
     const d = Ht(e.walls[o], o, f);
     return d ? Nt(d, o) - n : 0;
   };
-  if (!h) for (const f of r.slice(0, 10)) f.s += Math.max(0, c(f.at)) * 4;
-  return r.sort((f, d) => d.s - f.s).find((f) => !bt(e, a, f.at, s))?.at ?? -1;
+  if (!h) for (const f of l.slice(0, 10)) f.s += Math.max(0, c(f.at)) * 4;
+  return l.sort((f, d) => d.s - f.s).find((f) => !bt(e, a, f.at, s))?.at ?? -1;
 }
 function fe(e, t) {
   const s = t.team, a = Math.floor(T(t) * 6), o = T(t) < 0.5 ? 1 : -1, i = new Set(e.defenders.map((h) => h.cell)), n = [];
-  for (let h = 0; h < 6; h++) for (let l = 0; l < 16; l++) {
-    const r = _(U(s) + l * V(s), ((a + h * o) % 6 + 6) % 6);
-    at(s, r) && !i.has(r) && n.push(r);
+  for (let h = 0; h < 6; h++) for (let r = 0; r < 16; r++) {
+    const l = B(U(s) + r * V(s), ((a + h * o) % 6 + 6) % 6);
+    at(s, l) && !i.has(l) && n.push(l);
   }
   return n;
 }
@@ -1607,34 +1603,33 @@ function ks(e, t, s) {
   return -1;
 }
 function ms(e, t) {
-  return e.pods.some((s) => s.team !== t && s.runners.some((a) => a.ball && e.steps[s.team][a.cell] <= 16 / 2 && !D(e, t).some((o) => L(a, F(o.cell)) <= S[o.kind].reach)));
+  return e.pods.some((s) => s.team !== t && s.runners.some((a) => a.ball && e.steps[s.team][a.cell] <= 16 / 2 && !z(e, t).some((o) => L(a, F(o.cell)) <= S[o.kind].reach)));
 }
 function ws(e, t) {
-  const s = new Set(D(e, t).flatMap((i) => St[i.kind][i.cell]));
+  const s = new Set(z(e, t).flatMap((i) => St[i.kind][i.cell]));
   let a = 0, o = 0;
   for (const [i, n] of ce(e, t ? 0 : 1)) at(t, i) && (a += n, s.has(i) && (o += n));
   return a ? o / a : 1;
 }
-const bs = (e, t) => D(e, t).reduce((s, a) => a.tackles < s.tackles ? a : s).cell;
 export {
-  Fs as COACHES,
-  gs as COLS,
+  vs as COACHES,
+  xs as COLS,
   S as DEFENDERS,
-  vs as DEFENDER_IDS,
+  Ss as DEFENDER_IDS,
   $ as HZ,
-  Ms as ROWS,
+  gs as ROWS,
   w as RULES,
   C as RUNNERS,
   ke as RUNNER_IDS,
-  Es as Scene,
-  Ss as ZONE,
+  As as Scene,
+  Ms as ZONE,
   L as apart,
   Se as build,
   bt as buildBlock,
-  _ as cell,
+  B as cell,
   F as centre,
   Ce as chance,
-  Cs as coach,
+  Os as coach,
   O as col,
   Bt as crowd,
   it as drawBall,
@@ -1649,9 +1644,9 @@ export {
   Xt as lanes,
   Te as losses,
   fs as make,
-  Os as newCoach,
+  Es as newCoach,
   Lt as newHand,
-  Rs as newMatch,
+  Fs as newMatch,
   jt as next,
   ot as order,
   mt as route,
@@ -1661,7 +1656,7 @@ export {
   Me as send,
   ye as shown,
   U as start,
-  As as step,
+  Rs as step,
   p as theme,
   M as ticks,
   Ht as tryWall

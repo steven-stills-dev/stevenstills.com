@@ -64,7 +64,7 @@ export default function DoubleEnded() {
       <p>By now there was a game to play and nobody to play it against, so I wrote a computer coach that makes the same moves you can. Before it attacks, it counts how many of your defenders could reach a runner starting in each of the pitch's six rows. It picks at random from the rows with the fewest or one more, so nobody can guess, then gives the game away by lining its runners up a second and a half early. Tap a square below to move your tacklers, then let it attack.</p>
       <Wide><Coach /></Wide>
       <Code src={quietRow} label="Code that picks one of the quietest rows" />
-      <p>Sunday League, the easy coach, runs the same code but starts with 150 cheers instead of 250. It also thinks every 2 seconds instead of every 0.7 and makes half its choices at random.</p>
+      <p>Sunday League, the easy coach, runs the same code but starts with 150 cheers instead of 250. It also thinks every 2 seconds instead of every 0.7, makes half its choices at random and is happy with seven defenders.</p>
 
       <Section title="Showing attack and defence on one screen" />
       <p>In most tower defences whatever's moving is an enemy, but here both teams do both jobs, so with {data.crowd.middle} players on the pitch at a typical moment you have to tell at a glance whose side someone is on and how tired they are. I put white stripes on the away team for anyone who can't tell the colours apart, then made runners out of glass with their stamina as the liquid inside.</p>
@@ -88,15 +88,15 @@ export default function DoubleEnded() {
       <Section title="Rewarding attack over defence" />
       <p>Tacklers and runners are paid for out of the same cheers, so every tackler you build is a pod you can't send. A tower defence pays you for stopping enemies, which here would have both teams sat behind their tacklers waiting for the other to try something. I wanted going forward to be the better plan.</p>
       <p>In my first version, stopping an attack won you the ball and three free runners to take it back the other way, so a team could win without ever paying for an attack of its own. I took that out. Stopping an attack now only stops it and the one way to score is to send runners.</p>
-      <p>That still left the problem of a wall, because with enough tacklers in the way hardly anyone gets through. I limited each team to eight defenders, not counting cheerleaders. To see what the limit does, I had the computer play a team that only ever defends against one that attacks, {sits.matches} times for each number.<Fn n={6} /></p>
+      <p>That still left the problem of a wall, because with enough tacklers in the way hardly anyone gets through. For a while I limited each team to eight defenders, so that no maze could stop every attack, then I dropped the limit. To see what that does, I had the computer play a team that only ever defends against one that attacks, {sits.matches} times for each limit and for none.<Fn n={6} /></p>
       <Wide><Limit /></Wide>
-      <p>With up to eight defenders, a team that never attacks gives up about {limit(8)} tries a match and can't score any back. With up to 12 it would give up about {limit(12)}, which doesn't leave the crowd much to cheer. Tacklers also wear out and leave after 15 tackles, so even a good wall needs paying for again.</p>
+      <p>With eight defenders, a team that never attacks gives up about {limit(8)} tries a match. With no limit it gives up about {limit(0)}, so building more does work, but it still never wins because it has no way to score. Tacklers also wear out and leave after 15 tackles, so even a good wall needs paying for again.</p>
       <p>The crowd joins in too, because cheers, tackles and kicks over the posts all fill up your stand. When it's full your next runner is a superstar, who is free, runs twice as fast and can't be stopped. Each team gets about one a match.</p>
 
       <Section title="Balancing the number of tries" />
       <p>I balanced the numbers last, by having the computer play itself. A match takes my laptop a small part of a second when there's nothing to draw, so I can change one price, play {matches} matches and count the tries.</p>
       <Wide><Price /></Wide>
-      <p>For a while a tackler cost 150 cheers, which gives about {tries(150)} tries a match. I brought the price down to {data.usual} so that more attacks were stopped. That gives about {tries(data.usual)}, seven or so for each team.</p>
+      <p>For a while a tackler cost 150 cheers, which gives about {tries(150)} tries a match. I brought the price down to {data.usual} so that more attacks were stopped. That gives about {tries(data.usual)}, six or seven for each team.</p>
 
       <Section title="Deciding what SCRUM could become" />
       <p>The ball and the maze were what was left over from each side. Putting both games on one pitch gave me something neither had, two attacks that can run into each other. Ultimately, I can't think of ways to really escalate this into a full playable game, but I could pare it down to become a thematically appropriate mini game in a larger context.</p>

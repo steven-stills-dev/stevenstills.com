@@ -20,11 +20,11 @@ type Change = [file: string, from: string | RegExp, to: string];
 const SAME_ORDER: Change = ["pitch.ts", /let best = c, rank = -1;[\s\S]*?return best;/, "const x = col(c), y = row(c);\n  for (const n of [y ? c - COLS : -1, x < COLS - 1 ? c + 1 : -1, y < ROWS - 1 ? c + COLS : -1, x ? c - 1 : -1]) if (n >= 0 && steps[n] >= 0 && steps[n] === steps[c] - 1) return n;\n  return c;"];
 const ball = (at: number): Change => ["match.ts", "ball: !i,", `ball: i === ${at},`];
 const price = (cheers: number): Change => ["data.ts", /(tackler: \{.*?cost: )\d+/, `$1${cheers}`];
-/** The most defenders a team can have, with the game's own number among them. */
-const LIMITS = [4, 6, 8, 10, 12], FULL = ["boot", "pack"];
-const limit = (most: number): Change => ["data.ts", /most: \d+/, `most: ${most}`];
+/** The most defenders a team could have. 0 is the game's own rule, which is no limit. */
+const LIMITS = [4, 6, 8, 10, 12, 0], FULL = ["boot", "pack"];
+const limit = (most: number): Change => ["match.ts", 'return "taken";', `return "taken";\n  if (blockers(m, t).length >= ${most}) return "busy";`];
 /** A team that only defends builds whenever it can pay and has room, where the game's coach stops once its half is covered. */
-const BUILDER: Change = ["coach.ts", "cover(m, t) < 0.75", "(!style.nerve && blockers(m, t).length < RULES.most) || cover(m, t) < 0.75"];
+const BUILDER: Change = ["coach.ts", "cover(m, t) < 0.75", "!style.nerve || cover(m, t) < 0.75"];
 
 interface Job { dir: string; home: string; away: string; seed: number; mirrored?: boolean; sits?: boolean }
 interface Seen { points: [number, number]; seconds: number; tries: number; against: number; kicks: number; pods: number; passes: number; stars: number; crowd: number[] }
@@ -102,7 +102,7 @@ async function main() {
   const jobs = {
     real: matches(real), swapped: matches(real, true), same: matches(same), sameSwapped: matches(same, true),
     middle: matches(variant("middle", ball(1))), back: matches(variant("back", ball(2))),
-    ...Object.fromEntries(LIMITS.map((c) => [`sits${c}`, sits(c === RULES.most ? variant("sits", BUILDER) : variant(`limit${c}`, BUILDER, limit(c)))])),
+    ...Object.fromEntries(LIMITS.map((c) => [`sits${c}`, sits(!c ? variant("sits", BUILDER) : variant(`limit${c}`, BUILDER, limit(c)))])),
     ...Object.fromEntries(PRICES.map((c) => [`price${c}`, c === usual ? [] : matches(variant(`price${c}`, price(c)))])),
   } as Record<string, Job[]>;
   const all = Object.values(jobs).flat(), of = availableParallelism();
@@ -140,7 +140,7 @@ async function main() {
     ball: ([["front", "real"], ["middle", "middle"], ["back", "back"]] as const).map(([where, id]) => ({ where, passes: near(mean(seen[id], (s) => s.passes) / mean(seen[id], (s) => s.pods), 2), tries: near((10 * mean(seen[id], (s) => s.tries)) / mean(seen[id], (s) => s.pods), 2) })),
     dice: { three: odds(3, 3), one: odds(1, 3) },
     kicks: near((100 * mean(seen.real, (s) => s.kicks)) / mean(seen.real, (s) => s.tries), 0), stars: near(mean(seen.real, (s) => s.stars) / 2, 1),
-    sits: { matches: jobs.sits8.length, usual: RULES.most, limits: LIMITS.map((c) => ({ most: c, tries: near(mean(seen[`sits${c}`], (s) => s.against)), won: seen[`sits${c}`].filter((s) => s.points[0] > s.points[1]).length })) },
+    sits: { matches: jobs.sits0.length, limits: LIMITS.map((c) => ({ most: c, tries: near(mean(seen[`sits${c}`], (s) => s.against)), won: seen[`sits${c}`].filter((s) => s.points[0] > s.points[1]).length })) },
     crowd: { middle: crowd[Math.floor(crowd.length / 2)], most: crowd[crowd.length - 1] },
     beat: { bootSunday: won("sunday", "boot", 1), packSunday: won("sunday", "pack", 1), packBoot: won("boot", "pack", 1) },
     usual: usual * RULES.shown, price: PRICES.map((c) => { const l = seen[c === usual ? "real" : `price${c}`], counts = Array<number>(Math.max(...l.map((s) => s.tries)) + 1).fill(0); for (const s of l) counts[s.tries]++; return { cheers: c * RULES.shown, tries: near(mean(l, (s) => s.tries)), counts }; }),
@@ -149,7 +149,7 @@ async function main() {
   writeFileSync(`${site}src/articles/double-ended-tower-defence/data.json`, JSON.stringify(data, null, 1).replace(/([[{])\s+([^[\]{}]+?)\s+([\]}])/g, (_, a: string, l: string, b: string) => `${a} ${l.replace(/\s*\n\s*/g, " ")} ${b}`) + "\n");
   console.log(JSON.stringify({ ...data, moment: moment.tick }));
   // the article says these in words
-  const [least, , ours, , most] = data.sits.limits;
-  if (data.sits.limits.some((l) => l.won) || ours.tries < 5 || most.tries > ours.tries / 2 || least.tries < ours.tries * 2) console.log("REWRITE 'Rewarding attack over defence': what the limit on defenders does has moved");
+  const [least, , eight, , , ours] = data.sits.limits;
+  if (data.sits.limits.some((l) => l.won) || ours.tries < 1 || ours.tries > eight.tries / 2 || least.tries < eight.tries * 2) console.log("REWRITE 'Rewarding attack over defence': what a limit on defenders would do has moved");
   if (data.swap.game !== data.matches || data.swap.sameOrder > 10) console.log("REWRITE the swap test under 'Making both ends fair'");
 }
