@@ -22,19 +22,19 @@ export interface Shape {
   grip?: [number, number, number];
 }
 /** Where a point of the outline goes part of the way through a stroke. At 0 the fish is at rest. */
-type Move = (x: number, y: number, at: number) => [number, number];
+export type Move = (x: number, y: number, at: number) => [number, number];
 
 const n = (v: number) => Math.round(v * 10) / 10;
-const pair = ([x, y]: number[]) => `${n(x)} ${n(y)}`;
+export const pair = ([x, y]: number[]) => `${n(x)} ${n(y)}`;
 /** Move every point of an outline. */
 export const bend = (d: string, to: (x: number, y: number) => [number, number]) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => pair(to(+x, +y)));
-const fish = (outline: string, lines: string, move: Move, rest: Omit<Shape, "body" | "marks" | "swim">): Shape => {
+export const fish = (outline: string, lines: string, move: Move, rest: Omit<Shape, "body" | "marks" | "swim">): Shape => {
   const swim = (at: number): [string, string] => [bend(outline, (x, y) => move(x, y, at)), bend(lines, (x, y) => move(x, y, at))], [body, marks] = swim(0);
   return { body, marks, swim, ...rest };
 };
 
 /** Seen from the side, a tail that beats left and right looks longer and shorter. It gives more the further it is behind `from`. */
-const beat = (from: number): Move => (x, y, at) => { const far = Math.max(0, x - from), s = Math.sin(at); return [x - far * 0.15 * s, y * (1 + Math.min(1, far / 30) * 0.06 * (s - 1) * Math.abs(s))]; };
+export const beat = (from: number): Move => (x, y, at) => { const far = Math.max(0, x - from), s = Math.sin(at); return [x - far * 0.15 * s, y * (1 + Math.min(1, far / 30) * 0.06 * (s - 1) * Math.abs(s))]; };
 /** A manta flaps, and its tail sways behind it. */
 const wings: Move = (x, y, at) => [x - Math.abs(y) * 0.16 * Math.sin(at), y * (0.92 + 0.08 * Math.cos(at)) + Math.max(0, x - 40) * 0.14 * Math.sin(at)];
 /** A whale beats up and down. */

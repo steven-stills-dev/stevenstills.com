@@ -122,7 +122,7 @@ export class Reel {
   time = 0;
   readonly kind: Fish;
   t: Tuning;
-  private rng: Rng;
+  protected rng: Rng;
   /** Seconds since the button was last down. */
   private still = 0;
 
@@ -190,7 +190,7 @@ export class Reel {
 
 /** After a catch he has the fish over his head: "caught" while its card is up, "kept" once a press has put that away, and "home" while the fish flies back. */
 export type State = "ready" | "charge" | "fly" | "wait" | "bite" | "reel" | "caught" | "kept" | "home" | "lost" | "over";
-export type Ev = "charge" | "cast" | "land" | "nibble" | "bite" | "early" | "hooked" | "missed" | "caught" | "kept" | "home" | "lost" | "ready" | "over";
+export type Ev = "charge" | "cast" | "land" | "stop" | "nibble" | "bite" | "early" | "hooked" | "missed" | "caught" | "kept" | "home" | "lost" | "ready" | "over";
 /** What one cast came to. */
 export interface Entry { fish: Fish | null; points: number; perfect: boolean; why: "caught" | "missed" | "lost" }
 
@@ -206,14 +206,14 @@ export class Session {
   reel: Reel | null = null;
   log: Entry[] = [];
   t: Tuning;
-  private rng: Rng;
-  private pool: Fish[];
-  private was = false;
-  private blocked = false;
+  protected rng: Rng;
+  protected pool: Fish[];
+  protected was = false;
+  protected blocked = false;
   /** Seconds into a result when a press asked to move on, or never. It moves on as soon as it may, and starts the next swing if it is still down. */
-  private keen = Infinity;
+  protected keen = Infinity;
   /** Seconds before a press counts in "ready", while he gets up after a miss. */
-  private rest = 0;
+  protected rest = 0;
   /** Seconds after landing when the fish bites, and when it only nibbles. */
   biteAt = 0;
   nibbles: number[] = [];
@@ -309,14 +309,14 @@ export class Session {
     if (this.state === "charge") { this.go("ready"); this.power = 0; }
   }
 
-  private go(state: State, ev: Ev = state as Ev): Ev[] {
+  protected go(state: State, ev: Ev = state as Ev): Ev[] {
     this.state = state;
     this.clock = 0;
     return [ev];
   }
 
   /** Choose the fish and its bite as the float lands, so the picture can swim it over in time. */
-  private land(): Ev[] {
+  protected land(): Ev[] {
     const { t, rng } = this;
     this.kind = pick(this.pool, this.power, t, rng);
     this.biteAt = t.waitMin + rng.next() * (t.waitMax - t.waitMin);
@@ -325,7 +325,7 @@ export class Session {
     return this.go("wait", "land");
   }
 
-  private end(why: Entry["why"]): Ev[] {
+  protected end(why: Entry["why"]): Ev[] {
     const got = why === "caught", perfect = got && this.reel!.perfect;
     this.keen = Infinity;
     this.rest = got ? 0 : 0.2;

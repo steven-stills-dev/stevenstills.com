@@ -6,6 +6,8 @@ import { ANGLER, bend } from "./shapes.ts";
 import { theme } from "./theme.ts";
 
 type At = { x: number; y: number };
+/** Fill a path and draw its outline, which is as thick as the picture's own if it isn't told. */
+export type Put = (d: string, at: DOMMatrix, fill: string, w?: number) => void;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -50,7 +52,7 @@ export class Angler {
   squash = new Spring(1, 340, 15);
   hop = new Spring(0, 260, 17);
   /** How high his hat is off his head. */
-  private lid = new Spring(0, 260, 15);
+  protected lid = new Spring(0, 260, 15);
   /** The end of the tail, which follows the rest of it. */
   private fin = new Spring(-0.5, 90, 15);
   /** Sitting on the deck, 0 to 1. */
@@ -62,15 +64,15 @@ export class Angler {
   private tuck = new Spring(0, 420, 33);
   /** Two hands to swing the rod at 0. At 1 the near one has moved to the reel's handle, and the far one up to the grip. */
   private wind = new Spring(1, 420, 36);
-  private crank = 2.4;
+  protected crank = 2.4;
   /** Seconds since something last happened, and what it was. */
   private t = 9;
   private did: Ev | "" = "";
-  private time = 0;
+  protected time = 0;
   private strain = 0;
   private blink = 2;
   private gaze: At = { x: 1, y: 0 };
-  private place!: Place;
+  protected place!: Place;
   /** The arms and the rod at full power: as far back as they go with the rod's tip still in the picture. */
   private back = { arm: 2.3, rod: 2.35 };
   /** Room to lean back with a big fish over his head, from 0 to 1. */
@@ -222,7 +224,7 @@ export class Angler {
 
   // ── the picture ────────────────────────────────────────────
 
-  private dot(c: CanvasRenderingContext2D, p: At, r: number, fill: string, lw: number): void {
+  protected dot(c: CanvasRenderingContext2D, p: At, r: number, fill: string, lw: number): void {
     c.beginPath();
     c.arc(p.x, p.y, r, 0, 7);
     c.fillStyle = fill;
@@ -234,7 +236,7 @@ export class Angler {
   }
 
   /** The reel hangs under his grip, and its handle goes round. */
-  private reel(): { hub: At; knob: At } {
+  protected reel(): { hub: At; knob: At } {
     const { hand, angle } = this.rod(), { u } = this.place, hub = { x: hand.x + Math.sin(angle) * u * 0.2, y: hand.y + Math.cos(angle) * u * 0.2 };
     return { hub, knob: { x: hub.x + Math.cos(this.crank) * u * 0.14, y: hub.y + Math.sin(this.crank) * u * 0.14 } };
   }
@@ -263,10 +265,13 @@ export class Angler {
     this.dot(c, knob, u * 0.038, theme.fish, lw);
   }
 
+  /** What he has on his head. */
+  protected hat(at: DOMMatrix, put: Put): void { put(ANGLER.hat, at, theme.hat); put(ANGLER.brim, at, theme.hat); }
+
   /** `look` is what he has his eye on. `wide` is how far to each side his hands hold a fish, and `off` how far he has to reach over for it. */
   draw(c: CanvasRenderingContext2D, s: Session, look: At, lw: number, wide = 0, off = 0): void {
     const { u } = this.place, k = u / 100, m = this.torso(), rod = this.rod(), up = clamp((this.lift.x - 0.45) / 0.55, 0, 1), sit = clamp(this.sit.x, 0, 1), { heel, toe } = this.at;
-    const put = (d: string, at: DOMMatrix, fill: string, w = lw) => { const p = new Path2D(); p.addPath(new Path2D(d), at); c.fillStyle = fill; c.fill(p); if (w) { c.strokeStyle = theme.line; c.lineWidth = w; c.stroke(p); } };
+    const put: Put = (d, at, fill, w = lw) => { const p = new Path2D(); p.addPath(new Path2D(d), at); c.fillStyle = fill; c.fill(p); if (w) { c.strokeStyle = theme.line; c.lineWidth = w; c.stroke(p); } };
     /** A limb is a hose. It bends at the elbow or the knee by as much as it is longer than the gap it crosses. */
     const limb = (a: At, b: At, long: number, side: number, thick: number, floor = Infinity) => {
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, out = (side * 0.8 * Math.sqrt(Math.max(0, (long * k) ** 2 - d * d))) / d;
@@ -313,8 +318,7 @@ export class Angler {
     }
     put(ANGLER.moustache, m.translate(20, -42).rotate(this.at.hat.x * 30).translate(-20, 42), theme.hat, 0);
     const cap = m.translate(0, -100 - Math.max(0, this.lid.x)).rotate(this.at.hat.x * 57 - Math.max(0, this.lid.x) * 0.4).translate(0, 100);
-    put(ANGLER.hat, cap, theme.hat);
-    put(ANGLER.brim, cap, theme.hat);
+    this.hat(cap, put);
 
     if (wind >= 0.5) holding();
     const shoulder = m.transformPoint({ x: -14, y: -25 });

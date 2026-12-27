@@ -38,7 +38,7 @@ if (!home) throw new Error("index.html needs an og:image");
 render({ path: "about", title: "About", type: "website", image: home,
   description: "I give you clean insights into your data, helping you understand your domain, de-risk your margin and open up new revenue options." });
 render({ path: "games", title: "Games", type: "website", image: home,
-  description: "Three games I've built, SQUAD, FISH MAN and SCRUM. All three open in the browser on a phone or a laptop, with nothing to install." });
+  description: "Four games I've built, SQUAD, FISH MAN, FISH MAN ABYSS and SCRUM. All four open in the browser on a phone or a laptop, with nothing to install." });
 render({ path: "squad", title: "SQUAD", type: "website", image: home,
   description: "A two-player grid battler I'm building in Godot, inspired by classic puzzle battle games I used to play with my wife." });
 const articles = { path: "articles", title: "Articles", type: "website", image: home,
