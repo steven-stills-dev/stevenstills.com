@@ -26,7 +26,7 @@ export default function Games() {
       <section className="panel squad-hero" data-pour>
         <div>
           <h2 className="h1">FISH MAN</h2>
-          <p className="lede">A fishing game with one button, eight casts a trip and ten fish to catch.</p>
+          <p className="lede">A fishing minigame I made in Godot and rebuilt for the browser. You cast, hook and reel with the same button and get eight casts to score as many points as you can.</p>
           <div className="acts"><Pour href="https://fishman.stevenstills.com" ext primary>Play FISH MAN</Pour><Pour to="/fishing-minigame">How to build one</Pour></div>
         </div>
       </section>
@@ -34,7 +34,7 @@ export default function Games() {
       <section className="panel squad-hero" data-pour>
         <div>
           <h2 className="h1">FISH MAN ABYSS</h2>
-          <p className="lede">The sequel, where the line goes deeper than any ocean on Earth.</p>
+          <p className="lede">The sequel to FISH MAN. You earn points for what you catch and spend them on gear that lets you fish deeper.</p>
           <div className="acts"><Pour href="https://fishman.stevenstills.com/abyss/" ext primary>Play FISH MAN ABYSS</Pour><Pour to="/scaling-a-game">How to scale one up</Pour></div>
         </div>
       </section>
@@ -42,7 +42,7 @@ export default function Games() {
       <section className="panel squad-hero" data-pour>
         <div>
           <h2 className="h1">SCRUM</h2>
-          <p className="lede">Rugby as a tower defence, played from both ends. Build in your half while your runners go for their try line.</p>
+          <p className="lede">A tower defence based on rugby. You build defenders in your own half and send runners at the other team's try line.</p>
           <div className="acts"><Pour href="https://scrum.stevenstills.com" ext primary>Play SCRUM</Pour><Pour to="/double-ended-tower-defence">How to build one</Pour></div>
         </div>
       </section>
@@ -50,7 +50,7 @@ export default function Games() {
       <section className="panel squad-hero" data-pour>
         <div>
           <h2 className="h1">JRPG demo</h2>
-          <p className="lede">Four heroes climb a turning tower through six turn-based fights. Watch each enemy wind up, then dodge or parry.</p>
+          <p className="lede">A turn-based battle game inspired by Final Fantasy 1 to 9. You climb a tower with a party of four, fight six battles and can dodge or parry the enemy's attacks.</p>
           <div className="acts"><Pour href="/jrpg/" ext primary>Play the demo</Pour></div>
         </div>
       </section>

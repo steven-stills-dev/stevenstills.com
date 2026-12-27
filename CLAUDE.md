@@ -85,6 +85,9 @@ sections: Quick Hits, Apps and Programmes, Personal Reflections, Industry Insigh
   Never a claim, a teaser or half an argument. No paragraph opens on a short sentence.
 - In an article that teaches, a picture's title says what it shows you how to do: "Adding impact to catching a fish", never
   "One catch, with each effect on or off". No line under a picture explains it or says what to press: that goes in the text.
+- No trailer lines, in articles or a game's own blurbs (Steven, 27 December 2026: "One button and a line that goes deeper than any ocean on
+  Earth." reads as careless AI). A blurb is a full sentence saying what the player does. No counted lists, deadpan last lines, scale for
+  drama, "from X to Y" summaries or "it used to... now it..." in every section. Explain jargon the first time, then use it.
 - "someone, anyone, everyone", never "somebody". "TV", never "telly". No em dashes.
 - Fact-check every claim. Compare only the same kind of quantity in the same unit, give every number a source, claim a
   cause only where it is shown, and cut what cannot be repaired from the evidence.
