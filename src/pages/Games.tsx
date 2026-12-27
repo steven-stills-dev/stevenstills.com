@@ -34,7 +34,7 @@ export default function Games() {
       <section className="panel squad-hero" data-pour>
         <div>
           <h2 className="h1">FISH MAN ABYSS</h2>
-          <p className="lede">The sequel, with thirty kilometres of line and twenty creatures to catch.</p>
+          <p className="lede">The sequel, where the line goes deeper than any ocean on Earth.</p>
           <div className="acts"><Pour href="https://fishman.stevenstills.com/abyss/" ext primary>Play FISH MAN ABYSS</Pour><Pour to="/scaling-a-game">How to scale one up</Pour></div>
         </div>
       </section>
