@@ -83,7 +83,7 @@ export const FISH: Fish[] = [
   fish("molly", "Polite Rectangle", 0, 1, "smooth", "common"),
   fish("bleak", "Skinny Rectangle", 0, 1, "smooth", "common"),
   fish("guppy", "Daft Square", 0, 2, "dart", "common"),
-  fish("puffer", "Cubbish Rectangle", 1, 2, "floater", "common"),
+  fish("puffer", "Chubb-esque Rectangle", 1, 2, "floater", "common"),
   fish("eel", "Moody Square", 1, 3, "sinker", "uncommon"),
   fish("angelfish", "Lofty Rectangle", 1, 3, "smooth", "uncommon"),
   fish("ray", "Flimsy Square", 2, 4, "floater", "rare"),
