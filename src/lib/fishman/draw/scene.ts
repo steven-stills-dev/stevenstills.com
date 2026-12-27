@@ -47,7 +47,7 @@ export interface Word { text: "Hooked" | "Missed" | "And away!"; x: number; age:
 const SAID = 1100;
 
 /** What the picture needs of the reel, part of the way between two steps of the rules. */
-export interface Fight { zone: number; fish: number; progress: number; span: number; inside: boolean; speed: number; kind: Fish }
+export interface Fight { zone: number; fish: number; progress: number; span: number; give: number; inside: boolean; speed: number; kind: Fish }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -391,23 +391,24 @@ export class Scene {
   protected fight(s: Session, part: number): Fight | null {
     if (s.state !== "reel" || !s.reel) { this.before = null; return null; }
     const r = s.reel, a = this.before ?? r, now = { zone: r.zone, fish: r.fish, progress: r.progress };
-    return { zone: mix(a.zone, now.zone, part), fish: mix(a.fish, now.fish, part), progress: mix(a.progress, now.progress, part), span: r.span, inside: r.inside, speed: r.zoneV, kind: r.kind };
+    return { zone: mix(a.zone, now.zone, part), fish: mix(a.fish, now.fish, part), progress: mix(a.progress, now.progress, part), span: r.span, give: r.t.give, inside: r.inside, speed: r.zoneV, kind: r.kind };
   }
   /** Remember the reel as it was before the next step of the rules. */
   keep(s: Session): void {
     const r = s.reel;
-    this.before = s.state === "reel" && r ? { zone: r.zone, fish: r.fish, progress: r.progress, span: r.span, inside: r.inside, speed: r.zoneV, kind: r.kind } : null;
+    this.before = s.state === "reel" && r ? { zone: r.zone, fish: r.fish, progress: r.progress, span: r.span, give: r.t.give, inside: r.inside, speed: r.zoneV, kind: r.kind } : null;
   }
 
-  /** The catch zone round the fish: a slab of your liquid whose edges are exactly the rules', so the whole fish inside it means it is coming in. */
+  /** The catch zone: a slab of your liquid, taller by the whole fish while it has hold of one. It stretches to keep all of a held fish inside and draws in as it lets go, so a fish that looks held is always coming in. */
   protected zone(f: Fight, slabs: Slab[], balls: Ball[], tip: At): At {
     const { u, bed, level } = this.place, { w, h } = this.size(f.kind), range = bed - level - h;
     const half = w / 2 + u * 0.24, t = inOut(Math.min(1, this.dive * (this.look.calm ? 2.25 : 1)));
     const x = mix(this.hooked.x, this.out(f.progress, half), t), y = mix(this.hooked.y, this.deep(f.fish, h), t);
-    const top = bed - h - (f.zone + f.span) * range, end = bed - f.zone * range, grow = Math.max(0, this.pour.x);
+    const solid = clamp(this.fill.x, 0, 1), out = clamp(f.fish - clamp(f.fish, f.zone, f.zone + f.span), -f.give, f.give) * solid, slack = (h / 2) * (1 - solid);
+    const top = bed - h - (f.zone + f.span + Math.max(0, out)) * range + slack, end = bed - (f.zone + Math.min(0, out)) * range - slack, grow = Math.max(0, this.pour.x);
     // moving fast it draws in at the sides, as a falling drop does
     const thin = 1 - Math.min(0.16, Math.abs(f.speed) * 0.07) * (this.look.calm ? 0 : 1);
-    const wide = half * grow * thin, middle = (top + end) / 2, solid = clamp(this.fill.x, 0, 1);
+    const wide = half * grow * thin, middle = (top + end) / 2;
     this.last = { x, y: middle, w: wide, h: ((end - top) / 2) * Math.min(1, grow), fill: solid };
     if (grow > 0.02) slabs.push(this.last);
     this.jelly.to = middle;

@@ -13,22 +13,26 @@ const WAYS: [Way, string][] = [["smooth", "Smooth"], ["dart", "Dart"], ["floater
 const LONG = 8, FIGHTS = 200;
 const made = (swim: Way, hard: number): Fish => ({ id: swim, name: swim, size: 1, hard: hard as Fish["hard"], swim, rarity: "common", points: 0 });
 
-/** Eight seconds of one fight, read every tenth of a second: how high the fish is, and the liquid of the computer player chasing it. */
+/** Eight seconds of one fight, read every tenth of a second: how high the fish is, and the liquid of the computer player chasing it, stretched as far as a fish it holds. */
 function watch(fish: Fish, seed: number) {
-  const reel = new Reel(fish, NORMAL, new Rng(seed)), bot = new Bot(LATE), path: QSeries["pts"] = [], liquid: QBand["pts"] = [];
-  let inside = 0, turns = 0, aim = reel.target;
+  const reel = new Reel(fish, NORMAL, new Rng(seed)), bot = new Bot(LATE, seed), path: QSeries["pts"] = [], liquid: QBand["pts"] = [];
+  let inside = 0, turns = 0, aim = reel.target, moved = false;
   for (let i = 0; i <= LONG * 60; i++) {
-    if (i % 6 === 0) { path.push([i / 60, reel.fish * 100]); liquid.push([i / 60, reel.zone * 100, (reel.zone + reel.span) * 100]); }
+    if (i % 6 === 0) { const out = reel.inside ? reel.out : 0; path.push([i / 60, reel.fish * 100]); liquid.push([i / 60, (reel.zone + Math.min(0, out)) * 100, (reel.zone + reel.span + Math.max(0, out)) * 100]); }
     reel.step(1 / 60, bot.reel(reel));
     inside += Number(reel.inside);
-    if (reel.target !== aim) { aim = reel.target; turns++; }
+    // a dash aims afresh at every step, and that's still one decision
+    const moves = reel.target !== aim;
+    turns += Number(moves && !moved);
+    moved = moves;
+    aim = reel.target;
   }
   return { path, liquid, inside: Math.round((inside / (LONG * 60)) * 100), turns, top: fmt(reel.topSpeed, 2) };
 }
 
 /** How each kind of fish moves through a fight, at any difficulty. */
 export default function Swim() {
-  const [way, setWay] = useState<Way>("smooth"), [hard, setHard] = useState(3), [seed, setSeed] = useState(2960);
+  const [way, setWay] = useState<Way>("smooth"), [hard, setHard] = useState(3), [seed, setSeed] = useState(19077);
   const fish = useMemo(() => made(way, hard), [way, hard]), run = useMemo(() => watch(fish, seed), [fish, seed]);
   const won = useMemo(() => Math.round(odds(fish, NORMAL, LATE, FIGHTS) * 100), [fish]);
   return (

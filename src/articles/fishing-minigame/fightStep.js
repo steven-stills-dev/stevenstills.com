@@ -1,4 +1,4 @@
-const LIFT = 3.2, FALL = 2.6, DRAG = 2;
+const LIFT = 3.2, FALL = 2.6, DRAG = 2, GIVE = 0.1;
 
 // heights run from 0, the bottom of the water, to 1, the top
 // fish.caught runs from 0, gone, to 1, landed
@@ -19,7 +19,8 @@ export function fight(liquid, fish, held, seconds) {
     liquid.speed *= -0.15;
   }
 
-  const inside = fish.height >= liquid.low
-    && fish.height <= liquid.low + liquid.tall;
+  // the liquid stretches to keep hold of a fish on the move
+  const inside = fish.height >= liquid.low - GIVE
+    && fish.height <= liquid.low + liquid.tall + GIVE;
   fish.caught += (inside ? 0.2 : -0.16) * seconds;
 }
