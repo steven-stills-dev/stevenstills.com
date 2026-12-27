@@ -7,7 +7,7 @@ import { useSize } from "../../lib/useSize";
 import { quietRow } from "./quietRow.js";
 
 const LINES = Array.from({ length: ROWS }, (_, y) => y), CELLS = Array.from({ length: COLS * ROWS }, (_, c) => c);
-const POSTS: [number, number][] = [[3, 2], [6, 3], [4, 5], [7, 6], [5, 9]];
+const POSTS: [number, number][] = [[3, 1], [5, 1], [4, 3], [6, 3], [3, 4]];
 /** What the coach reads: blue's route from each row, and the squares each of red's tacklers can reach. */
 const read = (m: Match) => ({
   routes: LINES.map((y) => route(m.steps[1], 1, cell(start(1), y))),
@@ -28,7 +28,7 @@ export function Coach() {
       ctx.textBaseline = "middle";
       ctx.font = `600 ${Math.max(12, L.c * 0.38)}px Geist, system-ui, sans-serif`;
       for (const y of LINES) {
-        const p = L.at(10.5, y + 0.5), r = L.c * 0.36, quiet = risk[y] <= low + 1;
+        const p = L.at(7.5, y + 0.5), r = L.c * 0.36, quiet = risk[y] <= low + 1;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, 7);
         ctx.fillStyle = quiet ? "#FFFFFF" : "#8FA6B0";
@@ -49,40 +49,40 @@ export function Coach() {
     const m = ready(show.m, true), up = m.defenders.some((d) => d.cell === at), ev = make(m, 0, up ? { do: "sell", cell: at } : { do: "build", cell: at, kind: "tackler" }), no = ev.find((e) => e.type === "refused");
     show.now(m, ev);
     const risk = rows(m, 1), low = Math.min(...risk), quiet = risk.filter((n) => n <= low + 1).length;
-    setSay(no?.type === "refused" ? (no.why === "seal" ? "That would leave the computer no way through, so the tackler comes back down." : "That's 16 tacklers, which is all the defenders a team can have.") : quiet === 1 ? `In the white row, ${low || "none"} of your tacklers can reach a runner. The computer picks it.` : `In the ${quiet} white rows, ${low ? `${low} or ${low + 1}` : "no more than one"} of your tacklers can reach a runner. The computer picks one of them at random.`);
+    setSay(no?.type === "refused" ? (no.why === "seal" ? "That would leave the computer no way through, so the tackler comes back down." : "That's eight tacklers, which is all the defenders a team can have.") : quiet === 1 ? `In the white row, ${low || "none"} of your tacklers can reach a runner. The computer picks it.` : `In the ${quiet} white rows, ${low ? `${low} or ${low + 1}` : "no more than one"} of your tacklers can reach a runner. The computer picks one of them at random.`);
     redraw((n) => n + 1);
   };
   const attack = () => {
     rest();
     const m = ready(show.m, true), { routes, tacklers } = read(m), y = quietRow(routes, tacklers), n = rows(m, 1)[y];
     picked.current = y;
-    make(m, 1, { do: "aim", row: y });
+    m.sides[1].row = y;
     show.now(m);
-    const first = <>The computer picks the row ringed in orange<span className="sr-only">, row {y + 1}</span>, where {few(n)} reach a runner{still() ? "." : ", and shows its route for two seconds."}</>;
+    const first = <>The computer picks the row ringed in orange<span className="sr-only">, row {y + 1}</span>, where {few(n)} reach a runner{still() ? "." : ", and shows its route for a second and a half."}</>;
     setSay(first);
     // with less motion it all happens at once, so the words keep both halves
     const end = (how: string) => setSay(still() ? <>{first} {how}</> : how);
     const go = () => {
-      make(m, 1, { do: "send", kind: "winger" });
-      skip(m, () => (m.pods[0]?.runners[0]?.x ?? 0) < 11.5);
+      make(m, 1, { do: "send", kind: "runner", row: y });
+      skip(m, () => (m.pods[0]?.runners[0]?.x ?? 0) < 8.4);
       show.now(m);
       show.heard = (ev, now) => {
         for (const e of ev) {
-          if (e.type === "try" && e.team === 1) { end("The computer's wingers score."); show.live = false; }
-          if (e.type === "turnover" && e.team === 0) end("The computer's wingers lose the ball to your tacklers.");
+          if (e.type === "try" && e.team === 1) { end("The computer's runners score."); show.live = false; }
+          if (e.type === "turnover" && e.team === 0) end("Your tacklers stop the attack.");
         }
-        if (!now.pods.length || now.pods.every((p) => p.team === 0 && p.runners.every((r) => r.x > 11.5))) show.live = false;
+        if (!now.pods.length) show.live = false;
       };
       show.run();
     };
-    if (still()) go(); else timer.current = window.setTimeout(go, 2000);
+    if (still()) go(); else timer.current = window.setTimeout(go, 1500);
   };
-  const c = half(Math.min(42, (w + 28) / 11));
+  const c = half(Math.min(56, (w + 28) / 8));
   return (
     <Box title="Teaching the computer where to attack" sub="tacklers">
-      <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays blue and attacks from the right, and beside each of the 12 rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
+      <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays blue and attacks from the right, and beside each of the 6 rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{say}</p>
-      <div ref={box}>{w > 0 && <div className="sc-edge"><Pitch show={show} frame={{ cols: [0, 11], rows: [0, ROWS], c }}><Ground c={c} what="a tackler" taken={(at) => show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>}</div>
+      <div ref={box}>{w > 0 && <div className="sc-edge"><Pitch show={show} frame={{ cols: [0, 8], rows: [0, ROWS], c }}><Ground c={c} what="a tackler" taken={(at) => show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>}</div>
       <div className="sq-acts mid">
         <button type="button" className="chip" onClick={attack}>Let the computer attack</button>
         <button type="button" className="chip" onClick={() => { rest(); picked.current = -1; const m = ready(show.m); build(m, 0, "tackler", ...POSTS); show.now(m); setSay("Your tacklers are back where they started."); redraw((n) => n + 1); }}>Start again</button>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Box from "../../components/Box";
 import { Piece } from "../../components/scrum/Pitch";
 
-const three = <span className="sc-pod">{[0, 1, 2].map((i) => <Piece key={i} kind="winger" size={34} ball={i === 1} />)}</span>;
+const three = <span className="sc-pod">{[0, 1, 2].map((i) => <Piece key={i} kind="runner" size={34} ball={i === 2} />)}</span>;
 const SAME: [rugby: string, tower: string, scrum: ReactNode, name: string][] = [
   ["A player who tackles", "A tower that shoots", <Piece kind="tackler" size={44} />, "Tackler"],
   ["A pack running at you", "A wave of enemies", three, "Pod of three"],
@@ -12,7 +12,7 @@ const SAME: [rugby: string, tower: string, scrum: ReactNode, name: string][] = [
 ];
 const LEFT: typeof SAME = [
   ["A ball you can't pass forwards", "", <Piece kind="ball" size={44} />, "Passing back"],
-  ["", "A maze", <Piece kind="bag" size={44} />, "Tackle bags"],
+  ["", "A maze", <Piece kind="punter" size={44} />, "Defenders to get round"],
 ];
 
 /** What does the same job in both games, and what is left over. */
