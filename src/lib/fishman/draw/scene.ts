@@ -41,18 +41,18 @@ export function lay(w: number, h: number, box: { x: number; y: number; w: number
 
 interface Drop { x: number; y: number; vx: number; vy: number; r: number; water: boolean }
 /** One of the shapes that swim in the lake until they are hooked. Height is 0 at the bed and 1 at the top. */
-interface Swimmer { kind: Fish; x: number; v: number; /** The height it keeps to. */ lane: number; dir: number; turn: number; speed: number; phase: number; /** How far it is through a stroke of its tail. */ stroke: number }
+export interface Swimmer { kind: Fish; x: number; v: number; /** The height it keeps to. */ lane: number; dir: number; turn: number; speed: number; phase: number; /** How far it is through a stroke of its tail. */ stroke: number }
 /** The one word the lake says, over the place it is about. */
-interface Word { text: "Hooked" | "Missed" | "And away!"; x: number; age: number; /** How long it stays, in milliseconds. */ stay: number }
+export interface Word { text: "Hooked" | "Missed" | "And away!"; x: number; age: number; /** How long it stays, in milliseconds. */ stay: number }
 const SAID = 1100;
 
 /** What the picture needs of the reel, part of the way between two steps of the rules. */
-interface Fight { zone: number; fish: number; progress: number; span: number; inside: boolean; speed: number; kind: Fish }
+export interface Fight { zone: number; fish: number; progress: number; span: number; inside: boolean; speed: number; kind: Fish }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 /** How far through its flight home a fish is at the top, and how far the picture can drop to let it go higher. */
-const PEAK = 0.44, RISE = 1.2;
+export const PEAK = 0.44, RISE = 1.2;
 /** Pull of the earth on a drop of water, in pixels a second each second. */
 const FALL = 1500;
 
@@ -61,55 +61,57 @@ export class Scene {
   clock = new Clock();
   place!: Place;
   look: Look;
-  private ctx: CanvasRenderingContext2D;
-  private canvas: HTMLCanvasElement;
-  private liquid = new Liquid();
-  private surface = new Surface();
-  private scale = 1;
-  private time = 0;
-  private drops: Drop[] = [];
-  private beads: number[] = [];
-  private word: Word | null = null;
-  private swimmers: Swimmer[];
-  private trauma = 0;
+  protected ctx: CanvasRenderingContext2D;
+  protected canvas: HTMLCanvasElement;
+  protected liquid = new Liquid();
+  protected surface = new Surface();
+  protected scale = 1;
+  protected time = 0;
+  protected drops: Drop[] = [];
+  protected beads: number[] = [];
+  protected word: Word | null = null;
+  protected swimmers: Swimmer[];
+  protected trauma = 0;
 
   /** The fisherman. */
   man = new Angler();
-  private swing = new Spring(0, 60, 3.2);
+  protected swing = new Spring(0, 60, 3.2);
 
   // the float, the fish on the hook and the liquid round it
-  private float: At = { x: 0, y: 0 };
-  private flight: { from: At; to: At; t: number; /** When the float left the rod, in seconds. */ off: number } | null = null;
-  private dip = new Spring(0, 420, 15);
-  private mark = new Spring(0, 420, 17);
-  private fill = new Spring(1, 200, 26);
-  private pour = new Spring(0, 170, 17);
-  private turned = new Spring(1, 210, 22);
-  private tilt = new Spring(0, 90, 13);
+  protected float: At = { x: 0, y: 0 };
+  protected flight: { from: At; to: At; t: number; /** When the float left the rod, in seconds. */ off: number } | null = null;
+  protected dip = new Spring(0, 420, 15);
+  protected mark = new Spring(0, 420, 17);
+  protected fill = new Spring(1, 200, 26);
+  protected pour = new Spring(0, 170, 17);
+  protected turned = new Spring(1, 210, 22);
+  protected tilt = new Spring(0, 90, 13);
   /** Height of the bulge in the zone's sides. It lags behind the zone and swings past it, so the zone moves like liquid. */
-  private jelly = new Spring(0, 130, 9);
-  private trail: { x: number; y: number; r: number }[] = [];
+  protected jelly = new Spring(0, 130, 9);
+  protected trail: { x: number; y: number; r: number }[] = [];
   /** The dive from the float to the bed: 0 on the float, 1 where the reel begins. */
   dive = 1;
-  private hooked: At = { x: 0, y: 0 };
+  protected hooked: At = { x: 0, y: 0 };
   /** A fish out of the water, on its way up to the angler or back to the lake. */
-  private prize: { kind: Fish; from: At; /** 0 as it leaves the water or his hands, 1 at the end. */ t: number; home: boolean; /** Is it still in the water? */ wet: boolean } | null = null;
+  protected prize: { kind: Fish; from: At; /** 0 as it leaves the water or his hands, 1 at the end. */ t: number; home: boolean; /** Is it still in the water? */ wet: boolean } | null = null;
+  /** The furthest the bulge stands out from the zone, in pixels. */
+  protected swell = Infinity;
   /** The zone as it was last drawn, so it can burst where it stood. */
-  private last: Slab | null = null;
-  private before: Fight | null = null;
-  private dripped = 0;
+  protected last: Slab | null = null;
+  protected before: Fight | null = null;
+  protected dripped = 0;
   /** How far apart his hands are on a fish, and how far he has to reach over for it. They stay that way when he lets go. */
-  private span: [number, number] = [0, 0];
+  protected span: [number, number] = [0, 0];
   /** Where the tip of the rod was when the float last hung from it. */
-  private hung = 0;
+  protected hung = 0;
 
-  constructor(canvas: HTMLCanvasElement, look: Look) {
+  constructor(canvas: HTMLCanvasElement, look: Look, pool = FISH) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d")!;
     this.look = look;
     // each keeps to a height of its own, so their shapes stay apart
     const lanes = [0.06, 0.38, 0.66, 0.94, 0.14, 0.46, 0.8, 0.28, 0.93, 0.63];
-    this.swimmers = FISH.map((kind, i) => ({ kind, x: -1, v: lanes[i], lane: lanes[i], dir: i % 2 ? 1 : -1, turn: 1, speed: 0.14 + (i % 3) * 0.06, phase: i * 1.7, stroke: i }));
+    this.swimmers = pool.map((kind, i) => ({ kind, x: -1, v: lanes[i], lane: lanes[i], dir: i % 2 ? 1 : -1, turn: 1, speed: 0.14 + (i % 3) * 0.06, phase: i * 1.7, stroke: i }));
   }
 
   resize(w: number, h: number, box: { x: number; y: number; w: number; h: number }): void {
@@ -130,7 +132,7 @@ export class Scene {
   reach(power: number): number { return mix(this.place.near, this.place.far, power); }
 
   /** The stretch of water a size of fish calls home. */
-  private range(size: number): [number, number] {
+  protected range(size: number): [number, number] {
     const [a, b] = [[-0.08, 0.32], [0.3, 0.6], [0.6, 0.86], [0.84, 0.97]][size];
     return [this.reach(a), this.reach(b)];
   }
@@ -143,10 +145,10 @@ export class Scene {
   }
 
   /** The height of a fish's middle. Its whole body stays between the bed and the top of the water. */
-  private deep(v: number, tall: number): number { const { bed, level } = this.place; return bed - tall / 2 - v * (bed - level - tall); }
+  protected deep(v: number, tall: number): number { const { bed, level } = this.place; return bed - tall / 2 - v * (bed - level - tall); }
 
   /** How far out a fish on the hook is: its tail still showing at the edge at 0, at the net at 1. A quarter of the way in is where it took the bait, or as near to that as leaves it room to run. */
-  private out(progress: number, half: number): number {
+  protected out(progress: number, half: number): number {
     const { w, jetty, u } = this.place, net = Math.max(this.place.net, jetty + half + 4), gone = w + half - u * 0.55;
     const start = Math.min(w * 0.87, w - half - 8, Math.max(this.hooked.x, net + (w - net) * 0.5));
     return progress >= 0.25 ? mix(start, net, (progress - 0.25) / 0.75) : mix(gone, start, progress / 0.25);
@@ -179,7 +181,7 @@ export class Scene {
     this.beads = this.beads.map((t) => t + dt * 1.9).filter((t) => t < 1);
     if (this.flight) this.flight.t += dt;
     if (this.prize) {
-      const p = this.prize, air = s.t.homeTime - HEAVE, on = dt / (p.home ? air : 0.6), m = p.kind.size / 3;
+      const p = this.prize, air = s.t.homeTime - HEAVE, on = dt / (p.home ? air : this.climb(p.kind)), m = p.kind.size / 3;
       // on its way home its nose goes in first
       const under = this.held(p).y - (p.home ? Math.sin(this.nose(p)) * this.size(p.kind).w * 0.45 : 0) > this.place.level;
       p.t += on;
@@ -199,8 +201,11 @@ export class Scene {
     return ms;
   }
 
+  /** Seconds a catch takes from the water to his hands. */
+  protected climb(_: Fish): number { return 0.6; }
+
   /** Where each spring heads in each state. */
-  private pose(s: Session): void {
+  protected pose(s: Session): void {
     const r = s.reel;
     this.pour.to = 0;
     if (s.state === "reel" && r) {
@@ -216,7 +221,7 @@ export class Scene {
   down = false;
 
   /** The other fish go about their day, and the one that is coming swims over in time for its bite. */
-  private swim(dt: number, s: Session): void {
+  protected swim(dt: number, s: Session): void {
     for (const f of this.swimmers) {
       f.phase += dt * 2;
       // the bigger it is, the slower it swims, and one on the hook swims for its life
@@ -283,12 +288,12 @@ export class Scene {
     }
   }
 
-  private shake(t: number): void {
+  protected shake(t: number): void {
     if (this.look.shake && !this.look.calm) this.trauma = Math.min(1, this.trauma + t);
   }
 
   /** Throw water up from the surface. Heft runs from 0, a float landing, to 1, a whale leaving. */
-  private splash(x: number, heft: number): void {
+  protected splash(x: number, heft: number): void {
     const { u, level } = this.place, { calm } = this.look, size = u / 98;
     this.surface.poke(x, (calm ? 60 : 160 + heft * 620) * size, u * (0.16 + heft * 0.5));
     if (calm) return;
@@ -299,7 +304,7 @@ export class Scene {
   }
 
   /** The zone breaks into drops that leap out of the lake with the fish. */
-  private burst(size: number): void {
+  protected burst(size: number): void {
     const z = this.last, { u } = this.place;
     if (!z) return;
     for (let i = 0; i < 12 + size * 5; i++) {
@@ -346,7 +351,7 @@ export class Scene {
     this.signs(s, lw);
   }
 
-  private put(d: string, m: DOMMatrix, fill: string, lw: number, line = theme.line): void {
+  protected put(d: string, m: DOMMatrix, fill: string, lw: number, line = theme.line): void {
     const p = new Path2D(), { ctx: c } = this;
     p.addPath(new Path2D(d), m);
     if (fill) { c.fillStyle = fill; c.fill(p); }
@@ -357,7 +362,7 @@ export class Scene {
   }
 
   /** Draw one fish. `way` runs from 1, facing the rod, to -1, facing away. */
-  private fish(kind: Fish, x: number, y: number, way: number, tilt: number, k: number, lw: number, fill = theme.fish): void {
+  protected fish(kind: Fish, x: number, y: number, way: number, tilt: number, k: number, lw: number, fill = theme.fish): void {
     const s = SHAPES[kind.id], z = this.size(kind).k * k, m = this.pin(kind, x, y, way, tilt, k), [body, marks] = s.swim(this.stroke(kind));
     this.put(body, m, fill, lw);
     if (!lw) return;
@@ -365,16 +370,16 @@ export class Scene {
     for (const [ex, ey, r] of s.eyes) { const e = m.transformPoint({ x: ex, y: ey }); this.dot(e.x, e.y, Math.max(1.5, r * z), theme.line); }
   }
 
-  private stroke(kind: Fish): number { return this.look.calm ? 0 : this.swimmers.find((f) => f.kind === kind)!.stroke; }
+  protected stroke(kind: Fish): number { return this.look.calm ? 0 : this.swimmers.find((f) => f.kind === kind)!.stroke; }
   /** Where a fish's outline goes when its middle is at x and y. */
-  private pin(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): DOMMatrix {
+  protected pin(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): DOMMatrix {
     const { wide } = SHAPES[kind.id], z = this.size(kind).k * k;
     return new DOMMatrix().translate(x, y).scale(Math.sign(way || 1) * Math.max(0.12, Math.abs(way)) * z, z).rotate((tilt * 180) / Math.PI + Math.sin(this.stroke(kind)) * 1.5).translate(-(wide[0] + wide[1]) / 2, 0);
   }
   /** The end of the line, however the fish is turned. */
-  private mouth(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): At { const [mx, my] = SHAPES[kind.id].mouth, p = this.pin(kind, x, y, way, tilt, k).transformPoint({ x: mx, y: my }); return { x: p.x, y: p.y }; }
+  protected mouth(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): At { const [mx, my] = SHAPES[kind.id].mouth, p = this.pin(kind, x, y, way, tilt, k).transformPoint({ x: mx, y: my }); return { x: p.x, y: p.y }; }
 
-  private dot(x: number, y: number, r: number, fill: string): void {
+  protected dot(x: number, y: number, r: number, fill: string): void {
     const { ctx: c } = this;
     c.beginPath();
     c.arc(x, y, r, 0, 7);
@@ -383,7 +388,7 @@ export class Scene {
   }
 
   /** The reel, eased between the last two steps so it glides on a fast screen. */
-  private fight(s: Session, part: number): Fight | null {
+  protected fight(s: Session, part: number): Fight | null {
     if (s.state !== "reel" || !s.reel) { this.before = null; return null; }
     const r = s.reel, a = this.before ?? r, now = { zone: r.zone, fish: r.fish, progress: r.progress };
     return { zone: mix(a.zone, now.zone, part), fish: mix(a.fish, now.fish, part), progress: mix(a.progress, now.progress, part), span: r.span, inside: r.inside, speed: r.zoneV, kind: r.kind };
@@ -395,7 +400,7 @@ export class Scene {
   }
 
   /** The catch zone round the fish: a slab of your liquid whose edges are exactly the rules', so the whole fish inside it means it is coming in. */
-  private zone(f: Fight, slabs: Slab[], balls: Ball[], tip: At): At {
+  protected zone(f: Fight, slabs: Slab[], balls: Ball[], tip: At): At {
     const { u, bed, level } = this.place, { w, h } = this.size(f.kind), range = bed - level - h;
     const half = w / 2 + u * 0.24, t = inOut(Math.min(1, this.dive * (this.look.calm ? 2.25 : 1)));
     const x = mix(this.hooked.x, this.out(f.progress, half), t), y = mix(this.hooked.y, this.deep(f.fish, h), t);
@@ -409,7 +414,7 @@ export class Scene {
     if (!this.look.calm && grow > 0.6) {
       // the bulge is one size and slides in and out of the sides, so it never appears from nowhere
       const wet = top + (end - top) * Math.max(0, 1 - 1.05 * solid), behind = this.jelly.x - middle, r = Math.min((end - wet) * 0.3, wide * 0.5), out = Math.min(1, Math.abs(behind) / (u * 0.16)) * clamp((solid - 0.3) / 0.5, 0, 1), at = clamp(middle + behind * 2.2, wet + r * 0.9, end - r * 0.9);
-      if (out > 0.02) for (const side of [-1, 1]) balls.push({ x: x + side * (wide - r * (1.9 - 1.25 * out)), y: at, r, water: false });
+      if (out > 0.02) for (const side of [-1, 1]) balls.push({ x: x + side * (wide - Math.max(r * (1.9 - 1.25 * out), r - this.swell)), y: at, r, water: false });
       // moving fast it leaves drops behind, as anything pulled through water does
       if (solid > 0.5 && Math.abs(f.speed) > 0.45 && this.time - this.dripped > 0.05) {
         this.dripped = this.time;
@@ -426,14 +431,14 @@ export class Scene {
   }
 
   /** The power meter is a stream of your liquid along the top of the lake, out to where the float would land. */
-  private meter(s: Session, balls: Ball[]): void {
+  protected meter(s: Session, balls: Ball[]): void {
     const { u, jetty, level } = this.place, x = this.reach(s.power), r = Math.max(5, u * 0.075);
     for (let at = jetty + u * 0.35; at < x; at += r * 0.9) balls.push({ x: at, y: level + this.surface.at(at), r, water: false });
     balls.push({ x, y: level - u * 0.07 + this.surface.at(x), r: u * 0.17, water: false });
   }
 
   /** Trace the top of the water and close it off at a height, above it or below. */
-  private shoreline(y: number): void {
+  protected shoreline(y: number): void {
     const { ctx: c, place: { w, level }, surface } = this;
     c.moveTo(-9, y);
     surface.top.forEach((h, i) => c.lineTo(i * surface.gap, level + h));
@@ -441,7 +446,7 @@ export class Scene {
   }
 
   /** Shapes in the water, darker than it, so a player can see where each size lives and what is coming. */
-  private shadows(s: Session, zone?: Slab): void {
+  protected shadows(s: Session, zone?: Slab): void {
     const { ctx: c, place: P, surface } = this, busy = s.state === "reel" || this.drops.some((d) => !d.water), due = s.state === "wait" || s.state === "bite";
     c.save();
     // nothing of them shows above the water
@@ -461,7 +466,7 @@ export class Scene {
   }
 
   /** The bank, the jetty and four steps down, each as deep as the fish that live over it are big. */
-  private land(lw: number): void {
+  protected land(lw: number): void {
     const { ctx: c, place: { w, h, u, deck, bed, step, shore, jetty } } = this;
     const edge = [0.3, 0.6, 0.88].map((p) => this.reach(p)), plank = u * 0.17;
     c.strokeStyle = theme.line;
@@ -493,7 +498,7 @@ export class Scene {
   // ── the tackle ─────────────────────────────────────────────
 
   /** Move the float: hanging from the rod, through the air, or on the water. */
-  private bob(s: Session, tip: At, part: number): void {
+  protected bob(s: Session, tip: At, part: number): void {
     const { u, level } = this.place, hang = { x: tip.x + Math.sin(this.swing.x) * u * 0.6, y: tip.y + Math.cos(this.swing.x) * u * 0.6 };
     // it swings behind the rod
     this.swing.kick(clamp((this.hung - tip.x) / u, -0.3, 0.3) * 9);
@@ -517,20 +522,23 @@ export class Scene {
     } else this.float = hang;
   }
 
-  private tackle(s: Session, tip: At, hook: At | null | undefined, lw: number): void {
+  /** Where the line ends: in a mouth, or at the float. */
+  protected end(s: Session, tip: At, hook: At | null | undefined): At {
+    if (hook && s.reel) return this.mouth(s.reel.kind, hook.x, hook.y, this.turned.x, this.tilt.x, 1);
+    if (!this.landing) return this.float;
+    // when he takes the fish, the hook springs back to the rod
+    const p = this.prize!, at = this.held(p), m = this.mouth(p.kind, at.x, at.y, 1, Math.sin(p.t * Math.PI) * 0.9, 1), r = this.brisk(p.kind), k = clamp((p.t - 0.45 * r) / (0.12 * r), 0, 1);
+    return { x: m.x + (tip.x - m.x) * k, y: m.y + (tip.y - m.y) * k };
+  }
+
+  protected tackle(s: Session, tip: At, hook: At | null | undefined, lw: number): void {
     const { ctx: c, place: { u, level } } = this;
     // pale against a dark sky, dark against the water
     const string = c.createLinearGradient(0, level - 1, 0, level + 1);
     string.addColorStop(0, theme.text);
     string.addColorStop(1, theme.line);
-    let end: At = this.float;
-    if (hook && s.reel) end = this.mouth(s.reel.kind, hook.x, hook.y, this.turned.x, this.tilt.x, 1);
-    else if (this.landing) {
-      // when he takes the fish, the hook springs back to the rod
-      const p = this.prize!, at = this.held(p), m = this.mouth(p.kind, at.x, at.y, 1, Math.sin(p.t * Math.PI) * 0.9, 1), k = clamp((p.t - 0.45) / 0.12, 0, 1);
-      end = { x: m.x + (tip.x - m.x) * k, y: m.y + (tip.y - m.y) * k };
-    }
-    else if (s.state === "lost" && s.last!.why === "lost") return;
+    if (!hook && !this.landing && s.state === "lost" && s.last!.why === "lost") return;
+    const end = this.end(s, tip, hook);
     c.beginPath();
     c.moveTo(tip.x, tip.y);
     c.quadraticCurveTo((tip.x + end.x) / 2, (tip.y + end.y) / 2 + this.sag(s, tip, end) * 2, end.x, end.y);
@@ -556,44 +564,46 @@ export class Scene {
   }
 
   /** How far the line hangs: loose on the way out, while it waits and when the fish slips the liquid, and tight the rest of the time. */
-  private sag(s: Session, tip: At, end: At): number {
+  protected sag(s: Session, tip: At, end: At): number {
     const { u } = this.place;
     if (s.state === "reel") return u * 0.75 * (1 - this.fill.x);
     return s.state === "wait" || s.state === "fly" ? Math.min(u * 0.55, Math.hypot(end.x - tip.x, end.y - tip.y) * 0.16) : 0;
   }
 
   /** Is the hook still in the fish on its way up to him? */
-  private get landing(): boolean { const p = this.prize; return !!p && !p.home && p.t < 0.57; }
+  protected get landing(): boolean { const p = this.prize; return !!p && !p.home && p.t < 0.57 * this.brisk(p.kind); }
+  /** How fast a fish comes up, next to a small one. The hook leaves them all after the same time. */
+  private brisk(kind: Fish): number { return 0.6 / this.climb(kind); }
 
   /** Where his hands meet a fish, from its middle: how far along, how far down and how far each is to the side. */
-  private grip(kind: Fish): [number, number, number] {
+  protected grip(kind: Fish): [number, number, number] {
     const { wide: [a, b], grip } = SHAPES[kind.id], { k, w, h } = this.size(kind), { u } = this.place;
     return grip ? [(grip[0] - (a + b) / 2) * k, grip[1] * k, grip[2] * k] : [0, h * 0.42, clamp(w * 0.3, u * 0.17, u * 0.46)];
   }
 
   /** Where a caught fish is held up, facing one way or the other. */
-  private above(kind: Fish, way = 1): At {
+  protected above(kind: Fish, way = 1): At {
     const { w, h } = this.size(kind), { x, y } = this.man.palms(), [along, down] = this.grip(kind);
     return { x: Math.max(x - along * way, w / 2 + 8), y: Math.max(h / 2 + 6, y - down) };
   }
 
   /** He turns a fish to face the lake before he lets it go. */
-  private way(p: NonNullable<Scene["prize"]>): number { return p.home ? mix(1, -1, inOut(clamp((this.man.since / HEAVE) * 2, 0, 1))) : 1; }
+  protected way(p: NonNullable<Scene["prize"]>): number { return p.home ? mix(1, -1, inOut(clamp((this.man.since / HEAVE) * 2, 0, 1))) : 1; }
 
   /** Where a fish lands when he throws it back. A small one flies further. */
-  private home(kind: Fish): number { return this.reach(0.42 - kind.size * 0.09); }
+  protected home(kind: Fish): number { return this.reach(0.42 - kind.size * 0.09); }
 
   /** The highest the middle of a fish can be with all of it in the picture and some room to tip. */
-  private brim(kind: Fish): number { const { w, h } = this.size(kind); return this.place.lid + 8 + h / 2 + w * 0.14; }
+  protected brim(kind: Fish): number { const { w, h } = this.size(kind); return this.place.lid + 8 + h / 2 + w * 0.14; }
 
   /** How far the picture has dropped to keep a fish that goes up past the top of it in sight. It starts and stops gently. */
-  private rise(): number {
+  protected rise(): number {
     const p = this.prize, soft = this.place.u * 0.22;
-    return p && !this.look.calm ? soft * Math.log(1 + Math.exp((this.brim(p.kind) - this.held(p).y) / soft)) : 0;
+    return p && !this.look.calm ? soft * Math.log(1 + Math.exp((this.brim(p.kind) - this.high(p)) / soft)) : 0;
   }
 
   /** Where the caught fish is on its way: straight up out of the water and over to the hat, or up into the air and back to the lake. */
-  private held(p: NonNullable<Scene["prize"]>): At {
+  protected held(p: NonNullable<Scene["prize"]>): At {
     const { u, level } = this.place, t = clamp(p.t, 0, 1), up = this.above(p.kind);
     if (p.home) {
       // a real throw would turn at the top in a moment. This one slows until it hangs there, then dives
@@ -603,13 +613,15 @@ export class Scene {
     return { x: mix(p.from.x, up.x, inOut(clamp((t - 0.3) / 0.7, 0, 1))), y: mix(p.from.y, up.y, out(t)) - Math.sin(t * Math.PI) * u * 0.35 };
   }
 
+  protected high(p: NonNullable<Scene["prize"]>): number { return this.held(p).y; }
+
   /** The angle of a fish on its way home: nose up as it leaves his hands, over while it hangs there, then straight down. Near the top of the picture a long one has less room to tip. */
-  private nose(p: NonNullable<Scene["prize"]>): number {
-    const { w, h } = this.size(p.kind), t = clamp(p.t, 0, 1), most = Math.asin(clamp((this.held(p).y + this.rise() - this.place.lid - 8 - h / 2) / (w / 2), 0, 1));
+  protected nose(p: NonNullable<Scene["prize"]>): number {
+    const { w, h } = this.size(p.kind), t = clamp(p.t, 0, 1), most = Math.asin(clamp((this.high(p) + this.rise() - this.place.lid - 8 - h / 2) / (w / 2), 0, 1));
     return clamp((0.6 - 2.1 * t ** 1.8) * clamp(t * 12, 0, 1), -most, most);
   }
 
-  private flying(lw: number): void {
+  protected flying(lw: number): void {
     const p = this.prize;
     if (!p) return;
     const { x, y } = this.held(p), { ctx: c } = this;
@@ -623,7 +635,7 @@ export class Scene {
   }
 
   /** The bite's mark, and the word that follows it. */
-  private signs(s: Session, lw: number): void {
+  protected signs(s: Session, lw: number): void {
     const { ctx: c, place: { u, level } } = this, pop = this.mark.x;
     if (pop > 0.03) {
       const x = this.reach(s.power), y = level - u * 0.95, r = u * 0.36 * pop;
@@ -645,7 +657,7 @@ export class Scene {
   }
 
   /** It leaps out of the lake and sinks back in. Your liquid floods it when a fish is hooked or goes home, and runs out of it when one is missed. */
-  private say({ text, x, age, stay }: Word, lw: number): void {
+  protected say({ text, x, age, stay }: Word, lw: number): void {
     const { ctx: c, place: { u, level, jetty, w }, look: { calm } } = this, won = text !== "Missed", t = age / 1000;
     const up = calm ? 1 : back(clamp(t / 0.28, 0, 1)) - into(clamp((age - stay) / 200 + 1, 0, 1)), full = calm ? Number(won) : won ? out(clamp((t - 0.08) / 0.4, 0, 1)) : 1 - inOut(clamp((t - 0.15) / 0.45, 0, 1));
     c.save();
@@ -660,11 +672,18 @@ export class Scene {
     c.scale(fit, fit);
     // an empty word sags
     if (!won) c.rotate((1 - full) * -0.05);
+    this.letters(text, long, full, lw);
+    c.restore();
+  }
+
+  /** A word with your liquid in it. `long` is half its length, and `full` how full it is. */
+  protected letters(text: string, long: number, full: number, lw: number): void {
+    const { ctx: c, place: { u } } = this;
     for (const [colour, wide] of [[theme.page, 14], [theme.text, lw * 2.4]] as const) { c.strokeStyle = colour; c.lineWidth = wide; c.strokeText(text, 0, 0); }
     c.fillStyle = theme.page;
     c.fillText(text, 0, 0);
     // the liquid in it has a surface of its own
-    const wet = u * (0.12 - full * 0.98), rough = calm ? 0 : u * 0.05 * Math.sin(full * Math.PI), end = long + 9;
+    const wet = u * (0.12 - full * 0.98), rough = this.look.calm ? 0 : u * 0.05 * Math.sin(full * Math.PI), end = long + 9;
     c.beginPath();
     c.moveTo(-end, u * 0.3);
     for (let i = -1; i <= 1; i += 0.1) c.lineTo(i * end, wet + Math.sin((i * end * 5) / u + this.time * 14) * rough);
@@ -675,6 +694,5 @@ export class Scene {
     pour.addColorStop(1, theme.yours[1]);
     c.fillStyle = pour;
     c.fillText(text, 0, 0);
-    c.restore();
   }
 }

@@ -86,7 +86,7 @@ export const CARD: Record<Rarity, string> = { common: "#A9B4AE", uncommon: "#3F8
 export const depths = (t: Theme): [string, string, string] => [mix(t.water, t.light, 0.55), t.water, mix(t.water, t.hat, 0.3)];
 
 /** The page's own variables for every theme. The build writes them into index.html, so the first paint has them. */
-export const css = (): string => THEMES.map((t, i) => {
+export const css = (themes = THEMES, key = "theme"): string => themes.map((t, i) => {
   const vars = { bg: t.page, ink: t.text, mute: t.mute, line: t.line, dark: t.dark, light: t.light, on: t.on, water: t.water, land: t.land, body: t.body, hat: t.hat, fish: t.fish, "or-1": t.yours[0], "or-2": t.yours[1], "or-3": t.yours[2], ...(i ? {} : CARD) };
-  return `${i ? `[data-theme="${t.id}"]` : ":root"}{${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
+  return `${i ? `[data-${key}="${t.id}"]` : ":root"}{${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
 }).join("\n");
