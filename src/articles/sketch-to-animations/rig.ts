@@ -1,243 +1,185 @@
-import type { Bone, Leg, Pin, Tiger, XY } from "./tigers";
+import { face, LEG, leg, OWN, type Hue, type Limb, type Paint, type Part, type Tiger, type XY } from "./drawn";
 
 /**
  * How far each part has moved from standing still. Lengths are hundredths of the tiger's height and angles are degrees, clockwise.
- * x, y and turn move the whole animal. h is the rump, c the head and chest and t the Centiger's upright half. l0 to l3 are the feet,
+ * x, y and turn move the whole animal. h is the rump, c the chest and t the Centiger's upright half. l0 to l3 are the feet,
  * a the near hand, s the hand on the spear and w the spear. squash is height: under 1 is squashed and over 1 is stretched.
  */
 export type Pose = Partial<Record<
-  "x" | "y" | "turn" | "squash" | "hx" | "hy" | "hr" | "cx" | "cy" | "cr" | "tx" | "ty" | "tr" | "fx" | "fy" | "ear" | "eye" | "smile" | "open" | "tongue" | "tail" | "curl"
-  | "ax" | "ay" | "sx" | "sy" | "w" | "crown" | "crownTurn" | `l${0 | 1 | 2 | 3}${"x" | "y" | "a"}`, number>>;
-/** What trails behind the pose: the tail's joints, the crown, and how far the belly hangs below where it should be. */
-export interface Loose { tail?: XY[]; crown?: [number, number, number]; sag?: XY }
-/** `line` is a line's width in the tiger's own units. */
-export interface Shape { d: string; fill?: Ink; line?: number; clip?: string }
-/** Steven's colours: each has a second, darker one for the side away from the light. */
-export const INKS = { tiger: "#FF851B", shade: "#FF5A00", blue: "#105EC2", blueShade: "#0339A8", skin: "#FFBE98", skinShade: "#FBA078", white: "#ECECE3", whiteShade: "#DBE0D9", gold: "#FFD023", steel: "#83BCC9", wood: "#C9775D", tongue: "#FF8F7A", ink: "#050505" };
-export type Ink = keyof typeof INKS;
+  "x" | "y" | "turn" | "squash" | "hx" | "hy" | "hr" | "cx" | "cy" | "cr" | "tx" | "ty" | "tr" | "fx" | "fy" | "eye" | "smile" | "open" | "tongue" | "tail" | "curl"
+  | "ax" | "ay" | "sx" | "sy" | "w" | "crown" | "crownTurn" | `l${0 | 1 | 2 | 3}${"x" | "y"}`, number>>;
+/** What trails behind the pose, the tail's joints and the crown, and the pose a moment ago, which a fast leg is smeared towards. */
+export interface Loose { tail?: XY[]; crown?: [number, number, number]; before?: Pose }
+/** One stroke or fill. `clip` lists the outlines it is cut to and `off` moves the pen without moving the cut. */
+export interface Shape { d: string; fill?: string; line?: number; clip?: string[]; off?: XY }
+/** How far the drawing has got: bare outline, flat colour, stripes, shadow. */
+export type Stage = 0 | 1 | 2 | 3;
 
-const RAD = Math.PI / 180, TAU = Math.PI * 2;
-const n = (v: number) => v.toFixed(2);
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const lerp = (a: XY, b: XY, t: number): XY => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+const RAD = Math.PI / 180, n = (v: number) => v.toFixed(2);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t, hold = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t: number) => { const u = hold(t); return u * u * (3 - 2 * u); };
+const lerp = (a: XY, b: XY, t: number): XY => [mix(a[0], b[0], t), mix(a[1], b[1], t)], far = (a: XY, b: XY) => Math.hypot(b[0] - a[0], b[1] - a[1]), aim = (a: XY, b: XY) => Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD;
 const spin = ([x, y]: XY, deg: number): XY => { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return [x * c - y * s, x * s + y * c]; };
-const poly = (p: XY[]) => "M" + p.map(([x, y]) => `${n(x)} ${n(y)}`).join("L") + "Z";
-/** The same way round every time, so that pieces laid over each other make one shape. */
-const wound = (p: XY[]) => { let a = 0; p.forEach(([x, y], i) => { const [u, v] = p[(i + 1) % p.length]; a += x * v - u * y; }); return a < 0 ? [...p].reverse() : p; };
-const disc = ([x, y]: XY, r: number, m = 14): XY[] => Array.from({ length: m }, (_, i) => [x + Math.cos((i / m) * TAU) * r, y + Math.sin((i / m) * TAU) * r]);
-const oval = ([x, y]: XY, rx: number, ry: number, deg = 0) => poly(Array.from({ length: 22 }, (_, i) => { const q = spin([Math.cos((i / 22) * TAU) * rx, Math.sin((i / 22) * TAU) * ry], deg); return [x + q[0], y + q[1]] as XY; }));
+const half = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+type Move = (q: XY) => XY;
+/** Every point of a path moved by the skeleton, so the line is drawn again and not turned as a picture. */
+const bend = (d: string, to: Move) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => to([+x, +y]).map(n).join(" "));
+const moved = (p: Part, to: Move): Part => ({ ...p, d: bend(p.d, to), marks: p.marks?.map((m) => ({ ...m, d: bend(m.d, to) })), shade: p.shade && bend(p.shade, to), lines: p.lines && bend(p.lines, to) });
 
-/** A smooth path through points. */
-export function smooth(p: { x: number; y: number }[], closed = true): string {
-  const m = p.length, at = (i: number) => p[closed ? (i + m) % m : Math.max(0, Math.min(m - 1, i))];
-  let d = `M${n(p[0].x)} ${n(p[0].y)}`;
-  for (let i = 0; i < (closed ? m : m - 1); i++) { const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; d += `C${n(b.x + (c.x - a.x) / 6)} ${n(b.y + (c.y - a.y) / 6)} ${n(c.x - (e.x - b.x) / 6)} ${n(c.y - (e.y - b.y) / 6)} ${n(c.x)} ${n(c.y)}`; }
-  return closed ? d + "Z" : d;
+/** Moves whatever is near a row of joints to where the joints have gone, turning gradually from one bone to the next. `u` is the scale between the two. */
+function chain(rest: XY[], now: XY[], u: number): Move {
+  const last = rest.length - 2, turn = rest.slice(1).map((q, i) => half(aim(now[i], now[i + 1]) - aim(rest[i], q))), at = (i: number) => turn[hold(i, 0, last)], between = (a: number, b: number) => a + half(b - a) / 2;
+  return (q) => {
+    let best = 0, t = 0, least = Infinity;
+    for (let i = 0; i <= last; i++) { const [a, b] = [rest[i], rest[i + 1]], l = far(a, b) ** 2, k = hold(((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / l), d = far(q, lerp(a, b, k)); if (d < least - .01) { least = d; best = i; t = k; } }
+    const own = at(best), side = t < .5 ? between(own, at(best - 1)) : between(own, at(best + 1)), deg = own + (side - own) * (1 - ease(1 - Math.abs(t - .5) * 2)), c = lerp(rest[best], rest[best + 1], t), o = spin([(q[0] - c[0]) * u, (q[1] - c[1]) * u], deg), p = lerp(now[best], now[best + 1], t);
+    return [p[0] + o[0], p[1] + o[1]];
+  };
 }
-/** Points along a smooth line through a few joints. */
-function along(p: XY[], each = 6): XY[] {
-  const out: XY[] = [], at = (i: number) => p[Math.max(0, Math.min(p.length - 1, i))];
-  for (let i = 0; i < p.length - 1; i++) for (let j = 0; j < each; j++) {
-    const t = j / each, [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    out.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t ** 3)) as XY);
-  }
-  return [...out, p[p.length - 1]];
-}
-
-/** A piece of the drawing: its outline, and the same outline grown by the width of a brush. */
-interface Piece { d: string; ink: string }
-/** The brush: a little heavier low and to the left, and never quite even. `u` is how far round the line it is. */
-const brush = (w: number, u: number, nx: number, ny: number) => w * (1 + 0.09 * Math.sin(u * 19 + 1) + 0.07 * Math.sin(u * 44) + 0.16 * (ny - nx) * 0.7);
-function piece(p: XY[], w: number): Piece {
-  const q = wound(p), m = q.length;
-  return { d: poly(q), ink: poly(q.map(([x, y], i) => { const a = q[(i + m - 1) % m], b = q[(i + 1) % m], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, k = brush(w, i / m, nx, ny); return [x + nx * k, y + ny * k]; })) };
-}
-/** A round-ended tube down a line, as wide at each point as `r` says, with its two edges. */
-function tube(line: XY[], r: number[]): { d: string; left: XY[]; right: XY[] } {
-  const m = line.length - 1, left: XY[] = [], right: XY[] = [];
-  line.forEach(([x, y], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(m, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; left.push([x - nx * r[i], y - ny * r[i]]); right.push([x + nx * r[i], y + ny * r[i]]); });
-  let d = poly(wound([...left, ...[...right].reverse()]));
-  // a tight bend folds the tube over itself, and the discs fill the fold and round off the ends
-  for (let i = 0; i <= m; i += i === m ? 1 : Math.min(2, m - i)) if (r[i] > 0.2) d += poly(disc(line[i], i === 0 || i === m ? r[i] : r[i] * 0.96, i === 0 || i === m ? 26 : 16));
-  return { d, left, right };
-}
-function rope(line: XY[], r: number[], w: number): Piece & { left: XY[]; right: XY[] } {
-  const t = tube(line, r);
-  return { ...t, ink: tube(line, r.map((v, i) => v + w * (1 + 0.1 * Math.sin((i / r.length) * 9 + 1)))).d };
+/** More joints along the same line, so that a tail curves and doesn't kink. */
+const along = (p: XY[], each = 4): XY[] => p.flatMap((b, i) => {
+  if (i === p.length - 1) return [b];
+  const a = p[Math.max(0, i - 1)], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)];
+  return Array.from({ length: each }, (_, j) => { const t = j / each; return [0, 1].map((k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t ** 3)) as XY; });
+});
+/** The elbow between a shoulder and a hand, on the side `way` says. An arm that can't reach stretches. */
+function elbow(s: XY, h: XY, a: number, b: number, way: number): XY {
+  const d = far(s, h), k = Math.max(1, d / (a + b)), [p, q] = [a * k, b * k], x = hold((p * p - q * q + d * d) / (2 * d || 1), -p, p), y = Math.sqrt(Math.max(0, p * p - x * x)) * way, o = spin([x, y], aim(s, h));
+  return [s[0] + o[0], s[1] + o[1]];
 }
 
 /* ---- the skeleton ---- */
 
-/** Everything that takes a place on the standing tiger to where the pose has put it. */
-export function rig(t: Tiger, p: Pose, loose: Loose = {}) {
-  const g = (k: keyof Pose) => p[k] ?? 0, sq = p.squash ?? 1, fat = 1 / Math.sqrt(sq), of = (b: Bone) => t.segments.find((s) => s.bone === b)?.at;
-  const whole = (q: XY): XY => { const s = spin([q[0], q[1] + 45], g("turn")); return [s[0] + g("x"), s[1] - 45 + g("y")]; };
-  const flat = ([x, y]: XY): XY => [x * fat, y * sq];
-  /** Where the middle of each piece is and how far it has turned. */
-  const mid: Partial<Record<Bone, { at: XY; turn: number; soft: number }>> = {}, r = of("r"), h = of("h"), m = of("m");
-  /** A piece that drops squashes and one that rises stretches, with the wobble of the belly added to both. */
-  const soft = (down: number, k = 1) => Math.max(0.72, Math.min(1.25, 1 - down * 0.0085 - (loose.sag?.[1] ?? 0) * 0.014 * k));
-  if (r) { const c = flat(r); mid.r = { at: [c[0] + g("hx"), c[1] + g("hy")], turn: g("hr"), soft: soft(g("hy")) }; }
-  if (h) {
-    let c = flat(h);
-    if (t.waist) { const w = flat(t.waist), q = spin([c[0] - w[0], c[1] - w[1]], g("tr")); c = [w[0] + q[0] + g("tx"), w[1] + q[1] + g("ty")]; }
-    mid.h = { at: [c[0] + g("cx"), c[1] + g("cy")], turn: g("cr") + g("tr"), soft: soft(g("cy") + g("ty"), 0.7) };
-  }
-  if (m) { const c = flat(m), s = loose.sag ?? [0, 0]; mid.m = { at: [c[0] + (g("hx") + g("cx")) / 2 + s[0], c[1] + (g("hy") + g("cy")) / 2 + s[1]], turn: (g("hr") + g("cr")) / 2, soft: soft((g("hy") + g("cy")) / 2, 1.3) }; }
-  // the further apart the two ends are, the longer and thinner every piece of the body gets
-  const far = r && h ? Math.hypot(mid.h!.at[0] - mid.r!.at[0], mid.h!.at[1] - mid.r!.at[1]) / Math.hypot((h[0] - r[0]) * fat, (h[1] - r[1]) * sq) : 1, pull = Math.max(0.8, Math.min(1.35, far)) ** 0.7;
-  const on = (b: Bone, x: number, y: number): XY => {
-    const c = of(b)!, { at, turn, soft: v } = mid[b]!, q = spin([((x - c[0]) * fat * pull) / Math.sqrt(v), ((y - c[1]) * sq * v) / pull], turn);
-    return whole([at[0] + q[0], at[1] + q[1]]);
+/** Everything that takes a place on the drawing to where the pose has put it, with the ground at 0 and up negative. */
+export function rig(t: Tiger, p: Pose) {
+  const g = (k: keyof Pose) => p[k] ?? 0, U = t.tall / 100, sq = p.squash ?? 1, fat = 1 / Math.sqrt(sq), { rump, chest, waist } = t.bones;
+  const unit: Move = ([x, y]) => [(x - t.mid) / U, (y - t.ground) / U], flat = ([x, y]: XY): XY => [x * fat, y * sq];
+  const whole: Move = ([x, y]) => { const s = spin([x, y + 45], g("turn")); return [s[0] + g("x"), s[1] - 45 + g("y")]; };
+  const bone = (at: XY, dx: number, dy: number, deg: number): Move => { const c = flat(unit(at)); return (q) => { const u = flat(unit(q)), s = spin([u[0] - c[0], u[1] - c[1]], deg); return [c[0] + s[0] + dx, c[1] + s[1] + dy]; }; };
+  const back = bone(rump, g("hx"), g("hy"), g("hr")), front = bone(chest, g("cx"), g("cy"), g("cr")), pivot = waist && front(waist);
+  /** The body is one firm shape: between the rump and the chest it bends with the spine. */
+  const body: Move = (q) => {
+    if (rump === chest || rump[0] === chest[0]) return whole(back(q));
+    const a = ease((q[0] - rump[0]) / (chest[0] - rump[0])), m = lerp(back(q), front(q), a);
+    if (!waist || !pivot) return whole(m);
+    const up = ease((waist[1] + 130 - q[1]) / 330) * ease((q[0] - 560) / 230), s = spin([m[0] - pivot[0], m[1] - pivot[1]], g("tr") * up);
+    return whole([pivot[0] + s[0] + g("tx") * up, pivot[1] + s[1] + g("ty") * up]);
   };
-  return { g, on, whole, mid, head: (h ? "h" : "r") as Bone, turned: (b: Bone) => mid[b]!.turn + g("turn") };
+  /** The way things that keep their shape are turned at a place: the face, the crown and a shoulder. */
+  const turned = (q: XY) => { const a = body([q[0] - 40, q[1]]), b = body([q[0] + 40, q[1]]); return aim(a, b); };
+  const stiff = (q: XY, dx = 0, dy = 0, more = 0): Move => { const o = body(q), deg = turned(q), d = spin([dx, dy], deg); return ([x, y]) => { const s = spin([(x - q[0]) / U, (y - q[1]) / U], deg + more); return [o[0] + s[0] + d[0], o[1] + s[1] + d[1]]; }; };
+  return { g, U, unit, whole, body, stiff, turned };
 }
-/** The top of the head, which the crown and the ears follow. */
-export const brow = (t: Tiger, p: Pose): XY => { const b = rig(t, p); return b.on(b.head, t.face[0], t.face[1] - 20); };
-/** Halfway between the rump and the head, which the belly swings under. */
-export const middle = (t: Tiger, p: Pose): XY => { const b = rig(t, p), a = b.mid.r!.at, h = (b.mid.h ?? b.mid.r)!.at; return b.whole(lerp(a, h, 0.5)); };
+const top = (t: Tiger): XY => [t.face[0], t.face[1] - t.face[3] * 2.4];
+/** The top of the head, which the crown follows. */
+export const brow = (t: Tiger, p: Pose): XY => rig(t, p).body(top(t));
 /** Where the tail wants to be, before it trails. */
 export function tailAt(t: Tiger, p: Pose): XY[] {
-  const { on, g, turned } = rig(t, p), [x0, y0] = t.tail[0], root = on("r", x0, y0);
-  return t.tail.map(([x, y], i) => { const s = spin([x - x0, y - y0], turned("r") * 0.8 + g("tail") + (g("curl") * i) / t.tail.length); return [root[0] + s[0], root[1] + s[1]]; });
+  const { body, g, U } = rig(t, p), [a, ...rest] = t.bones.tail, root = body(a), deg = (g("hr") * .8) + g("turn");
+  return [root, ...rest.map(([x, y], i): XY => { const s = spin([(x - a[0]) / U, (y - a[1]) / U], deg + g("tail") + (g("curl") * (i + 1)) / t.bones.tail.length); return [root[0] + s[0], root[1] + s[1]]; })];
 }
-/** Where the hand on the spear is, and the point of its blade. */
-export function spearAt(t: Tiger, p: Pose): { hand: XY; put: (x: number, y: number) => XY; tip: XY } {
-  const { on, g } = rig(t, p), rest = t.arm!.far[1], h = on("h", ...rest), hand: XY = [h[0] + g("sx"), h[1] + g("sy")];
-  const put = (x: number, y: number): XY => { const s = spin([x - rest[0], y - rest[1]], g("w") + g("turn")); return [hand[0] + s[0], hand[1] + s[1]]; };
+/** Where the hand on the spear is, the point of its blade and what turns the drawing of the spear. */
+export function spearAt(t: Tiger, p: Pose): { hand: XY; put: Move; tip: XY; butt: XY } {
+  const { body, g, U } = rig(t, p), rest = t.bones.far![2], h = body(rest), hand: XY = [h[0] + g("sx"), h[1] + g("sy")];
+  const put: Move = ([x, y]) => { const s = spin([(x - rest[0]) / U, (y - rest[1]) / U], g("w") + g("turn")); return [hand[0] + s[0], hand[1] + s[1]]; };
   // neither end goes through the floor: the hand gives way instead
-  const low = Math.max(put(...t.spear!.tip)[1], put(...t.spear!.butt)[1]) + 1;
+  const low = Math.max(put(BLADE)[1], put(BUTT)[1]) + 1;
   if (low > 0) hand[1] -= low;
-  return { hand, put, tip: put(...t.spear!.tip) };
+  return { hand, put, tip: put(BLADE), butt: put(BUTT) };
 }
+const BLADE: XY = [1200, -16], BUTT: XY = [1430, 1100];
 /** Where a magic attack gathers: in front of the face, or at the blade. */
 export function focus(t: Tiger, p: Pose): XY {
   if (t.spear) return spearAt(t, p).tip;
-  const b = rig(t, p), q = b.on(b.head, t.segments.length > 1 ? 66 : 48, t.face[1] + 8);
+  const q = rig(t, p).body([t.mid + (t.legs.length > 2 ? 66 : 52) * (t.tall / 100), t.face[1] + 60]);
   return [q[0] + 12, q[1]];
 }
 
 /* ---- the legs ---- */
 
-/** A leg's middle line at one bend, for a thigh one unit round: 0 is straight, 0.5 is part bent and 1 is fully bent back on itself. */
-const LONG = 2.75, STEPS = 16;
-function bent(b: number): XY[] {
-  const out: XY[] = [[0, 0]];
-  for (let i = 1; i <= STEPS; i++) { const u = (i - 0.5) / STEPS, e = Math.max(0, Math.min(1, (u - 0.08) / 0.62)), a = b * 150 * RAD * e * e * (3 - 2 * e), q = out[i - 1]; out.push([q[0] - (Math.sin(a) * LONG) / STEPS, q[1] + (Math.cos(a) * LONG) / STEPS]); }
-  return out;
+/** Where the toe is from the hip at a bend, for a thigh one wide. */
+const toeAt = (b: number): XY => { const i = Math.min(1, Math.floor(b)), at = (j: number) => LEG[j].find((q) => q[2])!; return lerp(at(i).slice(0, 2) as XY, at(i + 1).slice(0, 2) as XY, b - i); }, SHORT = far([0, 0], toeAt(2));
+/** The in-between drawing that joins a hip to a toe: the nearer the toe is, the more the leg bends, and past straight it stretches. A toe that has just travelled from `from` leaves a smear. */
+function legBetween({ at: [, , wide, rest, , hairs] }: Limb, U: number, hip: XY, toe: XY, from?: XY): Part {
+  const w = wide / U, d = far(hip, toe) / w, d0 = far([0, 0], toeAt(rest)), b = d >= d0 ? rest * (1 - hold((d / d0 - 1) / .18)) : rest + (2 - rest) * hold((d0 - d) / (d0 - SHORT));
+  const [x, y] = toeAt(b), axis = aim(hip, toe), one = leg(0, 0, w, b, axis - aim([0, 0], [x, y]), hairs);
+  const gone = from ? spin([from[0] - toe[0], from[1] - toe[1]], -axis) : [0, 0] as XY, fast = ease((Math.abs(gone[1]) / w - .08) / .3);
+  // a planted leg stretches only so far before its toe leaves the ground, and a fast one is drawn longer
+  const k = hold(d / Math.hypot(x, y), .66, 1.32 + fast * .4), thin = 1 / Math.sqrt(Math.max(.8, k)), long = k * Math.hypot(x, y) * w;
+  return moved(one, (q) => {
+    // along the leg and across it, from the hip
+    const [u, v] = spin(q, -axis), down = hold((u * k) / long, 0, 1.1), trail = hold((v * Math.sign(gone[1])) / (w * .42)), s = spin([u * k + gone[0] * trail * down * fast * .5, v * thin + gone[1] * trail * down * fast * 1.15], axis);
+    return [hip[0] + s[0], hip[1] + s[1]];
+  });
 }
-const BENDS = Array.from({ length: 41 }, (_, i) => { const line = bent(i / 40), [x, y] = line[STEPS]; return { line, reach: Math.hypot(x, y), turn: Math.atan2(y, x) }; });
-/** The leg that joins a hip to a toe. The nearer the toe comes to the hip, the more it bends. */
-function legLine(hip: XY, toe: XY, r: number): XY[] {
-  const d = Math.max(0.01, Math.hypot(toe[0] - hip[0], toe[1] - hip[1])) / r, i = BENDS.findIndex((b) => b.reach <= d), one = BENDS[i < 0 ? 40 : i], k = i === 0 ? Math.min(1.35, d / one.reach) : 1;
-  const a = (Math.atan2(toe[1] - hip[1], toe[0] - hip[0]) - one.turn) / RAD;
-  return one.line.map(([x, y]) => { const q = spin([x * r, y * r * k], a); return [hip[0] + q[0], hip[1] + q[1]]; });
-}
-/** Round at the hip and pointed at the toe. */
-const TAPER = Array.from({ length: STEPS + 1 }, (_, i) => { const u = i / STEPS; return (1 - u) * (1 + 0.42 * u); });
-/** The short hairs: how far down the leg, how far to one side and how long. */
-const HAIRS = [[1, -0.4, 0.34], [3, 0.48, 0.34], [8, 0, 0.32], [5, -0.4, 0.26]];
 
 /* ---- the drawing ---- */
 
-/** The whole tiger as a list of shapes, back to front. Facing right, its left arm and left legs are behind it. */
-export function draw(t: Tiger, p: Pose = {}, loose: Loose = {}): Shape[] {
-  const b = rig(t, p, loose), { g, on } = b, W = t.line, out: Shape[] = [], pin = ([k, x, y]: Pin) => on(k, x, y);
-  const ink = (...d: string[]) => out.push({ d: d.join(""), fill: "ink" });
-  /** One rope of a limb: ink, the dark side, then the light side laid over it from the upper right. */
-  const limb = (line: XY[], r: number[], far = false) => {
-    const one = rope(line, r, W), k = r[0] * (far ? 0.75 : 0.42);
-    ink(one.ink); out.push({ d: one.d, fill: "skinShade" }, { d: tube(line.map(([x, y]) => [x + k, y - k * 0.35]), r.map((v) => v * 0.97)).d, fill: "skin", clip: one.d });
+/** The whole tiger as a list of strokes and fills, back to front. Facing right, its left arm and left legs are behind it. */
+export function draw(t: Tiger, p: Pose = {}, loose: Loose = {}, { paint = OWN, stage = 3 as Stage, pen: thick = 1 } = {}): Shape[] {
+  const b = rig(t, p), { g, U, body, unit, whole, stiff } = b, W = (t.line / U) * thick, out: Shape[] = [], { bones } = t;
+  const colour = (h: Hue, dark = 0) => (stage ? paint[h][dark] : "#FAFBFA");
+  const part = (q: Part) => {
+    const w = W * (q.thin ?? 1), marks = (q.marks ?? []).filter((m) => stage > 1 || !m.stripe), order = [...marks.filter((m) => m.stripe), ...marks.filter((m) => !m.stripe)];
+    // colour and lines go on in order, mark by mark, so the fur covers the foot of a stripe
+    const inked = (dark: number, clip: string[]) => { out.push({ d: q.d, fill: colour(q.hue, dark), clip }); for (const m of order) out.push({ d: m.d, fill: colour(m.hue, dark), line: m.line ? w * .82 : undefined, clip }); };
+    // the pen is heavier low on the left, so a second line sits behind, a little that way
+    out.push({ d: q.d, line: w, off: [-w * .14, w * .16] }); inked(0, [q.d]);
+    if (stage > 2 && q.shade) inked(1, [q.d, q.shade]);
+    if (q.lines) out.push({ d: q.lines, line: w * .74, clip: [q.d] });
+    out.push({ d: q.d, line: w });
   };
-  const leg = (l: Leg, i: number) => {
-    const key = `l${i}` as "l0", hip = on(l.bone, ...l.hip), toe = b.whole([l.foot[0] + g(`${key}x`), l.foot[1] - W + g(`${key}y`)]), line = legLine(hip, toe, l.r);
-    limb(line, TAPER.map((v) => v * l.r), l.far);
-    for (const [at, side, long] of HAIRS.slice(0, l.far ? 3 : 4)) {
-      const c = line[at], e = line[at + 1], q = Math.hypot(e[0] - c[0], e[1] - c[1]) || 1, u: XY = [(e[0] - c[0]) / q, (e[1] - c[1]) / q], x = c[0] - u[1] * side * l.r, y = c[1] + u[0] * side * l.r, h = (long * l.r) / 2;
-      out.push({ d: `M${n(x - u[0] * h)} ${n(y - u[1] * h)}L${n(x + u[0] * h)} ${n(y + u[1] * h)}`, line: W * 0.85 });
-    }
-  };
-  /** A stripe: a curved horn with its base off the edge, dark on the side away from the light. */
-  const horn = (a: XY, z: XY, tip: XY, clip: string) => {
-    const bow = 0.16, side = (u: XY, v: XY, s: number): XY => [(u[0] + v[0]) / 2 - (v[1] - u[1]) * bow * s, (u[1] + v[1]) / 2 + (v[0] - u[0]) * bow * s], c1 = side(a, tip, 1), c2 = side(tip, z, 0.5), half = lerp(a, z, 0.42);
-    const q = (v: XY) => `${n(v[0])} ${n(v[1])}`, d = `M${q(a)}Q${q(c1)} ${q(tip)}Q${q(c2)} ${q(z)}Z`;
-    out.push({ d, fill: "blue", clip }, { d: `M${q(a)}Q${q(c1)} ${q(tip)}Q${q(lerp(c1, c2, 0.5))} ${q(half)}Z`, fill: "blueShade", clip }, { d, line: W, clip });
+  const was = loose.before && rig(t, loose.before);
+  const foot = (r: typeof b, l: Limb, i: number): [XY, XY] => { const [x, y, w, bent, turn] = l.at, toe = spin(toeAt(bent).map((v) => v * w) as XY, turn), rest = unit([x + toe[0], y + toe[1]]); return [r.body([x, y]), r.whole([rest[0] + r.g(`l${i}x` as "l0x"), rest[1] + r.g(`l${i}y` as "l0y")])]; };
+  const leg = (l: Limb, i: number) => {
+    const [hip, toe] = foot(b, l, i); let from: XY | undefined;
+    // the smear is how the foot moved against its own hip, not how the whole animal moved
+    if (was) { const [h, q] = foot(was, l, i); from = [q[0] - h[0] + hip[0], q[1] - h[1] + hip[1]]; }
+    part(legBetween(l, U, hip, toe, from));
   };
 
-  // the tail
-  const joints = along(loose.tail ?? tailAt(t, p), 6), last = joints.length - 1, [t0, t1, t2] = t.thick, wide = joints.map((_, i) => { const u = i / last; return u < 0.5 ? mix(t0, t1, u * 2) : mix(t1, t2, u * 2 - 1); }), tail = rope(joints, wide, W);
-  const tailSkin = () => {
-    const [x, y] = [wide[0] * 0.55, wide[0] * 0.15];
-    out.push({ d: tail.d, fill: "shade" }, { d: tube(joints.map(([a, c]) => [a + x, c + y]), wide).d, fill: "tiger", clip: tail.d });
-    for (const [at, s] of t.rings) {
-      const i = Math.round(at * 6), edge = s > 0 ? tail.left : tail.right, reach = (j: number, k: number) => { const m = Math.max(0, Math.min(last, j)); return lerp(joints[m], edge[m], k); };
-      let from = i, to = i; for (let l = 0; from > 0 && l < wide[i] * 0.62; from--) l += Math.hypot(edge[from][0] - edge[from - 1][0], edge[from][1] - edge[from - 1][1]);
-      for (let l = 0; to < last && l < wide[i] * 0.62; to++) l += Math.hypot(edge[to][0] - edge[to + 1][0], edge[to][1] - edge[to + 1][1]);
-      horn(reach(from, 1.35), reach(to, 1.35), reach(i + 1, -0.25), tail.d);
-    }
-  };
-  if (!t.grown) { ink(tail.ink); tailSkin(); }
+  const joints = loose.tail ?? tailAt(t, p), tail = chain(along(bones.tail), along(joints), 1 / U);
+  if (t.tail) part(moved(t.tail, tail));
   t.legs.forEach((l, i) => l.far && leg(l, i));
 
-  // the far arm, the spear and the thumb over it
-  const spear = t.spear && spearAt(t, p);
-  const arm = (from: XY, hand: XY, bend: number, far: boolean) => {
-    const s = on("h", ...from), r = t.arm!.r, l = 24, d = Math.hypot(hand[0] - s[0], hand[1] - s[1]), a = Math.atan2(hand[1] - s[1], hand[0] - s[0]), o = Math.sqrt(Math.max(0, l * l - d * d)) * 0.5 * bend, elbow: XY = [(s[0] + hand[0]) / 2 + Math.sin(a) * o, (s[1] + hand[1]) / 2 - Math.cos(a) * o];
-    const line = along([s, elbow, hand], 7), k = Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) / RAD, f = (x: number, y: number): XY => { const q = spin([x * r, y * r], k); return [hand[0] + q[0], hand[1] + q[1]]; };
-    const fingers = [-0.62, 0, 0.62].map((y) => rope([f(0.2, y), f(1.25, y * 0.9)], [r * 0.34, r * 0.3], W * 0.8));
-    ink(...fingers.map((q) => q.ink)); out.push({ d: fingers.map((q) => q.d).join(""), fill: "skin" });
-    limb(line, line.map((_, i) => r * mix(1.18, 0.86, i / 14)), far);
-    return f;
-  };
-  if (spear && t.spear && t.arm) {
-    const { tip, neck, butt } = t.spear, f = arm(t.arm.far[0], spear.hand, 0.3, true), q = (x: number, y: number) => spear.put(x, y), ax = Math.atan2(butt[1] - neck[1], butt[0] - neck[0]), at = (down: number, side: number) => q(neck[0] + Math.cos(ax) * down - Math.sin(ax) * side, neck[1] + Math.sin(ax) * down + Math.cos(ax) * side);
-    const long = Math.hypot(butt[0] - neck[0], butt[1] - neck[1]), up = Math.hypot(tip[0] - neck[0], tip[1] - neck[1]);
-    const shaft = piece([at(-2, -1.9), at(long, -1.9), at(long, 1.9), at(-2, 1.9)], W * 0.8), blade = piece([at(0, -2.9), at(-9, -2.6), at(-10, -3.6), at(-up * 0.62, -3), at(-up, 0), at(-up * 0.62, 3), at(-10, 3.6), at(-9, 2.6), at(0, 2.9)], W * 0.85);
-    ink(shaft.ink); out.push({ d: shaft.d, fill: "wood" }); ink(blade.ink); out.push({ d: blade.d, fill: "steel" }, { d: `M${at(-up * 0.78, 0).map(n).join(" ")}L${at(-10, 0.6).map(n).join(" ")}`, line: W * 0.7 });
-    const thumb = rope([f(-0.5, -0.55), f(0.75, -0.7)], [t.arm.r * 0.36, t.arm.r * 0.34], W * 0.75); ink(thumb.ink); out.push({ d: thumb.d, fill: "skin" });
+  if (t.far && t.spear && t.thumb && bones.far) {
+    const [s, e, h, f] = bones.far, { hand, put } = spearAt(t, p), from = body(s), mid = elbow(from, hand, far(s, e) / U, far(e, h) / U, 1), wrist = aim(mid, hand) - aim(e, h), grip = wrist + hold(half(g("w") + g("turn") - wrist), -50, 50), o = spin([(f[0] - h[0]) / U, (f[1] - h[1]) / U], grip);
+    part(moved(t.far, chain(bones.far, [from, mid, hand, [hand[0] + o[0], hand[1] + o[1]]], 1 / U)));
+    t.spear.forEach((q) => part(moved(q, put)));
+    part(moved(t.thumb, ([x, y]) => { const q = spin([(x - h[0]) / U, (y - h[1]) / U], grip); return [hand[0] + q[0], hand[1] + q[1]]; }));
   }
 
-  // the body: every piece inked first and coloured second, so they share one outline
-  const pieces = t.segments.map((s) => ({ ...piece(s.ring.map(([x, y]) => on(s.bone, s.at[0] + x, s.at[1] + y)), W), s })), under = t.under.length ? rope(along(t.under.map(([k, x, y]) => on(k, x, y)).map((q, i): XY => (i && i < t.under.length - 1 ? [q[0] + (loose.sag?.[0] ?? 0), q[1] + (loose.sag?.[1] ?? 0)] : q)), 5), along(t.under.map((u): XY => [u[3], 0]), 5).map((q) => q[0]), W) : undefined;
-  const all = pieces.map((q) => q.d).join("") + (under?.d ?? "");
-  ink(...pieces.map((q) => q.ink), under?.ink ?? "", t.grown ? tail.ink : "");
-  out.push({ d: all, fill: "tiger" });
-  if (t.grown) tailSkin();
-  for (const { d, s } of pieces) out.push({ d, fill: "shade", clip: d }, { d: poly(s.ring.map(([x, y]) => on(s.bone, s.at[0] + x * 0.97 + 7, s.at[1] + y * 1.02 + 1))), fill: "tiger", clip: d });
-  for (const [a, z, tip] of t.stripes) horn(pin(a), pin(z), pin(tip), all);
+  // the medium tiger's tail grows out of its body, so the outline goes over from one to the other above the rump
+  part(moved(t.body, t.tail ? body : (q) => { const k = q[1] < 560 ? (q[0] < 520 && q[1] < 545 ? 1 : ease((440 - q[0]) / 80)) : ease((760 - q[1]) / 220) * ease((400 - q[0]) / 70); return k ? lerp(body(q), tail(q), k) : body(q); }));
 
-  // the fur: tufts hung between pins, and everything below them
-  const low = t.fur.map(pin), end = low.length - 1;
-  let edge = `M${low[0].map(n).join(" ")}`;
-  for (let i = 0; i < end; i++) { const a = low[i], z = low[i + 1], l = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1, u: XY = [(z[1] - a[1]) / l, -(z[0] - a[0]) / l], h = t.tufts[i] * 1.35, c = lerp(a, z, 0.08), e = lerp(a, z, 0.92); edge += `C${n(c[0] + u[0] * h)} ${n(c[1] + u[1] * h)} ${n(e[0] + u[0] * h)} ${n(e[1] + u[1] * h)} ${n(z[0])} ${n(z[1])}`; }
-  const fur = `${edge}L${n(low[end][0] + 20)} ${n(low[end][1] + 90)}L${n(low[0][0] - 20)} ${n(low[0][1] + 90)}Z`, dip = low.map(([x, y], i): XY => [x - 3, y + 7 + 7 * Math.sin((i / end) * Math.PI) + (i / end) * 8]);
-  out.push({ d: fur, fill: "white", clip: all }, { d: `${smooth(dip.map(([x, y]) => ({ x, y })), false)}L${n(dip[end][0] + 20)} ${n(dip[end][1] + 90)}L${n(dip[0][0] - 20)} ${n(dip[0][1] + 90)}Z`, fill: "whiteShade", clip: all }, { d: edge, line: W * 1.05, clip: all });
+  const plate = stiff([t.face[0], t.face[1]], g("fx"), g("fy")), one = face(t.face, { eye: p.eye, open: g("open"), smile: g("smile"), tongue: g("tongue") });
+  part({ d: bend(one.plate, plate), hue: "white" });
+  out.push({ d: bend(one.dots, plate), fill: paint.line }, { d: bend(one.lines, plate), line: W * .72 });
+  if (one.tongue) out.push({ d: bend(one.tongue, plate), fill: stage ? "#FF8F7A" : "#FAFBFA", line: W * .6 });
 
-  // the face
-  const [x, y, rx, ry] = t.face, tilt = b.turned(b.head), put = (u: number, v: number): XY => { const c = on(b.head, x, y), q = spin([u * rx + g("fx"), v * ry + g("fy")], tilt); return [c[0] + q[0], c[1] + q[1]]; }, open = g("open"), px = g("fx") * 0.03, py = g("fy") * 0.03, w = W * 1.05;
-  const plate = oval(put(0, 0), rx * (1 + open * 0.06), ry * (1 + open * 0.16), tilt);
-  ink(oval(put(0, 0), rx * (1 + open * 0.06) + w, ry * (1 + open * 0.16) + w, tilt)); out.push({ d: plate, fill: "white" });
-  const dot = rx * 0.125, lid = Math.max(0.16, p.eye ?? 1);
-  for (const s of [-1, 1]) out.push({ d: oval(put(s * 0.52 + px, -0.24 + py - open * 0.2), dot, dot * 1.15 * lid, tilt), fill: "ink" });
-  const my = 0.22 + py, smile = Math.max(g("smile"), t.smile);
-  if (open > 0.08) { out.push({ d: oval(put(px, my + 0.08), rx * 0.2, ry * 0.34 * open, tilt), fill: "ink" }); }
-  else { const a = put(px - 0.2 - 0.06 * smile, my - 0.06 * smile), c = put(px + 0.2 + 0.06 * smile, my - 0.06 * smile), m = put(px, my + 0.62 * smile); out.push({ d: `M${a.map(n).join(" ")}Q${m.map(n).join(" ")} ${c.map(n).join(" ")}`, line: W }); }
-  if (g("tongue") > 0.05) { const q = rope([put(px + 0.03, my + 0.2), put(px + 0.06, my + 0.2 + 0.75 * g("tongue"))], [rx * 0.13, rx * 0.13], W * 0.7); ink(q.ink); out.push({ d: q.d, fill: "tongue" }); }
-  for (const [u0, v0, u1, v1] of [[-1.82, -0.95, -1.5, -0.62], [-1.92, -0.14, -1.54, -0.1], [-1.9, 0.62, -1.48, 0.36], [1.56, -0.42, 1.96, -0.74], [1.52, 0.1, 1.9, 0.16], [1.52, 0.5, 1.94, 0.82]]) { const a = put(u0, v0), c = put(u1, v1); out.push({ d: `M${a.map(n).join(" ")}L${c.map(n).join(" ")}`, line: W }); }
-
-  if (t.crown) {
-    const [cx, cy, wideC] = t.crown, c = loose.crown ?? [0, 0, 0], q = on(b.head, cx, cy), a = tilt + g("crownTurn") + c[2], k = wideC / 370;
-    const one = piece(along([[440, 325], [443, 230], [462, 140], [490, 104], [518, 140], [541, 196], [562, 120], [600, 82], [636, 124], [659, 196], [686, 122], [728, 88], [766, 134], [788, 230], [797, 340], [620, 326], [440, 325]] as XY[], 4).slice(0, -1).map(([u, v]) => { const s = spin([(u - 618) * k, (v - 215) * k], a); return [q[0] + s[0] + c[0], q[1] + s[1] + c[1] - g("crown")]; }), W);
-    ink(one.ink); out.push({ d: one.d, fill: "gold" });
-  }
-  if (t.arm) { const h = on("h", ...t.arm.near[1]); arm(t.arm.near[0], [h[0] + g("ax"), h[1] + g("ay")], -1, false); }
+  if (t.top) { const [x, y, a] = loose.crown ?? [0, 0, 0], c: XY = [t.face[0], t.face[1] - 215], up = stiff(c, 0, 0, g("crownTurn") + a); part(moved(t.top, (q) => { const o = up(q); return [o[0] + x, o[1] + y - g("crown")]; })); }
   t.legs.forEach((l, i) => !l.far && leg(l, i));
+  if (t.near && bones.near) {
+    const [s, e, h] = bones.near, from = body(s), to = body(h), hand: XY = [to[0] + g("ax"), to[1] + g("ay")];
+    part(moved(t.near, chain(bones.near, [from, elbow(from, hand, far(s, e) / U, far(e, h) / U, 1), hand], 1 / U)));
+  }
   return out;
 }
-
-/** The shapes as SVG. */
-export function svg(shapes: Shape[], id: string): string {
-  // many shapes are cut by the same outline, so each outline is only written once
-  const cuts = [...new Set(shapes.flatMap((s) => s.clip ?? []))];
-  return cuts.map((d, i) => `<clipPath id="${id}${i}"><path d="${d}"/></clipPath>`).join("") + shapes.map((s) => `<path d="${s.d}" fill="${s.fill ? INKS[s.fill] : "none"}"${s.line ? ` stroke="${INKS.ink}" stroke-width="${s.line.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"` : ""}${s.clip ? ` clip-path="url(#${id}${cuts.indexOf(s.clip)})"` : ""}/>`).join("");
+/** The skeleton as lines and joints, for the picture that shows it. */
+export function skeleton(t: Tiger, p: Pose = {}): { lines: XY[][]; joints: XY[] } {
+  const { body, unit } = rig(t, p), { rump, chest, waist, near, far: other } = t.bones, neck = waist && body([t.face[0], t.face[1] + 90]);
+  const legs = t.legs.map((l): XY[] => { const [x, y, w, b, turn] = l.at, toe = spin(toeAt(b).map((v) => v * w) as XY, turn); return [body([x, y]), unit([x + toe[0], y + toe[1]])]; });
+  const spine: XY[] = rump === chest || rump[0] === chest[0] ? [body(rump), body([t.face[0], t.face[1] + 110])] : [body(rump), body(lerp(rump, chest, .5)), body(chest), ...(neck ? [neck] : [body([t.face[0], t.face[1] + 20])])];
+  const lines = [spine, [body(rump), ...tailAt(t, p)], ...legs, ...[near, other].flatMap((a) => (a ? [a.map(body)] : []))];
+  return { lines, joints: lines.flat() };
 }
+
+/** The strokes and fills as SVG. */
+export function svg(shapes: Shape[], id: string, ink = OWN.line): string {
+  // many shapes are cut by the same outline, so each outline is only written once
+  const cuts = [...new Set(shapes.flatMap((s) => s.clip ?? []))], url = (d: string) => `clip-path="url(#${id}${cuts.indexOf(d)})"`;
+  return cuts.map((d, i) => `<clipPath id="${id}${i}"><path d="${d}"/></clipPath>`).join("") + shapes.map((s) => {
+    const one = `<path d="${s.d}" fill="${s.fill ?? "none"}"${s.line ? ` stroke="${ink}" stroke-width="${n(s.line)}" stroke-linejoin="round" stroke-linecap="round"` : ""}${s.off ? ` transform="translate(${s.off.map(n).join(" ")})"` : ""}/>`;
+    return (s.clip ?? []).reduce((h, c) => `<g ${url(c)}>${h}</g>`, one);
+  }).join("");
+}
+export const still = (t: Tiger, id: string, more: Parameters<typeof draw>[3] = {}) => svg(draw(t, {}, {}, more), id, more.paint?.line);
