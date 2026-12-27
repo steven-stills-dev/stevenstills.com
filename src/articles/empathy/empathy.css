@@ -17,19 +17,9 @@
 .em-rd.seen .em-dot { opacity: 1; }
 .em-mark { margin-right: 8px; vertical-align: 0; }
 
-.em-pairs svg, .em-tally svg { display: block; overflow: visible; }
-.em-pairs text { font-size: 13px; fill: var(--mute); }
-.em-row { opacity: 0; transition: opacity .5s; }
-.seen .em-row { opacity: 1; }
-.em-better { stroke: var(--orange); } .em-worse { stroke: #6F7974; } .em-less { stroke: #C3CBC6; }
-.em-coin { stroke: var(--ink); stroke-width: var(--lw, 1.5px); stroke-dasharray: 5 6; }
-.em-tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 44px; margin-top: 22px; font-size: .875rem; line-height: 1.35; }
-.em-tally span { display: flex; align-items: center; gap: 12px; }
-.em-tally b { font-size: 1.375rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-
 @media (max-width: 640px) {
   .em-rd { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .em-rd > div { font-size: .8125rem; }
-  .em-tally { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .em-rd b { min-height: 2.6em; }   /* room for two lines, so the three drawings stay level */
 }
-@media (prefers-reduced-motion: reduce) { .em-level, .em-rd :is(.em-line, .em-dot), .em-row { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .em-level, .em-rd :is(.em-line, .em-dot) { transition: none; } }

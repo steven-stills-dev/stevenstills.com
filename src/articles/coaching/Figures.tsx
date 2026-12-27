@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Box from "../../components/Box";
-import { useSeen } from "../../components/Liquid";
 import { useSize } from "../../lib/useSize";
 import "./coaching.css";
 
@@ -37,36 +36,6 @@ export function Siphon() {
         <button type="button" className="chip co-start" aria-label={on ? "Reset the siphon" : "Start the siphon"} style={{ left: Math.max((left + first + right) / 2, left + first + 46) }} onClick={() => setOn(!on)}>{on ? "Reset" : "Start"}</button>
       </div>
       <p className="sr-only">A wide, full tank stands higher than a narrow, empty one, with a bent tube over the edge from the first into the second. Until someone starts it, nothing moves. Once started, the liquid climbs the tube and runs down by itself, with nobody touching it, until the two tanks are level.</p>
-    </Box>
-  );
-}
-
-const DROP = "M12 0C16 8 22 14 22 21A10 10 0 0 1 2 21C2 14 8 8 12 0Z";   // 24 by 31
-// A part-drop is filled to the height that holds that share of the drop's area (wip/coaching/drop.py).
-const UNITS = [{ name: "Lowest of 8 units", rate: 2.3, part: 22.82 }, { name: "Highest of 8 units", rate: 23.7, part: 14.37 }];
-
-/** Drug errors detected in the lowest and highest of eight hospital units, one drop to an error. */
-export function Errors() {
-  const seen = useSeen<HTMLDivElement>();
-  return (
-    <Box title="Hospital Drug Errors Detected" sub="per 1,000 patient days">
-      <div ref={seen} className="co-units" aria-hidden="true">
-        {UNITS.map((u, i) => (
-          <div key={u.name} className={i ? "co-unit most" : "co-unit"}>
-            <p><b>{u.rate}</b>{u.name}</p>
-            <div>
-              {Array.from({ length: Math.ceil(u.rate) }, (_, k) => (
-                <svg key={k} viewBox="0 0 24 32" style={{ transitionDelay: `${k * 45}ms` }}>
-                  {k < Math.floor(u.rate) ? <path className="co-drop" d={DROP} /> : (
-                    <><clipPath id={`co-part-${i}`}><rect y={u.part} width="24" height="32" /></clipPath><path className="co-drop" clipPath={`url(#co-part-${i})`} d={DROP} /><path className="co-line" d={DROP} /></>
-                  )}
-                </svg>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="sr-only">One drop for each error. The lowest of the eight hospital units had 2.3 drug errors detected for every 1,000 patient days and the highest had 23.7.</p>
     </Box>
   );
 }
