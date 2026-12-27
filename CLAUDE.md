@@ -119,8 +119,9 @@ https://fishman.stevenstills.com with its sequel, FISH MAN ABYSS, a second page 
   minigame", and stops if the listing that article prints ever plays differently from the game or its Godot code carries a
   different number.
 - `src/components/fishman/Lake.tsx` is the real game in a box, for any figure that needs water, a fish or the angler.
-- What lies under the abyss in FISH MAN ABYSS is a secret until a player's hook gets there (Steven, 27 December 2026). Never name it,
-  draw it or count the waters on this site, in a clip or in a share picture.
+- The last level of FISH MAN ABYSS is a secret until a player's hook gets there, and it has to look like one (Steven, 27 December 2026).
+  Call it "Secret level" and give it question marks, never blank space. Never name it or draw it on this site, in a clip or in a share
+  picture.
 - After any change to SCRUM, publish it, then run `node scripts/scrum/build.ts 60` here. It bundles the game's rules and drawing
   into `src/components/scrum/game.js` (never edit it there), plays the matches behind every number in "Building a double-ended
   tower defence", stops if a listing that article prints ever answers differently from the game, and prints REWRITE when a
