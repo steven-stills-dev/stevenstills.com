@@ -48,6 +48,9 @@ export const HEAVE = 0.66;
 
 /** The fisherman. In each state his whole body does one job: the feet push, the hips and back follow, then the arms, and the rod, the hat and the tail come last. */
 export class Angler {
+  /** With a heavy fish over his head: how far back his arms go, and how much further he reaches where there is no room to lean. */
+  over = 2.15;
+  further = 0.34;
   at = Object.fromEntries((Object.keys(STAND) as (keyof Pose)[]).map((k) => [k, new Spring(STAND[k], ...GIVE[k])])) as Record<keyof Pose, Spring>;
   squash = new Spring(1, 340, 15);
   hop = new Spring(0, 260, 17);
@@ -154,8 +157,8 @@ export class Angler {
     if (s.state === "home") {
       // they swing at the last moment, so the fish leaves them at their fastest
       const light = s.kind!.size < 2, { t } = this, back = t < HEAVE - 0.05;
-      this.arms.to = back ? mix(OVER, light ? -0.3 : mix(1.5, 2.15, this.room), inOut(Math.min(1, t / 0.36))) : 1.5;
-      this.tuck.to = back && !light ? 0.34 * (1 - this.room) : 0;
+      this.arms.to = back ? mix(OVER, light ? -0.3 : mix(1.5, this.over, this.room), inOut(Math.min(1, t / 0.36))) : 1.5;
+      this.tuck.to = back && !light ? this.further * (1 - this.room) : 0;
       // his feet leave the deck with it, and his hat leaves him
       if (!calm && was < HEAVE && t >= HEAVE) { this.hop.kick(light ? 3.4 : 1.8); this.lid.kick(170); this.squash.kick(3); }
     } else if (this.lift.x < 0.02) { this.arms.x = this.arms.to = OVER; this.arms.v = 0; }

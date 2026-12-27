@@ -18,6 +18,8 @@ export interface Theme {
   body: string;
   hat: string;
   fish: string;
+  /** The line round a fish, where that isn't the same as every other line. */
+  trace?: string;
   /** Words on the pale colours, and on the dark ones. */
   dark: string;
   light: string;
@@ -87,6 +89,6 @@ export const depths = (t: Theme): [string, string, string] => [mix(t.water, t.li
 
 /** The page's own variables for every theme. The build writes them into index.html, so the first paint has them. */
 export const css = (themes = THEMES, key = "theme"): string => themes.map((t, i) => {
-  const vars = { bg: t.page, ink: t.text, mute: t.mute, line: t.line, dark: t.dark, light: t.light, on: t.on, water: t.water, land: t.land, body: t.body, hat: t.hat, fish: t.fish, "or-1": t.yours[0], "or-2": t.yours[1], "or-3": t.yours[2], ...(i ? {} : CARD) };
+  const vars = { bg: t.page, ink: t.text, mute: t.mute, line: t.line, dark: t.dark, light: t.light, on: t.on, water: t.water, land: t.land, body: t.body, hat: t.hat, fish: t.fish, trace: t.trace ?? t.line, "or-1": t.yours[0], "or-2": t.yours[1], "or-3": t.yours[2], ...(i ? {} : CARD) };
   return `${i ? `[data-${key}="${t.id}"]` : ":root"}{${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
 }).join("\n");

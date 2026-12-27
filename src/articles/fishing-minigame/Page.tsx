@@ -9,6 +9,7 @@ import Pause from "./Pause";
 import Saving from "./Saving";
 import States from "./States";
 import Swim from "./Swim";
+import Turning from "./Turning";
 import data from "./data.json";
 import { LATE } from "./facts";
 import fight from "./fightStep.js?raw";
@@ -30,7 +31,7 @@ Lake      CanvasLayer  lake.gd
 
 # world.tscn
 World     Node2D       world.gd`;
-/** The computer's chance with a Star Whale when it sees the fish a second late. */
+/** The computer's chance with a Bossy Rectangle when it sees the fish a second late. */
 const late = (on: "normal" | "easier") => Math.round(data.everyone[on].find((f) => f.id === "whale")!.pts.find((p) => p[0] === 1)![1]);
 
 export default function FishingMinigame() {
@@ -64,27 +65,30 @@ export default function FishingMinigame() {
       <p>The fight runs on the same button: hold it to lift a block of liquid and let go to drop it. I start the fish {NORMAL.startProgress * 100}% caught, then add {NORMAL.fillRate * 100}% for every second the liquid holds it and take off {NORMAL.drainRate * 100}% for every second it doesn't, so holding it half the time is only just enough. I left out a progress bar, because the fish comes nearer the jetty as you win.</p>
       <Code src={fight} label="The code that runs the fight" />
       <p><code>DRAG</code> keeps slowing the liquid down, or it would sail past the fish at every correction. <code>GIVE</code> is there because the fight felt broken when I played it: a fish on the move kept getting away while it still looked safe in the liquid. Now the liquid stretches by up to a tenth of the depth to keep hold of it.</p>
-      <p>I check the difficulty by having a computer play, but it never warned me about any of that, because it played too well. So I made it worse at fishing: it sees everything {LATE} seconds late, misjudges where the fish is and makes up its mind only five times a second. On FISH MAN's settings it still lands every Moss Perch and {data.whale}% of Star Whales. Change how the liquid moves below, where a depth is the height of the water, to see what it makes of yours.</p>
+      <p>I check the difficulty by having a computer play, but it never warned me about any of that, because it played too well. So I made it worse at fishing: it sees everything {LATE} seconds late, misjudges where the fish is and makes up its mind only five times a second. On FISH MAN's settings it still lands every Basic Square and {data.whale}% of Bossy Rectangles, the hardest fish of the ten. Change how the liquid moves below, where a depth is the height of the water, to see what it makes of yours.</p>
       <Wide><Fight /></Wide>
       <p>Every result used to come with a line of advice, until I decided to stop explaining. Now it's one word: Hooked or Missed.</p>
 
       <Section title="How to give each fish its own way of swimming" />
       <p>All ten fish swim by one rule: pick a height, swim to it, change your mind. The harder ones go further, swim faster, change their minds more often and leave you less liquid to keep them in.</p>
       <Wide><Swim /></Wide>
-      <p>Then I found that anyone who hooked a Moss Perch and never pressed again landed it nine times in ten,<Fn n={2} k="b" /> because the liquid rests on the bottom and catches whatever settles there. Now a fish makes a dash for it once the liquid has lain at the bottom or the top for two seconds, so on the normal setting nobody lands one by doing nothing or by holding the button down.</p>
+      <p>Then I found that anyone who hooked a Basic Square and never pressed again landed it nine times in ten,<Fn n={2} k="b" /> because the liquid rests on the bottom and catches whatever settles there. Now a fish makes a dash for it once the liquid has lain at the bottom or the top for two seconds, so on the normal setting nobody lands one by doing nothing or by holding the button down.</p>
 
       <Section title="How to save each fish and hand it over" />
-      <p>I'd save each fish the moment it's landed, because someone will land the whale and then shut the laptop. Bait I'd save when the line goes out, or anyone could close the game and get theirs back. Pull the plug below at any moment to see what each way loses.</p>
+      <p>I'd save each fish the moment it's landed, because someone will land the Bossy Rectangle and then shut the laptop. Bait I'd save when the line goes out, or anyone could close the game and get theirs back. Pull the plug below at any moment to see what each way loses.</p>
       <Wide><Saving /></Wide>
       <p>The fish is the only thing I hand back, because whether it means dinner or money is up to the bigger game.</p>
 
       <Section title="How to draw fishing with simple shapes" />
-      <p>FISH MAN in the browser has no artwork, so every fish has to be known by its outline. My first ten were stock shapes, one of them just a moon, so I redrew them all from the silhouettes of real animals. The angler's tail used to wag on a timer, which looked like amateur animation, so now the whole body casts, leans and reels with the line. The water is a row of columns that pull on their neighbours, which is how a splash travels as a wave.</p>
+      <p>FISH MAN's first ten fish were stock shapes, one of them just a moon. I redrew them all from the silhouettes of real animals and forgot the point of this was to show that context means you don't need to be explicit with your design, like in <a href="/squad">SQUAD</a> and <a href="/double-ended-tower-defence">SCRUM</a>. The water and the line already tell you it's a fish, so now all ten are squares and rectangles, down to names like Moody Square and Cubbish Rectangle.</p>
+      <p>At eye level, a box turning on the spot only ever shows you two rectangles, its side and its end, so that's all I draw. The side narrows with the cosine of the turn while the end widens with the sine, in a darker shade to tell them apart. Each fish is at least two blocks joined nose to tail and every block follows the one in front a little late, so the whole body bends as it swims. Move the slider to turn all ten.</p>
+      <Wide><Turning /></Wide>
+      <p>The angler's tail used to wag on a timer, which looked like amateur animation, so now the whole body casts, leans and reels with the line. The water is a row of columns that pull on their neighbours, which is how a splash travels as a wave.</p>
       <Wide><Layers /></Wide>
-      <p>When a fish comes out the game stops, for 50 milliseconds if it's small and 140 if it's the whale, so you can feel the difference. The colour of the card says how rare it is, so there's no need for a word. The throw back was over too quickly when I first played it, so now it takes {NORMAL.homeTime} seconds and slows down at the top, where the fish hangs in the air before it dives.</p>
+      <p>When a fish comes out the game stops, for 50 milliseconds if it's small and 140 if it's huge, so you can feel the difference. The colour of the card says how rare it is, so there's no need for a word. The throw back was over too quickly when I first played it, so now it takes {NORMAL.homeTime} seconds and slows down at the top, where the fish hangs in the air before it dives.</p>
 
       <Section title="How to let everyone play" />
-      <p>A game about quick reactions shuts out anyone without them, so FISH MAN has an Easier setting where the bite waits for ever, the liquid is taller and the fish is slower. A computer player that sees a hooked Star Whale a second late wins {late("normal")}% of fights on the normal setting and {late("easier")}% on Easier.</p>
+      <p>A game about quick reactions shuts out anyone without them, so FISH MAN has an Easier setting where the bite waits for ever, the liquid is taller and the fish is slower. A computer player that sees a hooked Bossy Rectangle a second late wins {late("normal")}% of fights on the normal setting and {late("easier")}% on Easier.</p>
       <Wide><Everyone /></Wide>
       <p>You can also press once to lift the liquid and again to drop it,<Fn n={7} /> switch off the screen shake,<Fn n={8} /> or play Easier by ear, with a screen reader calling "up" and "down" through the fight.<Fn n={9} /></p>
 
@@ -122,7 +126,7 @@ export default function FishingMinigame() {
       <p>The 1500 pulls neighbouring columns level, the 14 brings them back to rest and the 1.7 wears the wave out. Work out every speed before moving any column, as the two loops do, or one splash throws the water off the screen.</p>
       <Code src={gd("09-water")} label="The code that moves and draws the water" />
       <h3>Adding impact to the catch</h3>
-      <p>I'd set effects off in <code>go</code>, because it runs once as the state changes and <code>_physics_process</code> runs 60 times a second. Slowing the engine slows its timers too, so without the last <code>true</code> in <code>create_timer</code> the whale's 140 milliseconds would last nearly three seconds.<Fn n={16} /></p>
+      <p>I'd set effects off in <code>go</code>, because it runs once as the state changes and <code>_physics_process</code> runs 60 times a second. Slowing the engine slows its timers too, so without the last <code>true</code> in <code>create_timer</code> a huge fish's 140 milliseconds would last nearly three seconds.<Fn n={16} /></p>
       <Code src={gd("10-lake")} label="The code that answers each change of state" />
       <h3>Letting everyone play</h3>
       <p>Easier is the same game with a second set of numbers, so I keep the two sets side by side.</p>
