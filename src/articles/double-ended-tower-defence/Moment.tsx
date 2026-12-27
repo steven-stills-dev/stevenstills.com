@@ -61,7 +61,7 @@ export function Moment() {
     return s;
   });
   const pick = (to: number) => { step.current = to; setN(to); show.now(to > 4 ? FULL : BARE); if (still()) show.settle(); };
-  const up = w < 560, frame = { cols: [-0.9, COLS + 0.9] as [number, number], rows: [0, ROWS] as [number, number], c: half(up ? Math.min(34, w / 6.8) : Math.min(54, w / (COLS + 2.6))), up, pad: 0 };
+  const up = w < 560, frame = { cols: [-0.9, COLS + 0.9] as [number, number], rows: [0, ROWS] as [number, number], c: half(up ? Math.min(34, w / (ROWS + 0.8)) : Math.min(54, w / (COLS + 2.6))), up, pad: 0 };
   // players in the top row lean out over the edge
   frame.pad = Math.floor(frame.c * 0.4);
   return (

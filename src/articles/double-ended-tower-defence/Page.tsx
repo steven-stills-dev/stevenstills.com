@@ -30,7 +30,7 @@ export default function DoubleEnded() {
       <p>On their own the pairs make a tower defence in rugby shirts. The new ideas came from the two things left over: a ball you can't pass forwards<Fn n={1} /> and a maze.</p>
 
       <Section title="Laying out the pitch" />
-      <p>The pitch came next, because everything else stands on it. My first one was 22 squares by 12. Once I'd played on it I cut it down to 16 by 6 and took out a lot of what else was going on, so this is about the game that was left.<Fn n={2} /> Each team builds in the six squares in front of its own try line, then scores by getting the ball over the other team's.</p>
+      <p>The pitch came next, because everything else stands on it. My first one was 22 squares by 12. Once I'd played on it I cut it down to 16 by 6 and took out a lot of what else was going on, so this is about the game that was left. Later I had the computer play on wider ones to see which was the most fun. Two more lanes took a match from about {fmt(data.lanes.six, 0)} tries to {tries(data.usual)}, so now it's 16 by 8.<Fn n={2} /> Each team builds in the six squares in front of its own try line, then scores by getting the ball over the other team's.</p>
       <Wide><Ground /></Wide>
 
       <Section title="Finding a route to the try line" />
@@ -61,7 +61,7 @@ export default function DoubleEnded() {
       <p>Putting the ball at the front leaves two team-mates behind it to pass to. That makes about {fmt(ball[0].passes, 1)} passes and {fmt(ball[0].tries / 10, 2)} tries a pod. With the back runner carrying it there would be {fmt(ball[2].passes, 1)} passes and {fmt(ball[2].tries / 10, 2)} tries.</p>
 
       <Section title="Writing a computer coach" />
-      <p>By now there was a game to play and nobody to play it against, so I wrote a computer coach that makes the same moves you can. Before it attacks, it counts how many of your defenders could reach a runner starting in each of the pitch's six rows. It picks at random from the rows with the fewest or one more, so nobody can guess, then gives the game away by lining its runners up a second and a half early. Tap a square below to move your tacklers, then let it attack.</p>
+      <p>By now there was a game to play and nobody to play it against, so I wrote a computer coach that makes the same moves you can. Before it attacks, it counts how many of your defenders could reach a runner starting in each of the pitch's eight rows. It picks at random from the rows with the fewest or one more, so nobody can guess, then gives the game away by lining its runners up a second and a half early. Tap a square below to move your tacklers, then let it attack.</p>
       <Wide><Coach /></Wide>
       <Code src={quietRow} label="Code that picks one of the quietest rows" />
       <p>Sunday League, the easy coach, runs the same code but starts with 150 cheers instead of 250. It also thinks every 2 seconds instead of every 0.7, makes half its choices at random and settles for three cheerleaders and seven other defenders.</p>
@@ -76,7 +76,7 @@ export default function DoubleEnded() {
       <p>Runners go in single file, so all three of them roll. When three meet three, each side loses {fmt(dice.three, 1)} of them on average. Wingers run side by side across three lanes, so only one of them rolls. Against three dice it's knocked out {fmt(100 * dice.one, 0)}% of the time, but the other two carry on.</p>
 
       <Section title="Adding a kick after a try" />
-      <p>A try is worth five points, as it is in rugby. Then there's a kick at the posts for two more. Rugby makes you kick from in line with where you scored, so it's easier from the middle.<Fn n={4} /> I gave the kick a {fmt(100 * chance(2), 0)}% chance from the middle four rows and {fmt(100 * chance(0), 0)}% from the two on the outside. Between two computer coaches, {kicks}% go over.</p>
+      <p>A try is worth five points, as it is in rugby. Then there's a kick at the posts for two more. Rugby makes you kick from in line with where you scored, so it's easier from the middle.<Fn n={4} /> I gave the kick a {fmt(100 * chance(3), 0)}% chance from the middle four rows, falling to {fmt(100 * chance(0), 0)}% from the two on the outside. Between two computer coaches, {kicks}% go over.</p>
 
       <Section title="Making both ends fair" />
       <p>Mirroring the two halves wasn't enough to make them equal, because a runner can have two equally low numbers to choose from. If every runner checks up, right, down and left in that order, the team running right tries forwards before down while the other tries down before forwards. Give them the same wall and one of them can run past tacklers, outlined below, that the other never meets.</p>
@@ -96,7 +96,7 @@ export default function DoubleEnded() {
       <Section title="Balancing the number of tries" />
       <p>I balanced the numbers last, by having the computer play itself. A match takes my laptop a small part of a second when there's nothing to draw, so I can change one price, play {matches} matches and count the tries.</p>
       <Wide><Price /></Wide>
-      <p>For a while a tackler cost 150 cheers, which gives about {tries(150)} tries a match. I brought the price down to {data.usual} so that more attacks were stopped. That gives about {tries(data.usual)}, or seven for each team.</p>
+      <p>For a while a tackler cost 150 cheers, which gives about {tries(150)} tries a match. I brought the price down to {data.usual} so that more attacks were stopped. That gives about {tries(data.usual)}, or nine for each team.</p>
 
       <Section title="Deciding what SCRUM could become" />
       <p>The ball and the maze were what was left over from each side. Putting both games on one pitch gave me something neither had, two attacks that can run into each other. Ultimately, I can't think of ways to really escalate this into a full playable game, but I could pare it down to become a thematically appropriate mini game in a larger context.</p>
@@ -104,7 +104,7 @@ export default function DoubleEnded() {
 
       <Footnotes notes={[
         <>"A player must not intentionally throw or pass the ball forward." World Rugby, <a href="https://passport.world.rugby/laws-of-the-game/laws-by-number/11-knock-forward-or-throw-forward/" {...ext}>Law&nbsp;11.7</a>.</>,
-        <>The 14 columns between the try lines stand for 100 metres, the most that World Rugby's <a href="https://passport.world.rugby/laws-of-the-game/laws-by-number/1-the-ground/" {...ext}>Law 1, The ground</a>, allows. The 22-metre and ten-metre lines are drawn to that scale. The six rows make about 43 metres, much narrower than the 68 the law asks for.</>,
+        <>The 14 columns between the try lines stand for 100 metres, the most that World Rugby's <a href="https://passport.world.rugby/laws-of-the-game/laws-by-number/1-the-ground/" {...ext}>Law 1, The ground</a>, allows. The 22-metre and ten-metre lines are drawn to that scale. The eight rows make about 57 metres, narrower than the 68 the law asks for.</>,
         <>The map of numbers is called a distance field. The directions runners read off it are a flow field. Red Blob Games teaches the search and both fields, with pictures to play with, in <a href="https://www.redblobgames.com/pathfinding/tower-defense/" {...ext}>Flow Field Pathfinding for Tower Defense</a>.</>,
         <>World Rugby, <a href="https://passport.world.rugby/laws-of-the-game/laws-by-number/8-scoring/" {...ext}>Law 8, Scoring</a>.</>,
         <>My own simulation with SCRUM's rules. Three computer coaches make six pairings, counting each against itself. Every pairing plays {data.pair} matches. Each change is tested on the same {matches} matches. When the ends swap, each coach takes its own random numbers along, or a fair game would fail the test.</>,

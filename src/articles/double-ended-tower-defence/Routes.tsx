@@ -19,7 +19,7 @@ const GROUND: [from: number, to: number, name: string, ink: string][] = [[1, 7, 
 export function Ground() {
   const [box, { w }] = useSize<HTMLDivElement>(), [show] = useState(() => {
     const m = open();
-    m.sides[0].row = 1; m.sides[1].row = 4;
+    m.sides[0].row = 1; m.sides[1].row = 6;
     const s = new Show(m, false, (scene) => {
       scene.lanes = [0, 0];
       scene.under = (ctx, L) => { for (const [a, b, , ink] of GROUND) { const q = L.box(a, 0, b - a, ROWS); ctx.fillStyle = ink; ctx.fillRect(q.x, q.y, q.w, q.h); } };
@@ -56,12 +56,12 @@ export function Ground() {
 
 // ── both ends ────────────────────────────────────────────────
 
-/** The same wall at each end: five tacklers with one gap below them. */
+/** The same wall at each end: tacklers with one gap below them. */
 const WALL = [6, 9] as const;
 function mirrored(): Match {
   const m = open();
   for (const t of [0, 1] as const) {
-    build(m, t, "tackler", ...[0, 1, 2, 3, 4].map((y): [number, number] => [WALL[t], y]));
+    build(m, t, "tackler", ...Array.from({ length: ROWS - 1 }, (_, y): [number, number] => [WALL[t], y]));
     m.sides[t].row = 1;
   }
   return m;
@@ -94,7 +94,7 @@ export function Ends() {
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{red === blue ? `Both teams run past ${red} tacklers.` : `Red runs past ${red} tacklers and blue runs past ${blue || "none"}.`}</p>
       <div ref={box}>{w > 0 && <Pitch show={show} whole frame={{ cols: [0, COLS], rows: [0, ROWS], c, pad: 2 }} />}</div>
-      <p className="sr-only">The whole pitch, with the same wall across each half: five tacklers with one gap below them. When every runner checks up, right, down and left, red runs up to the wall and along it, past the tacklers, and blue goes across at its own try line first and misses most of them. With forwards first both run up to the wall and along it, and both pass the same number.</p>
+      <p className="sr-only">The whole pitch, with the same wall across each half: seven tacklers with one gap below them. When every runner checks up, right, down and left, red runs up to the wall and along it, past the tacklers, and blue goes across at its own try line first and misses most of them. With forwards first both run up to the wall and along it, and both pass the same number.</p>
     </Box>
   );
 }
@@ -177,14 +177,13 @@ function Board({ c, t, pick }: { c: number; t: ReturnType<typeof useSteps>; pick
   return <div ref={ref}><Pitch show={t.show} frame={{ cols: [0, WIDE], rows: [0, HIGH], c }}><Squares c={c} wide={WIDE - 2} high={HIGH} what="a tackler" taken={(at) => t.show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>;
 }
 const room = (w: number) => half(Math.min(56, (w - 3) / WIDE));
-const FULL = "That's eight tacklers, which is all the defenders a team can have. Tap one to take it down.";
 
 export function Steps() {
   const [box, { w }] = useSize<HTMLDivElement>(), t = useSteps([0, 1, 2, 3].map((y): [number, number] => [4, y])), [no, setNo] = useState(""), left = t.left();
   return (
     <Box title="Counting the steps to a try line" sub="steps">
       <p className="sr-only">A small pitch, eight squares by five, with red's try line on the left, a wall of tacklers with a gap below it, and blue's runner on the right. Every open square holds its number of steps to the try line, counted round the tacklers, and the runner follows the numbers down.</p>
-      <p className="sr-only" aria-live="polite" aria-atomic="true">{no === "full" ? FULL : no === "seal" ? "A tackler there would leave blue no way through, so it comes back down." : `Blue's runner has ${left} steps to go.`}</p>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">{no === "seal" ? "A tackler there would leave blue no way through, so it comes back down." : `Blue's runner has ${left} steps to go.`}</p>
       <div ref={box}>{w > 0 && <Board c={room(w)} t={t} pick={(at) => setNo(t.pick(at) || `${at}`)} />}</div>
       <div className="sq-acts mid"><button type="button" className="chip" onClick={() => { t.reset(); setNo(`again ${no}`); }}>Start again</button></div>
     </Box>
@@ -197,7 +196,7 @@ export function Sealed() {
   const first = "One gap is left in this wall, and blue's route goes through it.", [text, setText] = useState(first);
   const pick = (at: number) => {
     const why = t.pick(at);
-    setText(why === "seal" ? "The count stops at the wall, so the squares behind it get no number and blue has no way through. The tackler comes straight back down." : why === "full" ? FULL : `Blue still has a way through, ${t.left()} steps long.`);
+    setText(why === "seal" ? "The count stops at the wall, so the squares behind it get no number and blue has no way through. The tackler comes straight back down." : `Blue still has a way through, ${t.left()} steps long.`);
   };
   return (
     <Box title="Keeping a way through every wall" sub="steps">
@@ -215,7 +214,7 @@ export function Sealed() {
 // ── whose defenders stop whom ─────────────────────────────────────
 
 /** Red's tacklers, in one wall with the way round it at the top. */
-const MAZE = [1, 2, 3, 4, 5].map((y): [number, number] => [5, y]);
+const MAZE = Array.from({ length: ROWS - 1 }, (_, y): [number, number] => [5, y + 1]);
 export function Maps() {
   const [box, { w }] = useSize<HTMLDivElement>(), shared = useRef(true), [both, setBoth] = useState(true);
   const way = (m: Match, t: Team): number[] => {

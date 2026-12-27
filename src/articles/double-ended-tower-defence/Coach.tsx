@@ -7,7 +7,7 @@ import { useSize } from "../../lib/useSize";
 import { quietRow } from "./quietRow.js";
 
 const LINES = Array.from({ length: ROWS }, (_, y) => y), CELLS = Array.from({ length: COLS * ROWS }, (_, c) => c);
-const POSTS: [number, number][] = [[3, 1], [5, 1], [4, 3], [6, 3], [3, 4]];
+const POSTS: [number, number][] = [[3, 1], [5, 1], [4, 3], [6, 3], [3, 5], [5, 6]];
 /** What the coach reads: blue's route from each row, and the squares each of red's tacklers can reach. */
 const read = (m: Match) => ({
   routes: LINES.map((y) => route(m.steps[1], 1, cell(start(1), y))),
@@ -49,7 +49,7 @@ export function Coach() {
     const m = ready(show.m, true), up = m.defenders.some((d) => d.cell === at), ev = make(m, 0, up ? { do: "sell", cell: at } : { do: "build", cell: at, kind: "tackler" }), no = ev.find((e) => e.type === "refused");
     show.now(m, ev);
     const risk = rows(m, 1), low = Math.min(...risk), quiet = risk.filter((n) => n <= low + 1).length;
-    setSay(no?.type === "refused" ? (no.why === "seal" ? "That would leave the computer no way through, so the tackler comes back down." : "That's eight tacklers, which is all the defenders a team can have.") : quiet === 1 ? `In the white row, ${low || "none"} of your tacklers can reach a runner. The computer picks it.` : `In the ${quiet} white rows, ${low ? `${low} or ${low + 1}` : "no more than one"} of your tacklers can reach a runner. The computer picks one of them at random.`);
+    setSay(no?.type === "refused" ? "That would leave the computer no way through, so the tackler comes back down." : quiet === 1 ? `In the white row, ${low || "none"} of your tacklers can reach a runner. The computer picks it.` : `In the ${quiet} white rows, ${low ? `${low} or ${low + 1}` : "no more than one"} of your tacklers can reach a runner. The computer picks one of them at random.`);
     redraw((n) => n + 1);
   };
   const attack = () => {
@@ -80,7 +80,7 @@ export function Coach() {
   const c = half(Math.min(56, (w + 28) / 8));
   return (
     <Box title="Teaching the computer where to attack" sub="tacklers">
-      <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays blue and attacks from the right, and beside each of the 6 rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
+      <p className="sr-only">Red's half of the pitch with red's tacklers on it. The computer plays blue and attacks from the right, and beside each of the {ROWS} rows is the number of red's tacklers who can reach a runner starting there: {rows(show.m, 1).map((n, y) => `row ${y + 1}, ${n}`).join("; ")}.</p>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{say}</p>
       <div ref={box}>{w > 0 && <div className="sc-edge"><Pitch show={show} frame={{ cols: [0, 8], rows: [0, ROWS], c }}><Ground c={c} what="a tackler" taken={(at) => show.m.defenders.some((d) => d.cell === at)} pick={pick} /></Pitch></div>}</div>
       <div className="sq-acts mid">
