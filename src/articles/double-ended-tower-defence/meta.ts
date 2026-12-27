@@ -6,7 +6,7 @@ export const meta: ArticleMeta = {
   section: "Apps and Programmes",
   title: "Building a double-ended tower defence",
   date: "2026-10-06",
-  line: "How I put a sport and a tower defence together to make SCRUM, in the order I built it, from pairing up the two games to balancing the tries.",
+  line: "How I turned rugby into a tower defence where both teams attack at once, in the order I built it.",
   live: { label: "Play SCRUM", url: "https://scrum.stevenstills.com" },
   page: lazy(() => import("./Page")),
 };

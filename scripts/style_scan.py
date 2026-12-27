@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+COUNT = r"(one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty)"
 BANNED = [
     r"—", r"–(?!\d)", r"\blet'?s dive\b", r"\bin today'?s\b", r"\bgame[- ]changer", r"\bunlock", r"\bleverag", r"\bdelv",
     r"\blandscape\b", r"\bnavigat", r"\bjourney\b", r"\bcrucial", r"\bseamless", r"\bin conclusion\b", r"\bfurthermore\b",
@@ -19,6 +20,8 @@ BANNED = [
     r"\bnot just\b", r"\bnot only\b", r"\brather than (merely|simply)\b", r"\bit'?s not [^.]{1,40}, it'?s\b", r"\bgenuinely\b",
     r"\bholistic", r"\bmultifaceted", r"\btransformative", r"\bgroundbreaking", r"\bstreamlin", r"\bempower", r"\bharness",
     r"\bat its core\b", r"\bat the heart of\b", r"\bevery single\b", r"\bsingle most\b", r"\bmatters because\b",
+    # trailer lines: "One button, eight casts and ten fish.", "deeper than any ocean on Earth"
+    rf"\b{COUNT} [\w-]+(, {COUNT} [\w-]+)* and ({COUNT}|a) [\w-]+( that [^.]*)?\.", r"\bthan any\b[^.]{0,30}\b(on earth|in the world)\b",
     r"\bhere'?s the (thing|kicker)\b", r"\bthe best part\b", r"\bcolor\b", r"\banalyz", r"\bmodeling\b", r"\boptimiz",
 ]
 # "robust" is allowed only in a statistical sense; flag it for a manual look.

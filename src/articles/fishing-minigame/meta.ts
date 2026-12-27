@@ -7,7 +7,7 @@ export const meta: ArticleMeta = {
   title: "How to build a fishing minigame",
   date: "2026-08-18",
   updated: "2026-12-27",
-  line: "How I made a fishing minigame that runs on one button, from pausing the world to handing over the fish.",
+  line: "How I made my own fishing minigame, the decisions I changed my mind about and the code to build one in Godot.",
   live: { label: "Play FISH MAN", url: "https://fishman.stevenstills.com" },
   page: lazy(() => import("./Page")),
 };
