@@ -42,9 +42,9 @@ const xs = 16, gs = 6, Ms = 6, w = {
   still: 3,
   punted: 0.45,
   kicked: 0.5
-}, ye = (e) => e * w.shown, X = { reach: 0, power: 0, rate: 0, hold: 0, back: 0, splash: 0, from: 0, life: 0, each: 0, quiet: 0 }, S = {
+}, ye = (e) => e * w.shown, X = { reach: 0, power: 0, rate: 0, hold: 0, back: 0, splash: 0, from: 0, life: 0, soft: !1, quiet: 0 }, S = {
   tackler: { ...X, name: "Tackler", cost: 2, line: "Grabs and holds", reach: 1.5, power: 34, rate: 1.2, hold: 1.4, life: 15 },
-  cheerleader: { ...X, name: "Cheerleader", cost: 2, line: "Wins cheers, blocks nobody", rate: 10, each: 3, quiet: 10 },
+  cheerleader: { ...X, name: "Cheerleader", cost: 2, line: "Wins cheers, blocks nobody", rate: 10, soft: !0, quiet: 10 },
   punter: { ...X, name: "Punter", cost: 3, line: "Boots a runner back", reach: 1.6, rate: 2.2, back: 2 },
   kicker: { ...X, name: "Kicker", cost: 3, line: "Kicks from two squares off", reach: 2.4, power: 30, rate: 2.4, splash: 1, from: 60 }
 }, Z = { armour: 0, breaks: !1, spread: !1, from: 0 }, C = {
@@ -53,9 +53,9 @@ const xs = 16, gs = 6, Ms = 6, w = {
   forward: { ...Z, name: "Forward", cost: 3, line: "Slow, hard to stop", speed: 1.5, stamina: 80, armour: 0.2, from: 60 },
   breaker: { ...Z, name: "Breaker", cost: 4, line: "Breaks out of tackles", speed: 1.6, stamina: 120, breaks: !0, from: 120 }
 }, Ss = Object.keys(S), ke = Object.keys(C), vs = {
-  sunday: { name: "Sunday League", line: "Plays for fun and leaves gaps", runners: { runner: 1, winger: 0.5, forward: 0.5, breaker: 0.3 }, defenders: { tackler: 2, cheerleader: 1, punter: 1, kicker: 1.5 }, nerve: 0.45, think: 2, careless: 0.5, crowd: 0.55, opening: 0, most: 7 },
-  boot: { name: "The Boot", line: "Kicks you back and cheers loud", runners: { runner: 1, winger: 1.5, forward: 1, breaker: 0.7 }, defenders: { tackler: 2, cheerleader: 2, punter: 2, kicker: 1.5 }, nerve: 0.55, think: 1, careless: 0.15, crowd: 1, opening: 2 },
-  pack: { name: "The Pack", line: "Tacklers everywhere, waves of runners", runners: { runner: 1, winger: 1, forward: 1.5, breaker: 1 }, defenders: { tackler: 4, cheerleader: 2, punter: 1, kicker: 1.5 }, nerve: 0.55, think: 0.7, careless: 0.08, crowd: 1, opening: 2 }
+  sunday: { name: "Sunday League", line: "Plays for fun and leaves gaps", runners: { runner: 1, winger: 0.5, forward: 0.5, breaker: 0.3 }, defenders: { tackler: 2, cheerleader: 1, punter: 1, kicker: 1.5 }, nerve: 0.45, think: 2, careless: 0.5, crowd: 0.55, opening: 0, crew: 3, most: 7 },
+  boot: { name: "The Boot", line: "Kicks you back and cheers loud", runners: { runner: 1, winger: 1.5, forward: 1, breaker: 0.7 }, defenders: { tackler: 2, cheerleader: 2, punter: 2, kicker: 1.5 }, nerve: 0.55, think: 1, careless: 0.15, crowd: 1, opening: 2, crew: 4 },
+  pack: { name: "The Pack", line: "Tacklers everywhere, waves of runners", runners: { runner: 1, winger: 1, forward: 1.5, breaker: 1 }, defenders: { tackler: 4, cheerleader: 2, punter: 1, kicker: 1.5 }, nerve: 0.55, think: 0.7, careless: 0.08, crowd: 1, opening: 2, crew: 5 }
 }, B = (e, t) => t * 16 + e, O = (e) => e % 16, g = (e) => Math.floor(e / 16), V = (e) => e ? -1 : 1, U = (e) => e ? 15 : 0, Ut = (e) => e ? 0 : 15, me = (e, t) => e ? 15 - t : t, at = (e, t) => {
   const s = me(e, O(t));
   return s >= 1 && s <= 6;
@@ -172,9 +172,7 @@ function bt(e, t, s, a) {
   if (!at(t, s)) return "ground";
   if (e.defenders.some((i) => i.cell === s)) return "taken";
   if (nt(e, o.from)) return "early";
-  if (o.each) {
-    if (e.defenders.filter((i) => i.team === t && i.kind === a).length >= o.each) return "each";
-  } else {
+  if (!o.soft) {
     const i = Fe(e, t);
     if (i.includes(s)) return "runner";
     if (!Ht(e.walls[N(t)], N(t), s, i)) return "seal";
@@ -184,7 +182,7 @@ function bt(e, t, s, a) {
 function Se(e, t, s, a) {
   const o = bt(e, t, s, a);
   if (o) return [{ type: "refused", team: t, why: o, cell: s }];
-  const { cost: i, each: n, rate: h } = S[a], r = { id: e.ids++, team: t, kind: a, cell: s, cool: n ? M(h) : 0, holds: 0, held: 0, tackles: 0, quiet: 0, hopped: [] };
+  const { cost: i, soft: n, rate: h } = S[a], r = { id: e.ids++, team: t, kind: a, cell: s, cool: n ? M(h) : 0, holds: 0, held: 0, tackles: 0, quiet: 0, hopped: [] };
   return e.sides[t].cheers -= i, e.defenders.push(r), n || Kt(e, N(t), s, 1), [{ type: "built", team: t, kind: a, id: r.id, cell: s, cheers: i }];
 }
 const Ft = (e) => Math.round(S[e].cost * w.refund);
@@ -193,7 +191,7 @@ function ve(e, t, s) {
   return !a || e.phase === "over" ? [] : (xt(e, a), e.sides[t].cheers += Ft(a.kind), [{ type: "sold", team: t, kind: a.kind, id: a.id, cell: s, cheers: Ft(a.kind) }]);
 }
 function xt(e, t) {
-  lt(e, t), e.defenders.splice(e.defenders.indexOf(t), 1), S[t.kind].each || Kt(e, N(t.team), t.cell, 0);
+  lt(e, t), e.defenders.splice(e.defenders.indexOf(t), 1), S[t.kind].soft || Kt(e, N(t.team), t.cell, 0);
 }
 function Kt(e, t, s, a) {
   e.walls[t][s] = a, e.steps[t] = et(e.walls[t], t);
@@ -1440,10 +1438,19 @@ class As {
       const c = [...this.posts.values()].find((f) => f.cell === i.sell && !f.gone);
       c && (n(i.sell, S[c.kind].reach), h(i.sell));
     }
+    if (i.kind === "bin") {
+      s.setLineDash([6, 5]);
+      for (const c of this.posts.values()) c.team === t && !c.gone && c.cell !== i.at && h(c.cell);
+      s.setLineDash([]);
+    }
     if (!i.kind || i.at < 0 || i.at === i.built) return;
     const r = [...this.posts.values()].find((c) => c.team === t && c.cell === i.at && !c.gone);
     if (r) {
       n(i.at, S[r.kind].reach), h(i.at);
+      return;
+    }
+    if (i.kind === "bin") {
+      i.by === "keys" && h(i.at);
       return;
     }
     const l = a.at(O(i.at) + 0.5, g(i.at) + 0.5);
@@ -1529,7 +1536,7 @@ function ds(e, t) {
     const c = t.want?.defender ?? "tackler", f = c !== "cheerleader" && i(c) ? c : "tackler", d = i(f) && n(f);
     if (d) return d;
   }
-  const r = z(e, s).length < a.opening && i("tackler") && n("tackler") || i("cheerleader") && n("cheerleader");
+  const r = z(e, s).length < a.opening && i("tackler") && n("tackler") || i("cheerleader") && e.defenders.filter((c) => c.team === s && c.kind === "cheerleader").length < a.crew && n("cheerleader");
   if (r) return r;
   const l = T(t) < a.careless;
   if ((!t.want || e.tick >= t.want.until) && (t.want = { runner: _t(t, us(e, t)), defender: _t(t, Object.entries(a.defenders).filter(([c]) => !nt(e, S[c].from))), until: e.tick + M(cs) }), T(t) < a.nerve) {

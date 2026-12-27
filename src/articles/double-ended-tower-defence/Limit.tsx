@@ -12,7 +12,7 @@ export const Limit = () => (
       alt={`Tries given up in a match by a team that only defends. ${limits.map((l) => `With ${l.name} defenders it gave up ${fmt(l.tries, 1)}`).join(". ")}. The game has no limit.`}
       x={{ min: 2.8, max: 15.2, step: 2, ticks: limits.map((l): [number, string] => [l.x, l.most ? String(l.most) : "Any"]), title: "Most defenders a team can have", unit: "defenders" }}
       panels={[{
-        y: { min: 0, max: 30, step: 10, title: "Tries given up a match", unit: "tries", digits: 0 },
+        y: { min: 0, max: 50, step: 10, title: "Tries given up a match", unit: "tries", digits: 0 },
         bars: [{ name: "Tries given up", pts: limits.map((l): [number, number] => [l.x, l.tries]), w: 1.2, tone: "mid", hot: (i) => !limits[i].most }],
         draw: (X, Y) => limits.map((l) => <text key={l.x} x={X(l.x)} y={Y(l.tries) - 8} textAnchor="middle" fontSize={13} fontWeight={600} fill="var(--ink)" stroke="#F3F5F3" strokeWidth={4} paintOrder="stroke">{fmt(l.tries, 1)}</text>),
       }]} />

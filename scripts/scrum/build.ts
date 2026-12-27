@@ -150,6 +150,6 @@ async function main() {
   console.log(JSON.stringify({ ...data, moment: moment.tick }));
   // the article says these in words
   const [least, , eight, , , ours] = data.sits.limits;
-  if (data.sits.limits.some((l) => l.won) || ours.tries < 1 || ours.tries > eight.tries / 2 || least.tries < eight.tries * 2) console.log("REWRITE 'Rewarding attack over defence': what a limit on defenders would do has moved");
+  if (data.sits.limits.some((l) => l.won) || ours.tries < 1 || ours.tries > eight.tries / 2 || least.tries < eight.tries * 1.5) console.log("REWRITE 'Rewarding attack over defence': what a limit on defenders would do has moved");
   if (data.swap.game !== data.matches || data.swap.sameOrder > 10) console.log("REWRITE the swap test under 'Making both ends fair'");
 }
