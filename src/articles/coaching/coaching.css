@@ -19,22 +19,7 @@
 .on .co-even { opacity: 1; transition: opacity .6s 6.6s; }
 @keyframes co-run { from { stroke-dashoffset: 0; opacity: 1; } 90% { opacity: 1; } to { stroke-dashoffset: -720; opacity: 0; } }
 
-.co-units { display: grid; grid-template-columns: 3fr 8fr; column-gap: 9%; padding: 8px 0 6px; }
-.co-unit p { display: grid; gap: 2px; margin-bottom: 20px; font-size: .875rem; line-height: 1.35; color: var(--mute); }
-.co-unit b { font-size: 2.25rem; line-height: 1.1; font-weight: 600; letter-spacing: -.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.co-unit > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; }
-.co-unit.most > div { grid-template-columns: repeat(8, 1fr); }
-.co-unit svg { display: block; width: 100%; max-width: 44px; overflow: visible; opacity: 0; transform: translateY(-16px); transition: opacity .35s, transform .6s var(--spring); }
-.seen .co-unit svg { opacity: 1; transform: none; }
-.co-drop { fill: #A3ADA7; } .most .co-drop { fill: url(#liq); }
-
-@media (max-width: 640px) {
-  .co-units { grid-template-columns: 3fr 6fr; column-gap: 28px; }
-  .co-unit > div { gap: 10px 8px; }
-  .co-unit.most > div { grid-template-columns: repeat(6, 1fr); }
-  .co-unit svg { max-width: min(23px, 9.8vw - 15px); }   /* one size of drop on both sides, down to 320 px */
-}
 @media (prefers-reduced-motion: reduce) {
-  .co-siphon :is(rect, path), .on :is(.co-first, .co-second, .co-in, .co-even), .co-unit svg { transition: none; }
+  .co-siphon :is(rect, path), .on :is(.co-first, .co-second, .co-in, .co-even) { transition: none; }
   .on .co-run { animation: none; }
 }
