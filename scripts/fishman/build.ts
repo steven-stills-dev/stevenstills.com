@@ -44,8 +44,8 @@ const prints: [string, string, string[]][] = [
   ["11-tuning", easier, Object.entries(sets(EASIER)).map(([k, x]) => `\\b${k} = ${n(x)},`)],
   ["03-lake", block("03-lake"), [`tuning\\.meter, ${n(1 + N.meterRest)}\\)`, `clock >= ${n(N.flyTime)}: land`, `clock >= ${n(N.resultHold)}: closed`]],
   ["04-lake", block("04-lake"), [`\\[${N.sizeDepth.map(n).join(", ")}\\]`, `randf_range\\(${n(N.waitMin)}, ${n(N.waitMax)}\\)`, `randi_range\\(0, ${N.nibblesMax}\\)`]],
-  ["05-fight", block("05-fight"), [`DRAG := ${n(N.zoneDrag)}`, `caught := ${n(N.startProgress)}`, `-${n(N.floorBounce)}  # a bounce`, `speed \\*= -${n(N.topBounce)}\\n`, `\\(${n(N.fillRate)} if inside`]],
-  ["06-fight", block("06-fight"), [`tuning\\.tall - ${n(N.zoneShrink)} \\*`, `idle > ${n(N.restless)} and`, `idle = ${n(N.restless - 1)}\\n`]],
+  ["05-fight", block("05-fight"), [`DRAG := ${n(N.zoneDrag)}`, `caught := ${n(N.startProgress)}`, `GIVE := ${n(N.give)} `, `-${n(N.floorBounce)}  # a bounce`, `speed \\*= -${n(N.topBounce)}\\n`, `\\(${n(N.fillRate)} if inside`]],
+  ["06-fight", block("06-fight"), [`tuning\\.tall - ${n(N.zoneShrink)} \\*`, `idle > ${n(N.restless)} and`]],
 ];
 for (const [name, text, wants] of prints) for (const want of wants) if (!new RegExp(want).test(text)) throw new Error(`${GODOT}/${name} no longer has the game's ${want}`);
 
@@ -67,13 +67,13 @@ function trip() {
   }
   throw new Error("no such trip");
 }
-/** The share of Moss Perch landed by someone who hooks one and never presses again, when a fish makes its dash after so many seconds. */
-function idle(restless: number) {
+/** The share of a fish landed by someone who hooks one and never presses again, or never lets go, when a fish makes its dash after so many seconds. */
+function idle(restless: number, id = "perch", held = false) {
   let won = 0;
   for (let seed = 1; seed <= FIGHTS; seed++) {
-    const reel = new Reel(kind("perch"), { ...NORMAL, restless }, new Rng(seed));
+    const reel = new Reel(kind(id), { ...NORMAL, restless }, new Rng(seed));
     let how = "";
-    for (let i = 0; !how && i < 3600; i++) how = reel.step(1 / 60, false);
+    for (let i = 0; !how && i < 3600; i++) how = reel.step(1 / 60, held);
     won += Number(how === "caught");
   }
   return won / FIGHTS;
@@ -94,12 +94,13 @@ function reach(id: string) {
 // what the article says in words, so nothing else would notice a change
 const says: [string, boolean][] = [
   ["the computer lands every Moss Perch on FISH MAN's own settings", odds(kind("perch"), NORMAL, LATE, 200) === 1],
-  ["without the dash, a player who hooks a Moss Perch and never presses again lands three in four", Math.abs(idle(Infinity) - 0.75) < 0.04],
-  ["with it, about one in nine", Math.abs(idle(NORMAL.restless) - 1 / 9) < 0.02],
+  ["without the dash, a player who hooks a Moss Perch and never presses again lands nine in ten", Math.abs(idle(Infinity) - 0.9) < 0.03],
+  ["with it, nobody lands a fish by doing nothing or by holding the button down", FISH.every((f) => idle(NORMAL.restless, f.id) + idle(NORMAL.restless, f.id, true) === 0)],
+  ["the liquid stretches by up to a tenth of the depth", NORMAL.give === 0.1],
   ["the card takes a press, Rehome takes another and the next cast a third", presses() === "kept,ready,charge"],
   ["the easiest fish look up to 27% of the depth away", FISH.filter((f) => f.hard === 1).every((f) => Math.round(reach(f.id) * 100) === 27)],
   ["a new liquid is { tall: 0.26 }, and a new fish is { height: 0.13, caught: 0.25 }", NORMAL.zoneSize === 0.26 && new Reel(kind("perch"), NORMAL, new Rng(1)).fish === 0.13 && NORMAL.startProgress === 0.25],
-  ["the fish dash once nobody has pressed for two seconds, and a result waits a second", NORMAL.restless === 2 && NORMAL.resultHold === 1],
+  ["a fish dashes once the liquid has lain at one end for two seconds, and a result waits a second", NORMAL.restless === 2 && NORMAL.resultHold === 1],
   ["keeping a fish in the liquid half the time is only just enough", NORMAL.fillRate > NORMAL.drainRate && NORMAL.fillRate - NORMAL.drainRate < 0.05],
   ["up to three nibbles, and three quarters of a second to press", NORMAL.nibblesMax === 3 && NORMAL.hookWindow === 0.75],
   ["on Easier the bite waits for ever, the liquid is taller and the fish is slower", EASIER.hookWindow === Infinity && EASIER.zoneSize > NORMAL.zoneSize && EASIER.fishSpeed < NORMAL.fishSpeed],

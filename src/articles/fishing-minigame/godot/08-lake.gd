@@ -23,8 +23,12 @@ func _process(_delta: float) -> void:
 		var x := remap(fight.caught, 0.25, 1.0, spot(), JETTY)
 		var y := lerpf(BED, SURFACE, fight.height)
 		var top := lerpf(BED, SURFACE, fight.low + fight.tall)
+		var end := lerpf(BED, SURFACE, fight.low)
+		if fight.inside():  # stretch as far as the fish
+			top = minf(top, y)
+			end = maxf(end, y)
 		fish.position = Vector2(x, y)
 		liquid.position = Vector2(x - 60.0, top)
-		liquid.size = Vector2(120.0, fight.tall * (BED - SURFACE))
+		liquid.size = Vector2(120.0, end - top)
 	elif state == CAUGHT:
 		fish.position = card.position + card.size / 2.0

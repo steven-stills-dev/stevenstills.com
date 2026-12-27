@@ -22,6 +22,8 @@ export interface Tuning {
   zoneSize: number;
   /** Height the catch zone loses for each step of difficulty. */
   zoneShrink: number;
+  /** How far past either edge of the zone a fish is still held, so one on the move isn't lost the moment a fin pokes out. */
+  give: number;
   lift: number;
   gravity: number;
   floorBounce: number;
@@ -37,7 +39,7 @@ export interface Tuning {
   /** Changes of mind a second. */
   fishTurns: number;
   fishTurnsStep: number;
-  /** Seconds without a press before a fish in liquid that lies on the bottom makes a dash, so nobody lands one by waiting. */
+  /** Seconds the zone can lie at the bottom or the top before a fish in it makes a dash, so nobody lands one without looking. */
   restless: number;
   // ── the trip ──
   /** Seconds a catch or a loss stays up before a press moves on. */
@@ -54,7 +56,7 @@ export const NORMAL: Tuning = {
   meterSpeed: 0.8, meterRest: 0.3, flyTime: 0.55,
   waitMin: 1.6, waitMax: 4.2, nibblesMax: 3, hookWindow: 0.75,
   rarityWeight: { common: 60, uncommon: 26, rare: 10, legendary: 4 }, sizeDepth: [0, 0.3, 0.6, 0.88],
-  zoneSize: 0.26, zoneShrink: 0.02, lift: 3.2, gravity: 2.6, floorBounce: 0.35, topBounce: 0.15, zoneDrag: 2,
+  zoneSize: 0.26, zoneShrink: 0.02, give: 0.1, lift: 3.2, gravity: 2.6, floorBounce: 0.35, topBounce: 0.15, zoneDrag: 2,
   fillRate: 0.2, drainRate: 0.16, startProgress: 0.25,
   fishSpeed: 0.32, fishSpeedStep: 0.22, fishTurns: 0.7, fishTurnsStep: 0.45, restless: 2,
   resultHold: 1, homeTime: 2.4, casts: 8, perfectGrace: 0.4, perfectBonus: 1.5,
@@ -117,13 +119,13 @@ export class Reel {
   target: number;
   /** 0 is gone, 1 is caught. */
   progress: number;
-  /** Still true if the fish has never been out of the zone. */
+  /** Still true if the zone has never let go of the fish. */
   perfect = true;
   time = 0;
   readonly kind: Fish;
   t: Tuning;
   protected rng: Rng;
-  /** Seconds since the button was last down. */
+  /** Seconds the zone has lain at the bottom or the top. */
   private still = 0;
 
   constructor(kind: Fish, t: Tuning, rng: Rng) {
@@ -137,7 +139,10 @@ export class Reel {
 
   /** Height of the catch zone. A harder fish gets a smaller one. */
   get span(): number { return Math.max(0.12, this.t.zoneSize - this.t.zoneShrink * (this.kind.hard - 1)); }
-  get inside(): boolean { return this.fish >= this.zone && this.fish <= this.zone + this.span; }
+  /** How far the fish is past an edge of the zone: above it, or below it when this is negative. */
+  get out(): number { return this.fish - clamp(this.fish, this.zone, this.zone + this.span); }
+  /** Is it held? The liquid stretches as far as the give to keep hold of it. */
+  get inside(): boolean { return Math.abs(this.out) <= this.t.give; }
   get topSpeed(): number { return this.t.fishSpeed + this.t.fishSpeedStep * (this.kind.hard - 1); }
 
   step(dt: number, held: boolean): "caught" | "lost" | "" {
@@ -145,14 +150,11 @@ export class Reel {
     this.time += dt;
     this.moveZone(dt, held);
     this.moveFish(dt);
-    this.still = held ? 0 : this.still + dt;
-    if (this.still > t.restless && this.inside && this.zone < 0.02) { this.target = Math.min(0.9, this.fish + 0.3 + this.rng.next() * 0.2); this.still = t.restless - 1; }
-    if (this.inside) this.progress += t.fillRate * dt;
-    else {
-      this.progress -= t.drainRate * dt;
-      this.perfect &&= this.time < t.perfectGrace;
-    }
-    this.progress = clamp(this.progress, 0, 1);
+    const low = this.zone < 0.05, high = this.zone + this.span > 0.95;
+    this.still = low || high ? this.still + dt : 0;
+    if (this.still > t.restless && this.inside) { const by = 0.3 + this.rng.next() * 0.2; this.target = low ? Math.min(0.9, this.fish + by) : Math.max(0.1, this.fish - by); }
+    this.progress = clamp(this.progress + (this.inside ? t.fillRate : -t.drainRate) * dt, 0, 1);
+    this.perfect &&= this.inside || this.time < t.perfectGrace;
     return this.progress >= 1 ? "caught" : this.progress <= 0 ? "lost" : "";
   }
 

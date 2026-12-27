@@ -2,6 +2,7 @@
 class_name Fight
 
 const DRAG := 2.0
+const GIVE := 0.1  # how far the liquid stretches to hold a fish
 var tuning: Dictionary
 var low := 0.0      # the bottom edge of the liquid
 var speed := 0.0
@@ -20,8 +21,8 @@ func step(held: bool, delta: float) -> void:
 	elif low > top:
 		low = top
 		speed *= -0.15
-	swim(held, delta)
+	swim(delta)
 	caught += (0.2 if inside() else -tuning.loss) * delta
 
 func inside() -> bool:
-	return height >= low and height <= low + tall
+	return height >= low - GIVE and height <= low + tall + GIVE
