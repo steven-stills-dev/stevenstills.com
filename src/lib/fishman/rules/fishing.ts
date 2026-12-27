@@ -77,18 +77,18 @@ export const SIZES = ["Small", "Medium", "Large", "Huge"];
 export const worth = (hard: number, size: number): number => Math.round([10, 20, 40, 70, 110][hard - 1] * [1, 1.5, 2, 3][size]);
 
 const fish = (id: string, name: string, size: Fish["size"], hard: Fish["hard"], swim: Swim, rarity: Rarity): Fish => ({ id, name, size, hard, swim, rarity, points: worth(hard, size) });
-/** Ten of the Godot game's fifty fish, with every way of swimming among them. */
+/** Ten of the Godot game's fifty fish, with every way of swimming among them. The id is the Godot fish; here each one is called what it looks like. */
 export const FISH: Fish[] = [
-  fish("perch", "Moss Perch", 0, 1, "smooth", "common"),
-  fish("molly", "Moon Molly", 0, 1, "smooth", "common"),
-  fish("bleak", "Battery Bleak", 0, 1, "smooth", "common"),
-  fish("guppy", "Comet Guppy", 0, 2, "dart", "common"),
-  fish("puffer", "Magma Puffer", 1, 2, "floater", "common"),
-  fish("eel", "Willow Eel", 1, 3, "sinker", "uncommon"),
-  fish("angelfish", "Hologram Angelfish", 1, 3, "smooth", "uncommon"),
-  fish("ray", "Geyser Ray", 2, 4, "floater", "rare"),
-  fish("swordfish", "Laser Swordfish", 2, 4, "dart", "rare"),
-  fish("whale", "Star Whale", 3, 5, "mixed", "legendary"),
+  fish("perch", "Basic Square", 0, 1, "smooth", "common"),
+  fish("molly", "Polite Rectangle", 0, 1, "smooth", "common"),
+  fish("bleak", "Skinny Rectangle", 0, 1, "smooth", "common"),
+  fish("guppy", "Daft Square", 0, 2, "dart", "common"),
+  fish("puffer", "Cubbish Rectangle", 1, 2, "floater", "common"),
+  fish("eel", "Moody Square", 1, 3, "sinker", "uncommon"),
+  fish("angelfish", "Lofty Rectangle", 1, 3, "smooth", "uncommon"),
+  fish("ray", "Flimsy Square", 2, 4, "floater", "rare"),
+  fish("swordfish", "Nosy Rectangle", 2, 4, "dart", "rare"),
+  fish("whale", "Bossy Rectangle", 3, 5, "mixed", "legendary"),
 ];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

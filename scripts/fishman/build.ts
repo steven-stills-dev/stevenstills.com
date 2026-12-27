@@ -93,8 +93,8 @@ function reach(id: string) {
 }
 // what the article says in words, so nothing else would notice a change
 const says: [string, boolean][] = [
-  ["the computer lands every Moss Perch on FISH MAN's own settings", odds(kind("perch"), NORMAL, LATE, 200) === 1],
-  ["without the dash, a player who hooks a Moss Perch and never presses again lands nine in ten", Math.abs(idle(Infinity) - 0.9) < 0.03],
+  ["the computer lands every Basic Square on FISH MAN's own settings", odds(kind("perch"), NORMAL, LATE, 200) === 1],
+  ["without the dash, a player who hooks a Basic Square and never presses again lands nine in ten", Math.abs(idle(Infinity) - 0.9) < 0.03],
   ["with it, nobody lands a fish by doing nothing or by holding the button down", FISH.every((f) => idle(NORMAL.restless, f.id) + idle(NORMAL.restless, f.id, true) === 0)],
   ["the liquid stretches by up to a tenth of the depth", NORMAL.give === 0.1],
   ["the card takes a press, Rehome takes another and the next cast a third", presses() === "kept,ready,charge"],

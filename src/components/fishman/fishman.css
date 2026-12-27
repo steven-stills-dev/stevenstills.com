@@ -13,8 +13,10 @@
 @media (max-width: 760px) { .fm-go { min-width: 9.5rem; } .fm-states { gap: 8px; } .fm-states li + li::before { display: none; } }
 
 /* a fish as a small picture */
-.fm-fish { display: block; } .fm-fish path, .fm-fish circle { fill: #F2FBFE; stroke: var(--ink); stroke-width: 3.4px; stroke-linejoin: round; stroke-linecap: round; } .fm-fish .mark { fill: none; } .fm-fish circle { fill: var(--ink); stroke: none; }
-.chip.on .fm-fish path { stroke: var(--ink); }
+.fm-fish { display: block; } .fm-fish rect { fill: #F2FBFE; stroke: var(--ink); stroke-width: 3.4px; } .fm-fish .end { fill: #BDD2DC; } .fm-fish .eye { fill: var(--ink); stroke: none; }
+
+/* all ten of them, two to a row on a phone */
+.fm-ten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 26px 12px; margin: 16px 0 8px; list-style: none; text-align: center; font-size: .9375rem; } .fm-ten .fm-fish { width: 100%; max-width: 170px; height: auto; margin: 0 auto 8px; overflow: visible; } @media (max-width: 760px) { .fm-ten { grid-template-columns: 1fr 1fr; } }
 
 /* the lake beside its controls */
 .fm-side { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 28px; align-items: start; } .fm-side > * { min-width: 0; }
@@ -45,7 +47,7 @@
 
 /* a trip cut short */
 .fm-cast { fill: #C5D2D6; stroke: var(--ink); stroke-width: 1.5px; } .sq-svg .fm-n { fill: var(--ink); font-weight: 600; } .fm-side .chip[aria-disabled="true"] { opacity: .45; cursor: default; }
-.fm-later > .fm-cast, foreignObject.fm-later { opacity: .35; }
+.fm-later > .fm-cast, foreignObject.fm-later { opacity: .35; } foreignObject > .fm-fish { height: 100%; }
 .fm-plug { fill: none; stroke: var(--ste-secondary); stroke-width: 3px; }
 .fm-save { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; gap: 10px 24px; margin-top: 14px; }
 .fm-save dt { font-size: .8125rem; color: var(--mute); } .fm-save dd { font-size: 1.0625rem; font-weight: 600; min-height: 1.5em; }
@@ -71,4 +73,4 @@
 .fm-drip { animation: fm-drip 3.2s ease-in infinite; } @keyframes fm-drip { 0%, 12% { transform: none; opacity: 1; } 30% { transform: translateY(78px); opacity: 1; } 31%, 88% { transform: translateY(-10px); opacity: 0; } 100% { opacity: 1; } }
 .fm-bob { animation: fm-bob 3.2s ease-in-out infinite; } @keyframes fm-bob { 30% { transform: translateY(-14px); } 65% { transform: translateY(8px); } }
 /* the line stays tied to the rod at one end and to the fish at the other */
-.fm-taut { transform-origin: 188.8px 20.7px; animation: fm-taut 3.2s ease-in-out infinite; } @keyframes fm-taut { 30% { transform: scaleY(.9302); } 65% { transform: scaleY(1.0399); } }
+.fm-taut { transform-origin: 188.8px 20.7px; animation: fm-taut 3.2s ease-in-out infinite; } @keyframes fm-taut { 30% { transform: scaleY(.9283); } 65% { transform: scaleY(1.041); } }

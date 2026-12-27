@@ -3,9 +3,9 @@ import { Clock, Spring, back, inOut, into, out } from "../play/clock.ts";
 import { FISH, type Ev, type Fish, type Session } from "../rules/fishing.ts";
 import { Angler, HEAVE } from "./angler.ts";
 import { Liquid, type Ball, type Slab } from "./liquid.ts";
-import { SHAPES } from "./shapes.ts";
+import { corner, SHAPES, view, type Turn } from "./shapes.ts";
 import { Surface } from "./surface.ts";
-import { theme } from "./theme.ts";
+import { mix as tint, theme } from "./theme.ts";
 
 export interface Look { shake: boolean; calm: boolean }
 type At = { x: number; y: number };
@@ -41,7 +41,21 @@ export function lay(w: number, h: number, box: { x: number; y: number; w: number
 
 interface Drop { x: number; y: number; vx: number; vy: number; r: number; water: boolean }
 /** One of the shapes that swim in the lake until they are hooked. Height is 0 at the bed and 1 at the top. */
-export interface Swimmer { kind: Fish; x: number; v: number; /** The height it keeps to. */ lane: number; dir: number; turn: number; speed: number; phase: number; /** How far it is through a stroke of its tail. */ stroke: number }
+export interface Swimmer {
+  kind: Fish; x: number; v: number; /** The height it keeps to. */ lane: number; dir: number; speed: number; phase: number;
+  /** Which way it looks, from 1 for left to -1 for right. */
+  turn: Spring;
+  /** How each piece behind the first is turned: as the one in front of it was a moment ago. */
+  trail: Turn[];
+  /** How far it is through a stroke of its tail, and how hard it is swimming, from 0 to 1. */
+  stroke: number; effort: number;
+  /** How much taller it is than at rest, and where it was a moment ago. */
+  stretch: Spring; at: At;
+}
+/** What turns a fish round. The bigger it is, the longer that takes. */
+const turner = (way: number, { size }: Fish) => { const slow = 1 + size * 0.35; return new Spring(way, 60 / slow ** 2, 12.8 / slow); };
+/** A fish that faces one way, from 1 for left to -1 for right. The angle moves as evenly as that does, so a turn starts and stops gently. */
+const facing = (way: number, up = 0): Turn => ({ round: ((1 - clamp(way, -1, 1)) * Math.PI) / 2, up });
 /** The one word the lake says, over the place it is about. */
 export interface Word { text: "Hooked" | "Missed" | "And away!"; x: number; age: number; /** How long it stays, in milliseconds. */ stay: number }
 const SAID = 1100;
@@ -73,8 +87,8 @@ export class Scene {
   protected swimmers: Swimmer[];
   protected trauma = 0;
 
-  /** The fisherman. */
-  man = new Angler();
+  /** The fisherman. A fish that is flat underneath stays on top of his hat. */
+  man: Angler = Object.assign(new Angler(), { over: 1.8, further: 0 });
   protected swing = new Spring(0, 60, 3.2);
 
   // the float, the fish on the hook and the liquid round it
@@ -110,8 +124,8 @@ export class Scene {
     this.ctx = canvas.getContext("2d")!;
     this.look = look;
     // each keeps to a height of its own, so their shapes stay apart
-    const lanes = [0.06, 0.38, 0.66, 0.94, 0.14, 0.46, 0.8, 0.28, 0.93, 0.63];
-    this.swimmers = pool.map((kind, i) => ({ kind, x: -1, v: lanes[i], lane: lanes[i], dir: i % 2 ? 1 : -1, turn: 1, speed: 0.14 + (i % 3) * 0.06, phase: i * 1.7, stroke: i }));
+    const lanes = [0.26, 0.94, 0.8, 0.58, 0.7, 0.06, 0.42, 0.94, 0.22, 0.54];
+    this.swimmers = pool.map((kind, i) => ({ kind, x: -1, v: lanes[i], lane: lanes[i], dir: i % 2 ? 1 : -1, speed: 0.14 + (i % 3) * 0.06, phase: i * 1.7, turn: turner(i % 2 ? -1 : 1, kind), trail: [], stroke: i, effort: 0, stretch: new Spring(0, 260, 13), at: { x: 0, y: 0 } }));
   }
 
   resize(w: number, h: number, box: { x: number; y: number; w: number; h: number }): void {
@@ -194,7 +208,7 @@ export class Scene {
       // it breaks the surface on the way out, and again on the way home
       if (p.wet !== under) { p.wet = under; this.splash(this.held(p).x, under ? 0.4 + m * 0.5 : 0.5 + m * 0.4); if (under) this.shake(m * 0.4); }
       // and there it is again, a shadow on its way home
-      if (p.home && p.t >= 1) { Object.assign(this.swimmers.find((f) => f.kind === p.kind)!, { x: this.home(p.kind), v: 1, dir: 1, turn: 1 }); this.prize = null; }
+      if (p.home && p.t >= 1) { Object.assign(this.one(p.kind), { x: this.home(p.kind), v: 1, dir: 1, turn: turner(-1, p.kind), trail: [] }); this.prize = null; }
     }
     this.dive = Math.min(1, this.dive + dt / 0.45);
     this.swim(dt, s);
@@ -224,8 +238,6 @@ export class Scene {
   protected swim(dt: number, s: Session): void {
     for (const f of this.swimmers) {
       f.phase += dt * 2;
-      // the bigger it is, the slower it swims, and one on the hook swims for its life
-      f.stroke += dt * (9 - f.kind.size * 1.6) * (f.kind === s.kind && ["reel", "caught", "kept", "home"].includes(s.state) ? 1.9 : 1);
       const [a, b] = this.range(f.kind.size), mine = f.kind === s.kind;
       if (mine && (s.state === "wait" || s.state === "bite")) {
         // it eases in, hangs back, and darts at the float on each nibble
@@ -241,9 +253,33 @@ export class Scene {
         if (f.x > b) f.dir = -1;
         f.v += (f.lane + Math.sin(f.phase * 0.3) * 0.05 - f.v) * Math.min(1, dt * 0.8);
       }
-      f.turn += (f.dir - f.turn) * Math.min(1, dt * 7);
+      f.turn.to = -f.dir;
+      f.turn.step(dt * 1000);
+      this.drag(f, dt, s);
     }
   }
+
+  /** The front of a fish goes first and each piece behind it follows a little late. It beats its tail as hard as it works, and stretches the way it goes. */
+  private drag(f: Swimmer, dt: number, s: Session): void {
+    const { kind, trail, stretch } = f, { calm } = this.look, p = this.prize?.kind === kind ? this.prize : null, r = !p && kind === s.kind && s.state === "reel" ? s.reel : null;
+    let last = p ? facing(this.way(p), this.leant(p)) : r ? facing(this.turned.x, this.tilt.x) : facing(f.turn.x);
+    for (let i = 0; i < SHAPES[kind.id].parts.length - 1; i++) {
+      const t = (trail[i] ??= { ...last }), near = calm ? 1 : 1 - Math.exp((-dt * 22) / (1 + kind.size * 0.4));
+      t.round += (last.round - t.round) * near;
+      t.up += (last.up - t.up) * near;
+      last = t;
+    }
+    const at = p ? this.held(p) : { x: f.x, y: this.deep(r ? r.fish : f.v, this.size(kind).h) }, [across, up] = [at.x - f.at.x, at.y - f.at.y].map((d) => Math.abs(d) / (dt * this.place.u));
+    f.at = at;
+    // it kicks to turn round, swims for its life once it is out of the liquid, and tires in his hands
+    const hard = p ? (p.home ? 0.8 : clamp(1.3 - p.t * 0.5, 0, 1)) : r ? (r.inside ? clamp(up * 0.3, 0.35, 1) : 1) : clamp((across + up) * 0.3 + Math.abs(f.turn.v) * 0.12, 0, 1);
+    f.effort += (hard - f.effort) * Math.min(1, dt * 6);
+    // the bigger it is, the slower it swims
+    f.stroke += dt * (9 - kind.size * 1.6) * (0.4 + f.effort * 1.6);
+    stretch.to = calm ? 0 : clamp((up - across) * 0.02, -0.07, 0.07);
+    stretch.step(dt * 1000);
+  }
+  protected one(kind: Fish): Swimmer { return this.swimmers.find((f) => f.kind.id === kind.id)!; }
 
   // ── events ─────────────────────────────────────────────────
 
@@ -271,13 +307,20 @@ export class Scene {
       this.dive = 0;
       this.before = null;
       this.fill.x = this.fill.to = 1;
-      this.turned.x = -1;
+      // it flinches, and pulls away from the way it faced in the water. A big one takes longer to turn
+      const slow = 1 + s.kind!.size * 0.25;
+      this.turned = new Spring(this.one(s.kind!).turn.x, 210 / slow ** 2, 22 / slow);
+      if (!calm) this.turned.kick(-12);
       this.splash(x, 0.5);
       this.shake(0.4);
       this.clock.freeze(calm ? 0 : 70);
     }
     if (ev === "missed") this.splash(x, 0.2);
-    if (ev === "lost") this.splash(this.place.w - u * 0.7, 0.35);
+    if (ev === "lost") {
+      this.splash(this.place.w - u * 0.7, 0.35);
+      // it left by the edge, so that is where it comes back from
+      Object.assign(this.one(s.kind!), { x: this.place.w + this.size(s.kind!).w, v: s.reel!.fish, dir: 1, turn: turner(-1, s.kind!) });
+    }
     if (ev === "caught") {
       const f = s.kind!, weight = f.size / 3;
       this.prize = { kind: f, from: { x: this.out(1, this.size(f).w / 2 + u * 0.24), y: this.deep(s.reel!.fish, this.size(f).h) }, t: 0, home: false, wet: true };
@@ -351,33 +394,67 @@ export class Scene {
     this.signs(s, lw);
   }
 
-  protected put(d: string, m: DOMMatrix, fill: string, lw: number, line = theme.line): void {
-    const p = new Path2D(), { ctx: c } = this;
-    p.addPath(new Path2D(d), m);
-    if (fill) { c.fillStyle = fill; c.fill(p); }
-    if (!lw) return;
-    c.strokeStyle = line;
-    c.lineWidth = lw;
-    c.stroke(p);
-  }
-
-  /** Draw one fish. `way` runs from 1, facing the rod, to -1, facing away. */
+  /** Draw one fish. `way` runs from 1, facing the rod, to -1, facing away. Without a line it is one flat shadow. */
   protected fish(kind: Fish, x: number, y: number, way: number, tilt: number, k: number, lw: number, fill = theme.fish): void {
-    const s = SHAPES[kind.id], z = this.size(kind).k * k, m = this.pin(kind, x, y, way, tilt, k), [body, marks] = s.swim(this.stroke(kind));
-    this.put(body, m, fill, lw);
-    if (!lw) return;
-    this.put(marks, m, "", lw);
-    for (const [ex, ey, r] of s.eyes) { const e = m.transformPoint({ x: ex, y: ey }); this.dot(e.x, e.y, Math.max(1.5, r * z), theme.line); }
+    const { ctx: c } = this, z = this.size(kind).k * k, { boxes, eye } = this.blocks(kind, way, tilt);
+    c.fillStyle = fill;
+    c.strokeStyle = theme.line;
+    c.beginPath();
+    for (const b of boxes) {
+      const [left, split, right, top, high] = [b.left, b.split, b.right, b.top, b.high].map((v) => v * z), wide = right - left, r = corner(wide, high), end = b.first === "end" ? split - left : right - split;
+      c.save();
+      c.translate(x + b.x * z, y + b.y * z);
+      c.rotate(b.lean);
+      if (lw) c.beginPath();
+      c.roundRect(left, top, wide, high, r);
+      if (lw) {
+        c.fill();
+        c.lineWidth = lw;
+        c.stroke();
+        if (end > 0.5) {
+          // its end is darker than its side, so you see it turn
+          c.save();
+          c.clip();
+          c.fillStyle = tint(fill, theme.hat, 0.24);
+          c.fillRect(b.first === "end" ? left : split, top, end, high);
+          c.restore();
+          const thin = Math.min(lw, end / 2, (wide - end) / 2);
+          if (thin > 0.1) {
+            c.beginPath();
+            c.moveTo(split, top);
+            c.lineTo(split, top + high);
+            c.lineWidth = thin;
+            c.stroke();
+          }
+          c.beginPath();
+          c.roundRect(left, top, wide, high, r);
+          c.lineWidth = lw;
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+    if (!lw) { c.fill(); return; }
+    const r = Math.max(1.5, SHAPES[kind.id].eyes[0][2] * z);
+    c.save();
+    c.translate(x + eye.x * z, y + eye.y * z);
+    c.rotate(eye.lean);
+    c.fillStyle = theme.line;
+    c.fillRect(-r * eye.thin, -r, 2 * r * eye.thin, 2 * r);
+    c.restore();
   }
 
-  protected stroke(kind: Fish): number { return this.look.calm ? 0 : this.swimmers.find((f) => f.kind === kind)!.stroke; }
-  /** Where a fish's outline goes when its middle is at x and y. */
-  protected pin(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): DOMMatrix {
-    const { wide } = SHAPES[kind.id], z = this.size(kind).k * k;
-    return new DOMMatrix().translate(x, y).scale(Math.sign(way || 1) * Math.max(0.12, Math.abs(way)) * z, z).rotate((tilt * 180) / Math.PI + Math.sin(this.stroke(kind)) * 1.5).translate(-(wide[0] + wide[1]) / 2, 0);
+  protected stroke(kind: Fish): number { return this.look.calm ? 0 : this.one(kind).stroke; }
+  /** Every box of a fish as the picture shows it. The front is as it is told, and the pieces behind it are where they have got to, swinging as it swims. */
+  private blocks(kind: Fish, way: number, tilt: number): ReturnType<typeof view> {
+    const shape = SHAPES[kind.id], { trail, effort, stretch } = this.one(kind), front = facing(way, tilt), at = this.stroke(kind);
+    return view(shape, [front, ...shape.parts.slice(1).map((_, i) => {
+      const { round, up } = trail[i] ?? front, swing = this.look.calm ? 0 : shape.swing * (0.35 + 0.85 * effort) * Math.sin(at - i * 1.2);
+      return shape.flaps ? { round, up: up + swing } : { round: round + swing, up };
+    })], 1 + stretch.x);
   }
   /** The end of the line, however the fish is turned. */
-  protected mouth(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): At { const [mx, my] = SHAPES[kind.id].mouth, p = this.pin(kind, x, y, way, tilt, k).transformPoint({ x: mx, y: my }); return { x: p.x, y: p.y }; }
+  protected mouth(kind: Fish, x: number, y: number, way: number, tilt: number, k: number): At { const { mouth } = this.blocks(kind, way, tilt), z = this.size(kind).k * k; return { x: x + mouth.x * z, y: y + mouth.y * z }; }
 
   protected dot(x: number, y: number, r: number, fill: string): void {
     const { ctx: c } = this;
@@ -461,7 +538,7 @@ export class Scene {
       if ((mine && s.state === "reel") || this.prize?.kind === f.kind) continue;
       const { h } = this.size(f.kind);
       c.globalAlpha = busy ? 0.12 : due ? (mine ? 0.6 : 0.16) : 0.3;
-      this.fish(f.kind, f.x, Math.max(this.deep(f.v, h) + Math.sin(f.phase) * 3, P.level + surface.at(f.x) + h * 0.43 + 4), -f.turn, 0, 0.86, 0, theme.hat);
+      this.fish(f.kind, f.x, Math.max(this.deep(f.v, h) + Math.sin(f.phase) * 3, P.level + surface.at(f.x) + h * 0.43 + 4), f.turn.x, 0, 0.86, 0, theme.hat);
     }
     c.restore();
   }
@@ -528,7 +605,7 @@ export class Scene {
     if (hook && s.reel) return this.mouth(s.reel.kind, hook.x, hook.y, this.turned.x, this.tilt.x, 1);
     if (!this.landing) return this.float;
     // when he takes the fish, the hook springs back to the rod
-    const p = this.prize!, at = this.held(p), m = this.mouth(p.kind, at.x, at.y, 1, Math.sin(p.t * Math.PI) * 0.9, 1), r = this.brisk(p.kind), k = clamp((p.t - 0.45 * r) / (0.12 * r), 0, 1);
+    const p = this.prize!, at = this.held(p), m = this.mouth(p.kind, at.x, at.y, this.way(p), this.leant(p), 1), r = this.brisk(p.kind), k = clamp((p.t - 0.45 * r) / (0.12 * r), 0, 1);
     return { x: m.x + (tip.x - m.x) * k, y: m.y + (tip.y - m.y) * k };
   }
 
@@ -588,8 +665,8 @@ export class Scene {
     return { x: Math.max(x - along * way, w / 2 + 8), y: Math.max(h / 2 + 6, y - down) };
   }
 
-  /** He turns a fish to face the lake before he lets it go. */
-  protected way(p: NonNullable<Scene["prize"]>): number { return p.home ? mix(1, -1, inOut(clamp((this.man.since / HEAVE) * 2, 0, 1))) : 1; }
+  /** He turns a fish to face the lake before he lets it go. A big one takes longer. */
+  protected way(p: NonNullable<Scene["prize"]>): number { const t = p.home ? clamp((this.man.since / HEAVE) * (2 - p.kind.size * 0.25), 0, 1) : 0; return mix(1, -1, t * t * (3 - 2 * t)); }
 
   /** Where a fish lands when he throws it back. A small one flies further. */
   protected home(kind: Fish): number { return this.reach(0.42 - kind.size * 0.09); }
@@ -622,11 +699,14 @@ export class Scene {
     return clamp((0.6 - 2.1 * t ** 1.8) * clamp(t * 12, 0, 1), -most, most);
   }
 
+  /** How far up a fish out of the water points. */
+  private leant(p: NonNullable<Scene["prize"]>): number { return p.home ? this.nose(p) : Math.sin(clamp(p.t, 0, 1) * Math.PI) * 0.9; }
+
   protected flying(lw: number): void {
     const p = this.prize;
     if (!p) return;
     const { x, y } = this.held(p), { ctx: c } = this;
-    if (!p.home) { this.fish(p.kind, x, y, 1, Math.sin(clamp(p.t, 0, 1) * Math.PI) * 0.9, 1, lw); return; }
+    if (!p.home) { this.fish(p.kind, x, y, this.way(p), this.leant(p), 1, lw); return; }
     c.save();
     c.beginPath();
     this.shoreline(-this.place.h);
