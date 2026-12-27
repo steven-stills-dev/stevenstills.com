@@ -6,7 +6,7 @@ export const HZ: 30;
 export type Team = 0 | 1;
 export type DefenderId = "tackler" | "cheerleader" | "punter" | "kicker";
 export type RunnerId = "runner" | "winger" | "forward" | "breaker";
-export const RULES: { cheers: number; income: number; payday: number; bank: number; match: number; points: number; extra: number; most: number; clash: number; warning: number };
+export const RULES: { cheers: number; income: number; payday: number; bank: number; match: number; points: number; extra: number; clash: number; warning: number };
 /** Cheers as players see them, each worth 50. */
 export function shown(cheers: number): number;
 export const DEFENDERS: Record<DefenderId, { name: string; cost: number; reach: number; rate: number; hold: number; life: number }>;
