@@ -100,6 +100,7 @@ const says: [string, boolean][] = [
   ["the easiest fish look up to 27% of the depth away", FISH.filter((f) => f.hard === 1).every((f) => Math.round(reach(f.id) * 100) === 27)],
   ["a new liquid is { tall: 0.26 }, and a new fish is { height: 0.13, caught: 0.25 }", NORMAL.zoneSize === 0.26 && new Reel(kind("perch"), NORMAL, new Rng(1)).fish === 0.13 && NORMAL.startProgress === 0.25],
   ["the fish dash once nobody has pressed for two seconds, and a result waits a second", NORMAL.restless === 2 && NORMAL.resultHold === 1],
+  ["keeping a fish in the liquid half the time is only just enough", NORMAL.fillRate > NORMAL.drainRate && NORMAL.fillRate - NORMAL.drainRate < 0.05],
   ["up to three nibbles, and three quarters of a second to press", NORMAL.nibblesMax === 3 && NORMAL.hookWindow === 0.75],
   ["on Easier the bite waits for ever, the liquid is taller and the fish is slower", EASIER.hookWindow === Infinity && EASIER.zoneSize > NORMAL.zoneSize && EASIER.fishSpeed < NORMAL.fishSpeed],
 ];
