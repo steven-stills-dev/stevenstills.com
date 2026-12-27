@@ -1,0 +1,59 @@
+/* a creature on the page, in the game's own colours: one for it, one for its fins and its far side, and one line round it all */
+.sg-creature { display: block; width: 100%; height: auto; overflow: visible; --pen: 1.2px; }
+.sg-creature :is(path, ellipse) { vector-effect: non-scaling-stroke; stroke: none; stroke-linejoin: round; stroke-linecap: round; }
+.sg-creature .skin { fill: color-mix(in srgb, var(--fin) var(--dim, 0%), var(--fish)); } .sg-creature .fin { fill: var(--fin); } .sg-creature .pale { fill: var(--fish); } .sg-creature :is(.dark, ellipse) { fill: var(--line); }
+.sg-creature :is(.ink, .mark) { fill: none; stroke: var(--line); stroke-width: var(--pen); } .sg-creature .ink { stroke-width: calc(2 * var(--pen)); }
+
+/* the sea: to scale on the left, and running out to one row a level on the right */
+.sg-sea { --num: 6.5rem; --row: 88px; --edge: color-mix(in srgb, var(--bg) 45%, transparent); display: grid; grid-template-columns: minmax(48px, 15%) minmax(0, 1fr); }
+.sg-true { position: relative; } .sg-true svg { position: absolute; width: calc(100% + 1px); height: 100%; } .sg-true path { transition: d .4s var(--out); }
+/* the darkest bands are too close in colour to tell apart without a line */
+.sg-true .edge { fill: none; stroke: var(--edge); vector-effect: non-scaling-stroke; } .sg-rows > div:nth-child(n + 4) { box-shadow: inset 0 1px var(--edge); }
+.sg-head { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(48px, 15%) minmax(0, 1fr) repeat(3, var(--num)); align-items: end; padding: 0 14px 8px 0; font-size: .8125rem; line-height: 1.25; color: var(--mute); }
+.sg-head span:nth-child(2) { padding-left: 16px; } .sg-head span:nth-child(n + 3) { text-align: right; padding-left: 10px; }
+.sg-rows > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) repeat(3, var(--num)); align-items: center; height: var(--row); padding: 0 14px; font-variant-numeric: tabular-nums; }
+.sg-rows > div > span:nth-child(n + 3) { text-align: right; }
+.sg-rows b { font-weight: 600; }
+.sg-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 8px; } .sg-four .sg-creature { max-width: 64px; max-height: 54px; }
+:is(.sg-four, .sg-list) i { font-style: normal; font-weight: 600; font-size: 1.75rem; line-height: 1; text-align: center; opacity: .55; }
+/* in em, so bigger text gets the taller rows sooner */
+@media (max-width: 62.5em) {
+  .sg-sea { --num: minmax(0, 1fr); --row: 104px; grid-template-columns: 40px minmax(0, 1fr); font-size: .875rem; }
+  .sg-head { grid-template-columns: 40px repeat(3, minmax(0, 1fr)); padding-right: 10px; font-size: .75rem; } .sg-head span:nth-child(2) { display: none; } .sg-head span:nth-child(3) { padding-left: 14px; text-align: left; }
+  .sg-rows > div { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; align-content: center; gap: 8px 0; padding: 0 10px 0 14px; } .sg-rows b { grid-column: 1 / 2; } .sg-four { grid-column: 2 / 4; } .sg-rows > div > span:nth-child(3) { text-align: left; } .sg-four .sg-creature { max-height: 36px; }
+}
+/* the narrowest phones */
+@media (max-width: 359px) {
+  .sg-head { grid-template-columns: 40px minmax(0, 1fr) 48px 48px; padding-right: 8px; } .sg-head span:nth-child(n + 4) { padding-left: 0; }
+  .sg-rows > div { grid-template-columns: minmax(0, 1fr) 48px 48px; padding: 0 8px; } .sg-head span:nth-child(3) { padding-left: 8px; } .sg-four { gap: 4px; }
+  .sg-tight .qt-table.under :is(th, td) { padding-inline: 2px; font-size: .6875rem; }
+}
+
+/* the same thing twice, side by side */
+.sg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .sg-two > div { min-width: 0; } .sg-two .fm-lake { height: 420px; }
+.sg-two p { min-height: 1.5em; text-align: center; font-size: .9375rem; color: var(--mute); font-variant-numeric: tabular-nums; } .sg-two p:first-child { margin-bottom: 8px; } .sg-two p:last-child { margin-top: 8px; } .sg-two b { font-weight: 600; font-size: 1.375rem; letter-spacing: -.02em; color: var(--ink); margin-right: 6px; }
+@media (max-width: 760px) { .sg-two { gap: 10px; } .sg-two .fm-lake { height: 330px; } .sg-two p { font-size: .8125rem; } .sg-two b { font-size: 1.125rem; margin-right: 2px; } }
+
+/* the smallest and the biggest in one row, and on a phone the giant under the rest */
+.sg-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; cursor: pointer; }
+.sg-row > div { display: flex; flex-direction: column; align-items: center; width: min-content; text-align: center; font-size: .8125rem; line-height: 1.3; }
+.sg-row > div > span { display: block; transform-origin: 50% 100%; transition: transform .6s var(--out); } .sg-row.scaled > div > span { transform: scale(var(--true)); }
+/* room for a name on two lines, so they all stand on one floor */
+.sg-row p { margin-top: 10px; min-height: 3.9em; } .sg-row p b { display: block; font-weight: 600; }
+.sg-row .sg-creature { --line: var(--ink); --pen: 1.5px; } .sg-row.scaled > div:first-child .sg-creature { --fish: var(--ink) !important; --fin: var(--ink) !important; }
+.sg-man :is(path, circle) { stroke: var(--ink); stroke-width: 1.5px; } .sg-man .skin { fill: #62AFCB; } .sg-man .hat { fill: #14506C; } .sg-man .fur { fill: #F2FBFB; } .sg-man circle.dark { fill: var(--ink); }
+/* in em too, so the giant moves down before bigger names push it out */
+@media (max-width: 47.5em) { .sg-row { flex-wrap: wrap; gap: 26px 0; } .sg-row > .big { flex: 1 0 100%; } .sg-row > .big p { min-height: 0; } }
+
+/* blocks, an outline and solids, turning together */
+.sg-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 32px; margin: 20px 0 4px; text-align: center; font-size: .9375rem; }
+.sg-three > div { min-width: 0; } .sg-three svg { width: 100%; max-width: 230px; height: auto; margin: 0 auto 12px; } .sg-three .sg-creature { --line: var(--ink); --pen: 1.5px; }
+/* the blocks come with room for the longest fish in their game, and this is one of the short ones */
+.sg-three .fm-fish { width: 175%; max-width: 402px; margin-left: 50%; translate: -50%; overflow: visible; } .sg-three .fm-fish rect { stroke-width: 1.5px; vector-effect: non-scaling-stroke; } .sg-three .fm-fish .eye { stroke: none; }
+@media (max-width: 47.5em) { .sg-three { gap: 12px; font-size: .8125rem; } }
+@media (max-width: 11em) { .sg-three { grid-template-columns: 1fr; } }
+
+/* the bottom of the game's list */
+.sg-list { border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; } .sg-list > div { padding: 16px 20px 20px; } .sg-list p { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; } .sg-list b { font-weight: 600; }
+.sg-list > div > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; justify-items: center; min-height: 72px; } .sg-list .sg-creature { width: min(100%, 92px); max-height: 72px; margin-inline: auto; } .sg-list i { font-size: 2.5rem; }
+.sg-told > * { transition: opacity .3s var(--out); opacity: 0; } .sg-told.on > * { opacity: 1; }

@@ -61,7 +61,7 @@ export class Angler {
   /** Sitting on the deck, 0 to 1. */
   private sit = new Spring(0, 300, 25);
   /** Hands off the rod and on a fish, and the angle of the arms that hold it: 0 is straight out in front. */
-  private lift = new Spring(0, 330, 30);
+  protected lift = new Spring(0, 330, 30);
   private arms = new Spring(OVER, 420, 33);
   /** How far he has bent them to bring it down to his head. */
   private tuck = new Spring(0, 420, 33);
@@ -91,7 +91,7 @@ export class Angler {
   }
 
   /** What each part of him is trying to do. */
-  private pose(s: Session, held: boolean): Partial<Pose> {
+  protected pose(s: Session, held: boolean): Partial<Pose> {
     const { t, did } = this, p = s.power, r = s.reel;
     switch (s.state) {
       // the further the cast, the more of his weight goes on to the back foot
