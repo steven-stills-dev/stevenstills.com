@@ -50,7 +50,7 @@ export default function Games() {
       <section className="panel squad-hero" data-pour>
         <div>
           <h2 className="h1">JRPG demo</h2>
-          <p className="lede">Four heroes climb a turning tower through three turn-based fights. Watch each enemy wind up, then dodge or parry.</p>
+          <p className="lede">Four heroes climb a turning tower through six turn-based fights. Watch each enemy wind up, then dodge or parry.</p>
           <div className="acts"><Pour href="/jrpg/" ext primary>Play the demo</Pour></div>
         </div>
       </section>
