@@ -31,6 +31,7 @@ uv run --with playwright scripts/shoot.py <path> [width ...]   # a page and each
 uv run --with playwright scripts/labels.py http://localhost:5173 1440,390,320 [slug ...]   # labels that touch or leave their frame
 node scripts/squad/build.ts       # the numbers, boards and colours in the two pages about SQUAD, from the game's own rules
 node scripts/fishman/build.ts     # the rules, drawing and numbers in the fishing article, from FISH MAN's own code
+node scripts/scaling-a-game/build.ts   # the same for the article on scaling a game up, from FISH MAN ABYSS's own code
 node scripts/scrum/build.ts 60    # the same for the double-ended tower defence article, from SCRUM's own code
 ```
 
@@ -118,8 +119,12 @@ https://fishman.stevenstills.com with its sequel, FISH MAN ABYSS, a second page 
   into `src/lib/fishman/` (never edit them there), plays 1,000 fights for every point on the chart in "How to build a fishing
   minigame", and stops if the listing that article prints ever plays differently from the game or its Godot code carries a
   different number.
+- After any change to FISH MAN ABYSS, or to the fight it shares with FISH MAN, run `node scripts/scaling-a-game/build.ts` here as well.
+  It copies the game into `src/lib/fishman/abyss/` without what's under the abyss and stops if any of that is left. It also plays the
+  games behind every number in "Scaling a game up", stops if the listing that article prints ever answers differently from the game
+  and prints REWRITE when a sentence has stopped being true.
 - `src/components/fishman/Lake.tsx` is the real game in a box, for any figure that needs water, a fish or the angler.
-- The last level of FISH MAN ABYSS is a secret until a player's hook gets there, and it has to look like one (Steven, 27 December 2026).
+- What's under the abyss in FISH MAN ABYSS is a secret until a player's hook gets there, and it has to look like one (Steven, 27 December 2026).
   Call it "Secret level" and give it question marks, never blank space. Never name it or draw it on this site, in a clip or in a share
   picture.
 - After any change to SCRUM, publish it, then run `node scripts/scrum/build.ts 60` here. It bundles the game's rules and drawing

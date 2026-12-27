@@ -57,7 +57,7 @@ const turner = (way: number, { size }: Fish) => { const slow = 1 + size * 0.35; 
 /** A fish that faces one way, from 1 for left to -1 for right. The angle moves as evenly as that does, so a turn starts and stops gently. */
 const facing = (way: number, up = 0): Turn => ({ round: ((1 - clamp(way, -1, 1)) * Math.PI) / 2, up });
 /** The one word the lake says, over the place it is about. */
-export interface Word { text: "Hooked" | "Missed" | "And away!"; x: number; age: number; /** How long it stays, in milliseconds. */ stay: number }
+export interface Word { text: string; x: number; age: number; /** How long it stays, in milliseconds. */ stay: number }
 const SAID = 1100;
 
 /** What the picture needs of the reel, part of the way between two steps of the rules. */
