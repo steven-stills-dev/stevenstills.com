@@ -3,16 +3,17 @@ import FishingArt from "../articles/fishing-minigame/Art";
 import AbyssArt from "../components/fishman/AbyssArt";
 import { Pour, Stage } from "../components/Liquid";
 import { Fight } from "../components/TileArt";
+import TowerArt from "../components/TowerArt";
 import { usePageMeta } from "../lib/meta";
 
 /** Steven's games: what each one is, a way to play it and a way to read about it. */
 export default function Games() {
-  usePageMeta("Games", "Four games I've built, SQUAD, FISH MAN, FISH MAN ABYSS and SCRUM. All four open in the browser on a phone or a laptop, with nothing to install.");
+  usePageMeta("Games", "Five games I've built, SQUAD, FISH MAN, FISH MAN ABYSS, SCRUM and a JRPG demo. All five open in the browser on a phone or a laptop, with nothing to install.");
   return (
     <Stage className="page squad games">
       <section className="panel intro" data-pour>
         <h1 className="h1">Games</h1>
-        <p className="lede">All four open in the browser on a phone or a laptop, with nothing to install.</p>
+        <p className="lede">All five open in the browser on a phone or a laptop, with nothing to install.</p>
       </section>
       <section className="panel squad-hero" data-pour>
         <div>
@@ -46,6 +47,14 @@ export default function Games() {
         </div>
       </section>
       <div className="panel dark sq-pic" data-pour><ScrumArt /></div>
+      <section className="panel squad-hero" data-pour>
+        <div>
+          <h2 className="h1">JRPG demo</h2>
+          <p className="lede">Four heroes climb a turning tower through three turn-based fights. Watch each enemy wind up, then dodge or parry.</p>
+          <div className="acts"><Pour href="/jrpg/" ext primary>Play the demo</Pour></div>
+        </div>
+      </section>
+      <div className="panel dark sq-pic" data-pour><TowerArt /></div>
     </Stage>
   );
 }

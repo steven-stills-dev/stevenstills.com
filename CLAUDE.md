@@ -132,6 +132,9 @@ https://fishman.stevenstills.com with its sequel, FISH MAN ABYSS, a second page 
 - A picture of a game takes the game's own controls (Steven, 26 December 2026): the same drag, press and buttons, by mouse and by
   touch, as in `src/components/squad/Practice.tsx` and `Buttons.tsx`. A press on any other picture does what its main button does
   (`.sq-press`). The words that say so go in the article's text.
+- The JRPG demo has no name or address of its own yet, so this site serves it at `/jrpg/` from `public/jrpg/`. That folder is built from
+  `../jrpg` (never edit it here): the "Publishing" part of that repo's `README.md` has the command. On the dev server open
+  `/jrpg/index.html`, because `/jrpg/` only works on a built copy.
 - A new game gets a row on `/games` and an article about one idea from building it that a reader can use elsewhere. Steven turned
   down "Designing SQUAD" as a title, so ask which idea it is and use their words for it.
 
