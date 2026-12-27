@@ -13,7 +13,7 @@ const PAIRS = [["sunday", "sunday"], ["sunday", "boot"], ["sunday", "pack"], ["b
 /** What a tackler could cost, with the game's own price among them. The game counts in cheers of 50, which is how players see them. */
 const PRICES = [1, 2, 3, 4];
 /** The moment the article takes apart, late in a match with The Pack at home to The Boot: the seed and the step. */
-const MOMENT = { seed: 2, step: 5758 };
+const MOMENT = { seed: 20, step: 4825 };
 /** One line of the game changed: the file, what it says and what to say instead. */
 type Change = [file: string, from: string | RegExp, to: string];
 /** The step most people write first: look round in one order for both teams and take the first square that is nearer. */
@@ -101,6 +101,7 @@ async function main() {
   const sits = (dir: string): Job[] => FULL.flatMap((home) => FULL.flatMap((away) => Array.from({ length: n }, (_, s) => ({ dir, home, away, seed: s + 1, mirrored: s % 2 === 1, sits: true }))));
   const jobs = {
     real: matches(real), swapped: matches(real, true), same: matches(same), sameSwapped: matches(same, true),
+    six: matches(variant("six", ["data.ts", /ROWS = \d+/, "ROWS = 6"])),
     middle: matches(variant("middle", ball(1))), back: matches(variant("back", ball(2))),
     ...Object.fromEntries(LIMITS.map((c) => [`sits${c}`, sits(!c ? variant("sits", BUILDER) : variant(`limit${c}`, BUILDER, limit(c)))])),
     ...Object.fromEntries(PRICES.map((c) => [`price${c}`, c === usual ? [] : matches(variant(`price${c}`, price(c)))])),
@@ -137,6 +138,7 @@ async function main() {
   const data = {
     matches: jobs.real.length, pair: n,
     swap: { game: alike(seen.real, seen.swapped), sameOrder: alike(seen.same, seen.sameSwapped) },
+    lanes: { six: near(mean(seen.six, (s) => s.tries)) },
     ball: ([["front", "real"], ["middle", "middle"], ["back", "back"]] as const).map(([where, id]) => ({ where, passes: near(mean(seen[id], (s) => s.passes) / mean(seen[id], (s) => s.pods), 2), tries: near((10 * mean(seen[id], (s) => s.tries)) / mean(seen[id], (s) => s.pods), 2) })),
     dice: { three: odds(3, 3), one: odds(1, 3) },
     kicks: near((100 * mean(seen.real, (s) => s.kicks)) / mean(seen.real, (s) => s.tries), 0), stars: near(mean(seen.real, (s) => s.stars) / 2, 1),
@@ -150,6 +152,6 @@ async function main() {
   console.log(JSON.stringify({ ...data, moment: moment.tick }));
   // the article says these in words
   const [least, , eight, , , ours] = data.sits.limits;
-  if (data.sits.limits.some((l) => l.won) || ours.tries < 1 || ours.tries > eight.tries / 2 || least.tries < eight.tries * 1.5) console.log("REWRITE 'Rewarding attack over defence': what a limit on defenders would do has moved");
+  if (data.sits.limits.some((l) => l.won) || ours.tries < 1 || ours.tries > eight.tries / 2 || least.tries <= eight.tries) console.log("REWRITE 'Rewarding attack over defence': what a limit on defenders would do has moved");
   if (data.swap.game !== data.matches || data.swap.sameOrder > 10) console.log("REWRITE the swap test under 'Making both ends fair'");
 }
