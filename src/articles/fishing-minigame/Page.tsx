@@ -61,7 +61,7 @@ export default function FishingMinigame() {
       <p>I count each timer in seconds, because one that counts screen redraws runs twice as fast on a screen that draws 120 times a second as on one that draws 60.<Fn n={6} /></p>
 
       <Section title="How to run the fight" />
-      <p>The fight runs on the same button: hold it to lift a block of liquid and let go to drop it. I start the fish {NORMAL.startProgress * 100}% caught, then add {NORMAL.fillRate * 100}% for every second you keep it inside the liquid and take off {NORMAL.drainRate * 100}% for every second it's outside, so keeping it in half the time still loses it. I left out a progress bar, because the fish comes nearer the jetty as you win.</p>
+      <p>The fight runs on the same button: hold it to lift a block of liquid and let go to drop it. I start the fish {NORMAL.startProgress * 100}% caught, then add {NORMAL.fillRate * 100}% for every second you keep it inside the liquid and take off {NORMAL.drainRate * 100}% for every second it's outside, so keeping it in half the time is only just enough. I left out a progress bar, because the fish comes nearer the jetty as you win.</p>
       <Code src={fight} label="The code that runs the fight" />
       <p><code>DRAG</code> keeps slowing the liquid down, or it would sail past the fish at every correction. To check the difficulty I had a computer play, seeing the fish {LATE} seconds late. On FISH MAN's settings it lands every Moss Perch and {data.whale}% of Star Whales. Change how the liquid moves below, where a depth is the height of the water, to see what it makes of yours.</p>
       <Wide><Fight /></Wide>

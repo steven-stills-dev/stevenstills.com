@@ -3,7 +3,7 @@ class_name Tuning
 
 const NORMAL := {
 	meter = 2.08, hook_window = 0.75,
-	tall = 0.26, lift = 3.2, fall = 2.6, loss = 0.22,
+	tall = 0.26, lift = 3.2, fall = 2.6, loss = 0.16,
 	speed = 0.32, speed_step = 0.22,
 	turns = 0.7, turns_step = 0.45,
 }

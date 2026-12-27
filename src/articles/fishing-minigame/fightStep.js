@@ -21,5 +21,5 @@ export function fight(liquid, fish, held, seconds) {
 
   const inside = fish.height >= liquid.low
     && fish.height <= liquid.low + liquid.tall;
-  fish.caught += (inside ? 0.2 : -0.22) * seconds;
+  fish.caught += (inside ? 0.2 : -0.16) * seconds;
 }

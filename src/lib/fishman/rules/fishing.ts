@@ -1,7 +1,7 @@
 // Copied from FISH MAN by scripts/fishman/build.ts. Change it there, not here.
 import { Rng } from "./rng.ts";
 
-/** Every number that decides how the fishing feels. All but `restless` and `homeTime` are the Godot game's, from scripts/fishing/fishing_tuning.gd. */
+/** Every number that decides how the fishing feels. All but `restless`, `homeTime` and `drainRate` are the Godot game's, from scripts/fishing/fishing_tuning.gd. */
 export interface Tuning {
   // ── the cast ──
   /** Times a second the meter runs out and back. */
@@ -55,7 +55,7 @@ export const NORMAL: Tuning = {
   waitMin: 1.6, waitMax: 4.2, nibblesMax: 3, hookWindow: 0.75,
   rarityWeight: { common: 60, uncommon: 26, rare: 10, legendary: 4 }, sizeDepth: [0, 0.3, 0.6, 0.88],
   zoneSize: 0.26, zoneShrink: 0.02, lift: 3.2, gravity: 2.6, floorBounce: 0.35, topBounce: 0.15, zoneDrag: 2,
-  fillRate: 0.2, drainRate: 0.22, startProgress: 0.25,
+  fillRate: 0.2, drainRate: 0.16, startProgress: 0.25,
   fishSpeed: 0.32, fishSpeedStep: 0.22, fishTurns: 0.7, fishTurnsStep: 0.45, restless: 2,
   resultHold: 1, homeTime: 2.4, casts: 8, perfectGrace: 0.4, perfectBonus: 1.5,
 };
