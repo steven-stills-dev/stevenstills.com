@@ -1,4 +1,4 @@
-import { face, LEG, leg, OWN, type Hue, type Limb, type Paint, type Part, type Tiger, type XY } from "./drawn";
+import { armAlong, face, LEG, leg, OWN, type Hue, type Limb, type Paint, type Part, type Tiger, type XY } from "./drawn";
 
 /**
  * How far each part has moved from standing still. Lengths are hundredths of the tiger's height and angles are degrees, clockwise.
@@ -147,9 +147,16 @@ export function draw(t: Tiger, p: Pose = {}, loose: Loose = {}, { paint = OWN, s
   if (t.tail) part(moved(t.tail, tail));
   t.legs.forEach((l, i) => l.far && leg(l, i));
 
-  if (t.far && t.spear && t.thumb && bones.far) {
-    const [s, e, h, f] = bones.far, { hand, put } = spearAt(t, p), from = body(s), mid = elbow(from, hand, far(s, e) / U, far(e, h) / U, 1), wrist = aim(mid, hand) - aim(e, h), grip = wrist + hold(half(g("w") + g("turn") - wrist), -50, 50), o = spin([(f[0] - h[0]) / U, (f[1] - h[1]) / U], grip);
-    part(moved(t.far, chain(bones.far, [from, mid, hand, [hand[0] + o[0], hand[1] + o[1]]], 1 / U)));
+  /** An arm drawn from where its joints are. */
+  const limb = (...at: XY[]) => part(moved(armAlong(at.map(([x, y]) => [x * U, y * U])), ([x, y]) => [x / U, y / U]));
+  /** An arm with an empty hand. It never folds up tighter than a real elbow or reaches much further than its bones. */
+  const arm = ([s, e, h]: XY[], dx: number, dy: number, swing = 0) => {
+    const from = body(s), to = body(h), [m, k] = [far(s, e) / U, far(e, h) / U], o = spin([to[0] - from[0], to[1] - from[1]], swing), x = o[0] + dx, y = o[1] + dy, d = Math.hypot(x, y) || 1, z = hold(d, (m + k) * .62, (m + k) * 1.04) / d, hand: XY = [from[0] + x * z, from[1] + y * z];
+    limb(from, elbow(from, hand, m, k, 1), hand);
+  };
+  if (t.spear && t.thumb && bones.far) {
+    const [s, e, h] = bones.far, { hand, put } = spearAt(t, p), from = body(s), mid = elbow(from, hand, far(s, e) / U, far(e, h) / U, 1), wrist = aim(mid, hand) - aim(e, h), grip = wrist + hold(half(g("w") + g("turn") - wrist), -50, 50);
+    limb(from, mid, hand);
     t.spear.forEach((q) => part(moved(q, put)));
     part(moved(t.thumb, ([x, y]) => { const q = spin([(x - h[0]) / U, (y - h[1]) / U], grip); return [hand[0] + q[0], hand[1] + q[1]]; }));
   }
@@ -164,10 +171,7 @@ export function draw(t: Tiger, p: Pose = {}, loose: Loose = {}, { paint = OWN, s
 
   if (t.top) { const [x, y, a] = loose.crown ?? [0, 0, 0], c: XY = [t.face[0], t.face[1] - 215], up = stiff(c, 0, 0, g("crownTurn") + a); part(moved(t.top, (q) => { const o = up(q); return [o[0] + x, o[1] + y - g("crown")]; })); }
   t.legs.forEach((l, i) => !l.far && leg(l, i));
-  if (t.near && bones.near) {
-    const [s, e, h] = bones.near, from = body(s), to = body(h), o = spin([to[0] - from[0], to[1] - from[1]], g("ar")), hand: XY = [from[0] + o[0] + g("ax"), from[1] + o[1] + g("ay")];
-    part(moved(t.near, chain(bones.near, [from, elbow(from, hand, far(s, e) / U, far(e, h) / U, 1), hand], 1 / U)));
-  }
+  if (bones.near) arm(bones.near, g("ax"), g("ay"), g("ar"));
   return out;
 }
 /** The skeleton as lines and joints, for the picture that shows it. */
