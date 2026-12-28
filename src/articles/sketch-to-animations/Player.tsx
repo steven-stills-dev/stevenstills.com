@@ -7,7 +7,7 @@ import { THEMES } from "../../lib/fishman/draw/theme";
 import { OWN, themed, TIGERS } from "./drawn";
 
 /** How far each tiger reaches to its left and right in any move, in hundredths of its height, and how large it's drawn beside the Centiger. */
-const ROOM = [[-88, 142, 0.86], [-105, 156, 0.95], [-90, 236, 1]], TOP = 232;
+const ROOM = [[-100, 142, 0.86], [-105, 156, 0.95], [-90, 236, 1]], TOP = 232;
 const WORDS: Record<Move, string> = { Idle: "It breathes, blinks and looks about.", Run: "It runs on the spot.", Jump: "It crouches, jumps and lands in another crouch.", Taunt: "", "Melee attack": "", "Magic attack": "It gathers a striped ball, throws it and is pushed back." };
 const TAUNT = ["It hops from foot to foot and sticks its tongue out.", "It bows, wiggles its hips and springs up.", "It thumps its spear, tosses its crown and beckons."], HIT = ["It throws itself forward, head first.", "It rears up and swipes with a front paw.", "It swings the spear over its head and down."];
 
@@ -21,10 +21,10 @@ export default function Player() {
   if (!all.current.length) all.current = TIGERS.map((t, i) => new Actor(t, i));
   const redraw = useScene(box, canvas, () => ({
     tall: (w) => Math.min(400, Math.max(210, w * 0.62)),
-    step: (real, pace) => { const a = all.current[at.current], ms = a.clip.loop ? real * pace : real; a.step(ms); if (a.move === "Run") gone.current += (PACE[at.current] * ms) / tempo(a.size); },
+    step: (real, pace) => { const a = all.current[at.current]; if (a.move === "Run" && pace < 1) { a.play("Idle"); setMove("Idle"); } const ms = a.clip.loop ? real * pace : real; a.step(ms); if (a.move === "Run") gone.current += (PACE[at.current] * ms) / tempo(a.size); },
     paint: (g, w, h) => {
       const a = all.current[at.current], [l, r, big] = ROOM[at.current], y = h - 26, s = Math.min((w / 318) * (big + (1 - big) * 0.6), ((h - 34) / TOP) * big), x = w / 2 - ((l + r) / 2) * s, p = a.pose, jolt = still() ? 0 : a.shake * [1, 1.6, 3.4][at.current];
-      g.save(); g.translate(0, Math.sin(a.t / 11) * jolt); floor(g, w, y);
+      g.save(); g.translate(0, Math.sin(performance.now() / 11) * jolt); floor(g, w, y);
       if (a.move === "Run") { g.beginPath(); for (let i = -1; i < 9; i++) { const from = ((((i * 47 - gone.current) % 423) + 423) % 423) * s - 40 * s; g.moveTo(from, y + 8 + (i % 2) * 7); g.lineTo(from + (12 + (i % 3) * 7) * s, y + 8 + (i % 2) * 7); } g.stroke(); }
       shade(g, x + (p.x ?? 0) * s, y + 3, 50 * s, -(p.y ?? 0));
       put(g, a.shapes(), x, y, s, a.paint.line); g.restore();

@@ -22,7 +22,7 @@ export default function SketchToAnimations() {
       <Wide><Trace /></Wide>
 
       <Section title="Moving the legs" />
-      <p>I drew the same leg three times: straight, part bent and fully bent. All three have the same ten points round their edge, so any bend in between can be worked out by sliding each point from one drawing towards the next. Animators call these the in-between frames.</p>
+      <p>I drew the same leg three times: straight, part bent and fully bent. All three have the same ten points round their edge, so any bend in between can be worked out by sliding each point from one drawing towards the next. Animators call these the in-between frames. The fully bent leg hardly gets used now, because the legs looked better swinging nearly straight from the hip.</p>
       <p>A leg that swings quickly still looks as if it's skipping, so a fast one is drawn longer and wider for a moment, back towards where it's just been. That's a smear frame. Here's the medium tiger's run at about a third of its speed, for you to add both.</p>
       <Wide><Legs /></Wide>
 
@@ -37,7 +37,7 @@ export default function SketchToAnimations() {
       <Wide><Player /></Wide>
 
       <Section title="Giving an attack weight" />
-      <p>The medium tiger's swipe has eight key poses and with only the main ones, spaced evenly, it looks like a paper cut-out being pushed about. So the time is spent unevenly: 0.4 seconds on the wind-up (animators call it anticipation), 0.06 seconds on the swipe and 0.2 seconds holding the hit.</p>
+      <p>The medium tiger's swipe has eight key poses and with only the main ones, spaced evenly, it looks like a paper cut-out being pushed about. So the time is spent unevenly: 0.4 seconds on the wind-up (animators call it anticipation), 0.08 seconds on the swipe and 0.2 seconds holding the hit.</p>
       <p>The key poses only say where the tail should end up. Each part of it is pulled there by a spring, softer towards the tip, so it arrives after the body and swings past. Animators call this follow-through and the crown has it too, but the body stays firm and bends with its spine. Last comes the impact, with claw marks, a shake and a freeze of 0.08 seconds. Add them one at a time below.</p>
       <Wide><Weight /></Wide>
 
