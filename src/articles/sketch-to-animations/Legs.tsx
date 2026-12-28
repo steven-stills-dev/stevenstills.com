@@ -29,7 +29,7 @@ export default function Legs() {
   });
   const flip = (id: Part) => { parts.current = on.includes(id) ? on.filter((p) => p !== id) : [...on, id]; setOn(parts.current); redraw.current(); };
   return (
-    <Box title="Adding frames to a run" alt={`The medium tiger runs on the spot${still() ? "" : " at about a third of its real speed"}. ${on.includes("between") ? "Its legs pass through every bend between straight and fully bent." : "It jumps between four drawings in each stride."}${on.includes("smear") ? " A leg that swings fast is drawn longer and wider, back towards where it was." : ""}`}>
+    <Box title="Adding frames to a run" alt={`The medium tiger runs on the spot${still() ? "" : " at about a third of its real speed"}. ${on.includes("between") ? "Its legs move smoothly from each drawing to the next." : "It jumps between four drawings in each stride."}${on.includes("smear") ? " A leg that swings fast is drawn longer and wider, back towards where it was." : ""}`}>
       <div className="sq-acts fm-ways" style={{ justifyContent: "center" }}>{PARTS.map(([id, name]) => <button type="button" key={id} className={on.includes(id) ? "chip on" : "chip"} role="switch" aria-checked={on.includes(id)} onClick={() => flip(id)}>{name}</button>)}</div>
       <div ref={box} className="tg-stage"><canvas ref={canvas} aria-hidden="true" /></div>
     </Box>
