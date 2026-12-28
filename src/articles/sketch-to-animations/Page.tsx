@@ -1,4 +1,5 @@
 import { Article, Fn, Footnotes, Section, Wide } from "../../components/Article";
+import Contact from "./Contact";
 import Legs from "./Legs";
 import Player from "./Player";
 import Scaling from "./Scaling";
@@ -20,6 +21,8 @@ export default function SketchToAnimations() {
       <p>After the pen drawings I drew the tigers again on screen, with a thicker line, blue stripes and peach legs. My first go at animating them cut those drawings into pieces and moved the pieces about, but the Centiger's middle piece bounced like a big belly and a shadow I'd painted across its back slid around with it.</p>
       <p>So the tigers were redrawn from nothing as smooth curves in a set order: the outline, flat colour, stripes and only then the shadow. Each stripe and shadow is cut off by the outline, so nothing sticks out when the body bends. Underneath is a skeleton of bones and joints and when a bone turns, the points of the outline near it turn too and the line is drawn again. Press the drawing to go through the steps.</p>
       <Wide><Trace /></Wide>
+      <p>Each tiger's skeleton can be bent into any pose, so I put frames from all six moves on a contact sheet, which is one page of small pictures in the order they happen.</p>
+      <Wide><Contact /></Wide>
 
       <Section title="Moving the legs" />
       <p>I drew the same leg three times: straight, part bent and fully bent. All three have the same ten points round their edge, so any bend in between can be worked out by sliding each point from one drawing towards the next. Animators call these the in-between frames. The fully bent leg hardly gets used now, because the legs looked better swinging nearly straight from the hip.</p>
