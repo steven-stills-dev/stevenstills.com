@@ -3,11 +3,11 @@ import { face, LEG, leg, OWN, type Hue, type Limb, type Paint, type Part, type T
 /**
  * How far each part has moved from standing still. Lengths are hundredths of the tiger's height and angles are degrees, clockwise.
  * x, y and turn move the whole animal. h is the rump, c the chest and t the Centiger's upright half. l0 to l3 are the feet,
- * a the near hand, s the hand on the spear and w the spear. squash is height: under 1 is squashed and over 1 is stretched.
+ * a the near hand, ar how far the near arm swings from its shoulder with its bend kept, s the hand on the spear and w the spear. squash is height: under 1 is squashed and over 1 is stretched.
  */
 export type Pose = Partial<Record<
   "x" | "y" | "turn" | "squash" | "hx" | "hy" | "hr" | "cx" | "cy" | "cr" | "tx" | "ty" | "tr" | "fx" | "fy" | "eye" | "smile" | "open" | "tongue" | "tail" | "curl"
-  | "ax" | "ay" | "sx" | "sy" | "w" | "crown" | "crownTurn" | `l${0 | 1 | 2 | 3}${"x" | "y"}`, number>>;
+  | "ar" | "ax" | "ay" | "sx" | "sy" | "w" | "crown" | "crownTurn" | `l${0 | 1 | 2 | 3}${"x" | "y"}`, number>>;
 /** What trails behind the pose, the tail's joints and the crown, and the pose a moment ago, which a fast leg is smeared towards. */
 export interface Loose { tail?: XY[]; crown?: [number, number, number]; before?: Pose }
 /** One stroke or fill. `clip` lists the outlines it is cut to and `off` moves the pen without moving the cut. */
@@ -110,7 +110,7 @@ function legBetween({ at: [, , wide, rest, , hairs] }: Limb, U: number, hip: XY,
   const [x, y] = toeAt(b), axis = aim(hip, toe), one = leg(0, 0, w, b, axis - aim([0, 0], [x, y]), hairs);
   const back = from ? far(toe, from) : 0, less = most < 2 && back ? Math.min(1, (w * .6) / back) : 1, gone = from ? spin([(from[0] - toe[0]) * less, (from[1] - toe[1]) * less], -axis) : [0, 0] as XY, fast = ease((Math.abs(gone[1]) / w - .08) / .3) * (most < 2 ? .5 : 1);
   // a planted leg stretches only so far before its toe leaves the ground, and a fast one is drawn longer
-  const k = hold(d / Math.hypot(x, y), most < 2 ? .5 : .66, 1.32 + fast * .4), thin = 1 / Math.sqrt(Math.max(.8, k)), long = k * Math.hypot(x, y) * w;
+  const k = hold(d / Math.hypot(x, y), most < 2 ? .5 : .66, (most < 2 && toe[1] < 0 ? mix(1.32, 1.1, hold(-toe[1] / 4)) : 1.32) + fast * .4), thin = 1 / Math.sqrt(Math.max(.8, k)), long = k * Math.hypot(x, y) * w;
   return moved(one, (q) => {
     // along the leg and across it, from the hip
     const [u, v] = spin(q, -axis), down = hold((u * k) / long, 0, 1.1), trail = hold((v * Math.sign(gone[1])) / (w * .42)), s = spin([u * k + gone[0] * trail * down * fast * .5, v * thin + gone[1] * trail * down * fast * 1.15], axis);
@@ -165,7 +165,7 @@ export function draw(t: Tiger, p: Pose = {}, loose: Loose = {}, { paint = OWN, s
   if (t.top) { const [x, y, a] = loose.crown ?? [0, 0, 0], c: XY = [t.face[0], t.face[1] - 215], up = stiff(c, 0, 0, g("crownTurn") + a); part(moved(t.top, (q) => { const o = up(q); return [o[0] + x, o[1] + y - g("crown")]; })); }
   t.legs.forEach((l, i) => !l.far && leg(l, i));
   if (t.near && bones.near) {
-    const [s, e, h] = bones.near, from = body(s), to = body(h), hand: XY = [to[0] + g("ax"), to[1] + g("ay")];
+    const [s, e, h] = bones.near, from = body(s), to = body(h), o = spin([to[0] - from[0], to[1] - from[1]], g("ar")), hand: XY = [from[0] + o[0] + g("ax"), from[1] + o[1] + g("ay")];
     part(moved(t.near, chain(bones.near, [from, elbow(from, hand, far(s, e) / U, far(e, h) / U, 1), hand], 1 / U)));
   }
   return out;
