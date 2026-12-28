@@ -22,7 +22,7 @@ export default function Legs() {
       paint: (g, w, h) => {
         const y = h - 18, s = Math.min(w / 240, (h - 24) / 150), x = w / 2 + 6 * s, each = a.clip.ms / FEW, now = a.t;
         a.smear = parts.current.includes("smear"); a.weight = parts.current.includes("between");
-        if (!a.weight) a.t = Math.floor(now / each) * each + each / 2;
+        if (!a.weight) a.t = Math.floor(now / each) * each;
         floor(g, w, y); shade(g, x, y + 3, 50 * s, 0); put(g, a.shapes(), x, y, s); a.t = now;
       },
     };

@@ -24,13 +24,13 @@ export default function Weight() {
       step: (ms, pace) => { a.step(a.own ? ms : ms * pace); if (!a.own && (wait.current -= ms * pace) < 0) start(); },
       paint: (g, w, h) => {
         const y = h - 18, s = Math.min(w / 292, (h - 24) / 168), x = w / 2 - 22 * s;
-        g.save(); g.translate(0, still() ? 0 : Math.sin(a.t / 11) * a.shake * 2.4); floor(g, w, y); shade(g, x + (a.pose.x ?? 0) * s, y + 3, 50 * s, 0); put(g, a.shapes(), x, y, s); g.restore();
+        g.save(); g.translate(0, still() ? 0 : Math.sin(performance.now() / 11) * a.shake * 2.4); floor(g, w, y); shade(g, x + (a.pose.x ?? 0) * s, y + 3, 50 * s, 0); put(g, a.shapes(), x, y, s); g.restore();
       },
     };
   });
   const flip = (id: Part) => { parts.current = on.includes(id) ? on.filter((p) => p !== id) : [...on, id]; setOn(parts.current); start(); redraw.current(); };
   return (
-    <Box title="Adding weight to an attack" alt="The medium tiger swipes with a front paw, over and over. With everything off it slides into the pose and out again at one speed. Wind-up makes it rear back first. Timing makes it hold the wind-up, hit in 0.06 seconds and hold again. Trailing tail lets the tail and the crown arrive after the body. Impact adds claw marks, a short freeze and a shake.">
+    <Box title="Adding weight to an attack" alt="The medium tiger swipes with a front paw, over and over. With everything off it slides into the pose and out again at one speed. Wind-up makes it rear back first. Timing makes it hold the wind-up, hit in 0.08 seconds and hold again. Trailing tail lets the tail and the crown arrive after the body. Impact adds claw marks, a short freeze and a shake.">
       <div className="sq-acts fm-ways fm-four">{PARTS.map(([id, name]) => <button type="button" key={id} className={on.includes(id) ? "chip on" : "chip"} role="switch" aria-checked={on.includes(id)} onClick={() => flip(id)}>{name}</button>)}</div>
       <div ref={box} className="tg-stage"><canvas ref={canvas} aria-hidden="true" /></div>
     </Box>
