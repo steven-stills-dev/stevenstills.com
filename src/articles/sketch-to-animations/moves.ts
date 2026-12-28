@@ -76,11 +76,11 @@ const BABY: Record<Move, Clip> = {
 
 /** The medium tiger's swipe: dip, rear up, hold, hit, hold, sink, step back and rest. */
 const SWIPE: Key[] = [
-    [70, "out", { cy: 9, cr: 7, hy: 4 }], [190, "out", { x: -5, cx: -11, cy: -27, cr: -25, hr: -13, hy: 6, l2x: 2, l2y: -56, l3x: -3, l3y: -32, eye: 0.6, tail: 4 }],
-    [350, "smooth", { x: -7, cx: -14, cy: -32, cr: -29, hr: -15, hy: 7, l2x: -4, l2y: -64, l3x: -5, l3y: -34, eye: 0.5, tail: 6, open: 0.4 }],
-    [398, "out", { x: 15, cx: 21, cy: 5, cr: 15, hr: 11, hx: 7, hy: -3, l0x: -18, l1x: -16, l2x: 66, l2y: -34, l3x: 11, open: 1, eye: 0.4, tail: -15 }],
-    [560, "smooth", { x: 17, cx: 23, cy: 6, cr: 17, hr: 12, hx: 8, hy: -2, l0x: -20, l1x: -18, l2x: 60, l2y: -12, l3x: 10, open: 0.9, eye: 0.5, tail: -11 }],
-    [740, "smooth", { x: 14, cx: 8, cy: 10, cr: 7, hy: 7, l0x: -8, l1x: -8, l2x: 16, l3x: 4 }], [900, "smooth", { x: 6, cy: 3, l0y: -5, l2y: -6, l2x: 6 }], [1150, "smooth", {}],
+    [70, "out", { cy: 9, cr: 7, hy: 4 }], [190, "out", { x: -5, cx: -11, cy: -27, cr: -25, hr: -13, hy: 6, l2x: 37, l2y: -72, l3x: -3, l3y: -34, eye: 0.6, tail: 4 }],
+    [350, "smooth", { x: -7, cx: -14, cy: -32, cr: -29, hr: -15, hy: 7, l2x: 32, l2y: -87, l3x: -6, l3y: -41, eye: 0.5, tail: 6, open: 0.4 }],
+    [398, "out", { x: 15, cx: 21, cy: 5, cr: 15, hr: 11, hx: 7, hy: -3, l0x: -18, l1x: -16, l2x: 34, l2y: -2, l3x: 32, open: 1, eye: 0.4, tail: -15 }],
+    [560, "smooth", { x: 17, cx: 23, cy: 6, cr: 17, hr: 12, hx: 8, hy: -2, l0x: -20, l1x: -18, l2x: 32, l3x: 30, open: 0.9, eye: 0.5, tail: -11 }],
+    [740, "smooth", { x: 14, cx: 8, cy: 10, cr: 7, hy: 7, l0x: -8, l1x: -8, l2x: 16, l3x: 14 }], [900, "smooth", { x: 6, cy: 3, l0y: -5, l2y: -6, l2x: 6 }], [1150, "smooth", {}],
 ];
 /** The swipe with its wind-up or its timing taken out. Without timing, every pose is the same time apart at an even speed. */
 export function swipe(wind: boolean, timed: boolean): Clip {
@@ -92,7 +92,7 @@ export function swipe(wind: boolean, timed: boolean): Clip {
 
 const MEDIUM: Record<Move, Clip> = {
   Idle: { ms: 5200, loop: true, pose: (t) => { const b = wave(t / 1300), s = wave(t / 2600), look = during(t, 1700, 3100); return { cy: -1.1 * b, hy: -0.6 * wave(t / 1300 - 0.12), cr: -0.9 * b - look * 3, cx: 0.9 * s, hx: 0.7 * s, fx: look * 4 - during(t, 3500, 4500) * 7, eye: blink(t, 1600, 3350, 4800), tail: 6 * wave(t / 2600 - 0.12), curl: 10 * wave(t / 2600 - 0.22) }; } },
-  Run: { ms: 430, loop: true, pose: (t) => { const p = t / 430, s = wave(p); return { ...stride(0, p, 27, 17, 0.32), ...stride(1, p + 0.12, 27, 17, 0.32), ...stride(2, p + 0.5, 27, 20, 0.32), ...stride(3, p + 0.62, 27, 20, 0.32), y: -7 - 4 * wave(p + 0.1), hr: 9 * s, hy: -4 * s, hx: -3 * wave(p + 0.25), cr: 7 * wave(p + 0.12), cy: 6 * s, cx: 5 * wave(p + 0.25), fx: 3, tail: -45, curl: 18 + 12 * wave(p + 0.3), open: 0.5 }; } },
+  Run: { ms: 430, loop: true, pose: (t) => { const p = t / 430, s = wave(p); return { ...stride(0, p, 27, 17, 0.32), ...stride(1, p + 0.12, 27, 17, 0.32), ...stride(2, p + 0.5, 27, 8, 0.32), ...stride(3, p + 0.62, 27, 8, 0.32), y: -7 - 4 * wave(p + 0.1), hr: 9 * s, hy: -4 * s, hx: -3 * wave(p + 0.25), cr: 7 * wave(p + 0.12), cy: 4 * s, cx: 5 * wave(p + 0.25), fx: 3, tail: -45, curl: 18 + 12 * wave(p + 0.3), open: 0.5 }; } },
   Jump: keys([
     [150, "out", { cy: 10, cr: 7, hy: 5, hr: -5, eye: 0.6, tail: -10 }], [310, "smooth", { cy: 12, cr: 8, hx: -5, cx: -7, hy: 8, hr: -6, eye: 0.5, tail: -14, fy: 1 }],
     [365, "out", { x: 6, y: -15, turn: -24, squash: 0.95, cx: 9, cr: -8, l0x: -20, l0y: -9, l1x: -18, l1y: -5, l2x: 10, l2y: -16, l3x: 16, l3y: -12, tail: -19 }],
@@ -117,7 +117,7 @@ const MEDIUM: Record<Move, Clip> = {
 
 const CENTIGER: Record<Move, Clip> = {
   Idle: { ms: 5200, loop: true, pose: (t) => { const b = wave(t / 1300), s = wave(t / 2600), look = during(t, 1900, 3300) - during(t, 3700, 4600); return { cy: -0.7 * b, hy: -0.5 * wave(t / 1300 - 0.12), tr: 1.2 * s + look * 1.5, ty: -0.8 * wave(t / 1300 - 0.06), cx: 0.6 * s, hx: 0.5 * s, sy: -1.6 * wave(t / 1300 - 0.12), w: 3 + 2.4 * s, ay: -1.2 * b, fx: look * 5, eye: blink(t, 1800, 3600, 4900), tail: 3.5 * wave(t / 2600 - 0.12), curl: 11 * wave(t / 2600 - 0.22) }; } },
-  Run: { ms: 480, loop: true, pose: (t) => { const p = t / 480, s = wave(p); return { ...stride(0, p, 19, 13, 0.4), ...stride(1, p + 0.14, 19, 13, 0.4), ...stride(2, p + 0.52, 19, 16, 0.4), ...stride(3, p + 0.66, 19, 16, 0.4), y: -4 - 3 * wave(p + 0.1), hr: 6 * s, hy: -2.5 * s, cr: 4 * wave(p + 0.12), cy: 3.5 * s, tr: 8 + 3 * wave(p + 0.35), sx: -6, sy: 14 + 2 * wave(p + 0.3), w: 98 + 4 * wave(p + 0.4), ax: 6 * s, ay: -5, fx: 3, tail: 5, curl: -16 + 16 * wave(p + 0.3) }; } },
+  Run: { ms: 480, loop: true, pose: (t) => { const p = t / 480, s = wave(p); return { ...stride(0, p, 19, 13, 0.4), ...stride(1, p + 0.14, 19, 13, 0.4), ...stride(2, p + 0.52, 19, 6, 0.4), ...stride(3, p + 0.66, 19, 6, 0.4), y: -4 - 3 * wave(p + 0.1), hr: 6 * s, hy: -2.5 * s, cr: 4 * wave(p + 0.12), cy: 2.5 * s, tr: 8 + 3 * wave(p + 0.35), sx: -6, sy: 14 + 2 * wave(p + 0.3), w: 98 + 4 * wave(p + 0.4), ax: 6 * s, ay: -5, fx: 3, tail: 5, curl: -16 + 16 * wave(p + 0.3) }; } },
   Jump: keys([
     [190, "out", { cy: 9, hy: 9, tr: 9, ty: 4, squash: 0.95, sy: 6, eye: 0.5, tail: -7 }], [370, "smooth", { cy: 12, hy: 12, tr: 12, ty: 6, squash: 0.92, sy: 9, w: 6, ay: 5, eye: 0.4, tail: -9 }],
     [430, "out", { y: -9, turn: -13, squash: 1.05, tr: -4, sy: -10, w: -6, l0x: -11, l0y: -4, l1x: -11, l1y: -2, l2y: -17, l2x: 6, l3y: -13, l3x: 9, tail: 12 }],
@@ -133,11 +133,11 @@ const CENTIGER: Record<Move, Clip> = {
     [1700, "out", { tr: 3, sy: 10, w: 22, crownTurn: 360 }], [1950, "smooth", { crownTurn: 360 }],
   ], { hit: 376 }),
   "Melee attack": keys([
-    [90, "out", { cy: 7, tr: 8, sy: 7 }], [250, "out", { x: -5, cx: -7, cy: -9, cr: -8, hy: 5, tr: -15, sx: -20, sy: -25, w: -26, l2x: 5, l2y: -26, eye: 0.6, ax: -4, ay: 4, tail: 5 }],
-    [440, "smooth", { x: -7, cx: -9, cy: -11, cr: -10, hy: 6, tr: -19, sx: -25, sy: -28, w: -38, l2x: 5, l2y: -31, eye: 0.5, ax: -6, ay: 6, tail: 7 }],
-    [505, "out", { x: 13, cx: 15, cy: 9, cr: 7, hr: 6, hy: -2, tr: 19, sx: 15, sy: 11, w: 129, l0x: -16, l1x: -15, l2x: 27, open: 1, eye: 0.3, ax: -10, ay: 4, tail: -11 }],
-    [760, "smooth", { x: 15, cx: 17, cy: 11, cr: 8, hr: 7, hy: -1, tr: 21, sx: 16, sy: 13, w: 134, l0x: -18, l1x: -17, l2x: 26, open: 0.8, eye: 0.4, ax: -11, ay: 5, tail: -7 }],
-    [980, "smooth", { x: 10, cy: 9, hy: 6, tr: 10, sx: 2, sy: 9, w: 70, l2x: 11 }], [1200, "smooth", { x: 4, tr: -2, w: 10, l2y: -5, l2x: 3, l0y: -4 }], [1450, "smooth", {}],
+    [90, "out", { cy: 7, tr: 8, sy: 7 }], [250, "out", { x: -5, cx: -7, cy: -9, cr: -8, hy: 5, tr: -15, sx: -20, sy: -25, w: -26, l2x: 21, l2y: -20, eye: 0.6, ax: -4, ay: 4, tail: 5 }],
+    [440, "smooth", { x: -7, cx: -9, cy: -11, cr: -10, hy: 6, tr: -19, sx: -25, sy: -28, w: -38, l2x: 22, l2y: -25, eye: 0.5, ax: -6, ay: 6, tail: 7 }],
+    [505, "out", { x: 13, cx: 15, cy: 9, cr: 7, hr: 6, hy: -2, tr: 19, sx: 15, sy: 11, w: 129, l0x: -16, l1x: -15, l2x: 20, l3x: 24, open: 1, eye: 0.3, ax: -10, ay: 4, tail: -11 }],
+    [760, "smooth", { x: 15, cx: 17, cy: 11, cr: 8, hr: 7, hy: -1, tr: 21, sx: 16, sy: 13, w: 134, l0x: -18, l1x: -17, l2x: 19, l3x: 23, open: 0.8, eye: 0.4, ax: -11, ay: 5, tail: -7 }],
+    [980, "smooth", { x: 10, cy: 9, hy: 6, tr: 10, sx: 2, sy: 9, w: 70, l2x: 10, l3x: 11 }], [1200, "smooth", { x: 4, tr: -2, w: 10, l2y: -5, l2x: 3, l0y: -4 }], [1450, "smooth", {}],
   ], { hit: 498 }),
   "Magic attack": keys([
     [160, "out", { cy: 7, hy: 5, tr: 11, sy: 13, w: 15, eye: 0.4, ay: 4 }], [340, "out", { cx: -3, cy: -5, cr: -5, tr: -9, sx: -5, sy: -23, w: 31, l2y: -11, l2x: 4, crown: 5, ax: 9, ay: -11, open: 0.3, tail: 8 }],
