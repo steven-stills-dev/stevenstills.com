@@ -98,9 +98,9 @@ export function focus(t: Tiger, p: Pose): XY {
 
 /** Where the toe is from the hip at a bend, for a thigh one wide. */
 const toeAt = (b: number): XY => { const i = Math.min(1, Math.floor(b)), at = (j: number) => LEG[j].find((q) => q[2])!; return lerp(at(i).slice(0, 2) as XY, at(i + 1).slice(0, 2) as XY, b - i); }, SHORT = far([0, 0], toeAt(2));
-/** A front leg swings from the hip and hardly bends. */
+/** A leg on four legs swings from the hip. A front one hardly bends, and a back one straightens the same way as its foot leaves the place it stands. */
 const STIFF = .4;
-/** A front foot never comes in closer to its hip than this much of the leg, unless the ground holds it there. */
+/** A foot on four legs never comes in closer to its hip than this much of the leg, unless the ground holds it there. */
 const reachOut = (hip: XY, toe: XY, least: number): XY => { const d = far(hip, toe); return d >= least || !d ? toe : [mix(hip[0], toe[0], least / d), Math.min(mix(hip[1], toe[1], least / d), Math.max(toe[1], 0))]; };
 /** The in-between drawing that joins a hip to a toe: the nearer the toe is, the more the leg bends, and past straight it stretches. A toe that has just travelled from `from` leaves a smear. */
 function legBetween({ at: [, , wide, rest, , hairs] }: Limb, U: number, hip: XY, toe: XY, from?: XY, most = 2): Part {
@@ -133,12 +133,12 @@ export function draw(t: Tiger, p: Pose = {}, loose: Loose = {}, { paint = OWN, s
     out.push({ d: q.d, line: w });
   };
   const was = loose.before && rig(t, loose.before);
-  const foot = (r: typeof b, l: Limb, i: number): [XY, XY] => { const [x, y, w, bent, turn] = l.at, toe = spin(toeAt(bent).map((v) => v * w) as XY, turn), rest = unit([x + toe[0], y + toe[1]]), hip = r.body([x, y]), at = r.whole([rest[0] + r.g(`l${i}x` as "l0x"), rest[1] + r.g(`l${i}y` as "l0y")]); return [hip, i > 1 ? reachOut(hip, at, (w / U) * 1.05) : at]; };
+  const foot = (r: typeof b, l: Limb, i: number): [XY, XY] => { const [x, y, w, bent, turn] = l.at, toe = spin(toeAt(bent).map((v) => v * w) as XY, turn), rest = unit([x + toe[0], y + toe[1]]), hip = r.body([x, y]), at = r.whole([rest[0] + r.g(`l${i}x` as "l0x"), rest[1] + r.g(`l${i}y` as "l0y")]); return [hip, t.legs.length > 2 ? reachOut(hip, at, (w / U) * 1.05) : at]; };
   const leg = (l: Limb, i: number) => {
     const [hip, toe] = foot(b, l, i); let from: XY | undefined;
     // the smear is how the foot moved against its own hip, not how the whole animal moved
     if (was) { const [h, q] = foot(was, l, i); from = [q[0] - h[0] + hip[0], q[1] - h[1] + hip[1]]; }
-    part(legBetween(l, U, hip, toe, from, i > 1 ? STIFF : 2));
+    part(legBetween(l, U, hip, toe, from, t.legs.length < 3 ? 2 : i > 1 ? STIFF : mix(l.at[3], STIFF, hold(Math.hypot(g(`l${i}x` as "l0x"), g(`l${i}y` as "l0y")) / 10))));
   };
 
   const joints = loose.tail ?? tailAt(t, p), tail = chain(along(bones.tail), along(joints), 1 / U);
