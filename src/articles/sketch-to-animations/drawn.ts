@@ -99,7 +99,7 @@ export interface Tiger {
   name: string; /** Its height beside the baby. */ size: number;
   /** The middle, the ground and the height to the top of the ears, in the drawing's own units. */
   mid: number; ground: number; tall: number; line: number; box: [number, number, number, number];
-  body: Part; face: FaceAt; top?: Part; tail?: Part; legs: Limb[]; near?: Part; far?: Part; spear?: Part[]; thumb?: Part;
+  body: Part; face: FaceAt; top?: Part; tail?: Part; legs: Limb[]; spear?: Part[]; thumb?: Part;
   /** The skeleton: the rump, the chest, where the Centiger's upright half turns, and the joints of the tail and of each arm. */
   bones: { rump: XY; chest: XY; waist?: XY; tail: XY[]; near?: XY[]; far?: XY[] };
 }
@@ -140,20 +140,37 @@ export const MEDIUM: Tiger = {
 };
 
 const digits = (x: number, y: number, k: number, turn: number): Part => ({ ...tube(`${x},${y} ${x + Math.cos(turn * rad) * k},${y + Math.sin(turn * rad) * k}`, [k * .34, k * .3]), hue: "skin", thin: .62 });
+/**
+ * An arm from its skeleton: the shoulder, the elbow and the hand. It's drawn straight and gets its bend from the joints, afresh for each frame,
+ * so straightening it can't leave a dent. The back of the arm is on the side the elbow points to.
+ */
+export function armAlong([s, e, h]: XY[]): Part {
+  const long = (a: XY, b: XY) => Math.hypot(b[0] - a[0], b[1] - a[1]), go = (a: XY, b: XY, t: number): XY => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], a = go(e, s, .62), b = go(e, h, .62);
+  // two straight bones joined by a bend, then nine places the same distance apart along them
+  const line = [s, ...Array.from({ length: 13 }, (_, i) => go(go(a, e, i / 12), go(e, b, i / 12), i / 12)), h], upTo = [0]; line.slice(1).forEach((q, i) => upTo.push(upTo[i] + long(line[i], q)));
+  const spots = Array.from({ length: 9 }, (_, i) => { const want = (upTo[upTo.length - 1] * i) / 8, k = Math.max(1, upTo.findIndex((v) => v >= want - 1e-6)); return go(line[k - 1], line[k], (want - upTo[k - 1]) / (upTo[k] - upTo[k - 1] || 1)); });
+  const slim = 1 / Math.sqrt(Math.max(1, (long(s, e) + long(e, h)) / 216)), t = tube(spots.map((q) => q.map((v) => v.toFixed(2)).join(",")).join(" "), [46, 49, 47, 43, 38, 34, 30, 28, 30].map((w) => w * slim));
+  const back = (e[0] - s[0]) * (h[1] - s[1]) - (e[1] - s[1]) * (h[0] - s[0]) > 0 ? -1 : 1, x = (h[0] - t.on(7.6, 0)[0]) / (long(t.on(7.6, 0), h) || 1), y = (h[1] - t.on(7.6, 0)[1]) / (long(t.on(7.6, 0), h) || 1);
+  /** A place on the hand: `u` past the palm and `v` across it. */
+  const hand = (u: number, v: number): XY => [h[0] + x * u - y * v, h[1] + y * u + x * v], [cx, cy] = [spots[1][0] - s[0], spots[1][1] - s[1]], c = long(s, spots[1]) || 1, cap = [150, 120, 90, 60, 30].map((g): XY => { const r = 46 * slim, k = Math.cos(g * rad), m = Math.sin(g * rad); return [s[0] + (-cy / c) * k * r - (cx / c) * m * r, s[1] + (cx / c) * k * r - (cy / c) * m * r]; }).reverse();
+  const say = (q: XY, corner = "") => q.map((v) => v.toFixed(2)).join(",") + corner, us = Array.from({ length: 16 }, (_, i) => i / 2), down = [...us].reverse();
+  return {
+    d: curve([...us.map((u) => say(t.on(u, -1))), say(hand(6, -33)), say(hand(20, -28)), say(hand(14, -11), "!"), say(hand(29, -7)), say(hand(29, 7)), say(hand(14, 11), "!"), say(hand(20, 28)), say(hand(6, 33)), ...down.map((u) => say(t.on(u, 1))), ...cap.map((q) => say(q))].join(" ")),
+    hue: "skin", thin: .85, lines: [-11, 11].map((v) => "M" + [hand(14, v), hand(-7, v)].map((q) => q.map((n) => n.toFixed(2)).join(" ")).join("L")).join(""),
+    shade: curve([hand(40, back * 50), hand(40, back * 14), ...down.map((u) => t.on(u, back * .3)), ...[[.3, 60], [1.6, 60]].map(([v, r]): XY => [s[0] - (cx / c) * r - (cy / c) * 46 * v * back, s[1] - (cy / c) * r + (cx / c) * 46 * v * back]), ...us.map((u) => t.on(u, back * 1.6))]),
+  };
+}
 const centiTail = tube("300,800 214,700 216,570 300,486 408,462 505,476 585,452 626,380 602,300 546,266", [58, 62, 60, 54, 48]);
 export const CENTIGER: Tiger = {
   name: "Centiger", size: RATIO * RATIO, mid: 660, ground: 1340, tall: 960, line: 22, box: [90, -40, 1400, 1420],
   tail: { d: centiTail.d, hue: "fur", marks: [ring(centiTail, 1.9, -1), ring(centiTail, 3, 1), ring(centiTail, 3.9, -1), ring(centiTail, 5, 1), ring(centiTail, 6.1, -1), ring(centiTail, 7.2, 1)], shade: curve("120,900! 120,560! 260,440! 420,440 400,480 420,520 520,548 610,540 640,600! 400,600! 270,640 270,720 340,800! 340,900!") },
   legs: [{ at: [330, 1032, 284, .9, 2, 5] }, { at: [545, 1070, 226, .7, 4, 0], far: true }, { at: [842, 1068, 236, .25, 6, 4] }, { at: [1010, 1055, 230, 0, -12, -2], far: true }],
-  far: { d: curve("1120,706 1230,680 1330,652 1388,626 1420,632 1426,648 1408,657! 1434,664 1434,682 1410,689! 1428,700 1418,718 1380,724 1340,728 1235,758 1120,794"), hue: "skin", thin: .85, shade: curve("1100,760! 1230,736 1350,704 1440,700! 1440,840! 1100,840!"), lines: "M1408 657L1372 663M1410 689L1374 692" },
   spear: [
     { d: curve("1218,208! 1250,202! 1446,1096! 1412,1103!"), hue: "wood", thin: .7, shade: "M1290 550L1330 540L1370 720L1300 730Z" },
     { d: curve("1200,-16! 1230,46 1248,110 1236,122 1246,134! 1258,202! 1210,212! 1196,136! 1202,122 1188,110 1186,50"), hue: "steel", thin: .8, lines: "M1206 34Q1206 80 1218 116" },
   ],
   thumb: { ...digits(1312, 678, 50, -10), thin: .75 },
-  // the back of the near arm runs straight down, then turns softly under the elbow
-  near: { d: curve("787,669 811,669 831,684 842,711 838,734 825,757 802,782 779,806 780,812 802,828 825,850 835,864 830,875! 831,885 820,891! 819,904 806,911 780,903 753,887 730,864 714,839 708,813 708,775 715,744 731,711 757,682"), hue: "skin", thin: .85, shade: curve("684,643! 803,643! 798,676 790,706 772,737 757,769 754,800 757,828 770,846 793,859 816,868 833,878! 833,940! 684,940!"), lines: "M830 875L806 859M820 891L795 876" },
-  bones: { rump: [350, 900], chest: [900, 960], waist: [900, 860], tail: centiTail.joints, near: [[796, 705], [744, 800], [818, 878]], far: [[1120, 750], [1235, 716], [1340, 690], [1425, 672]] },
+  bones: { rump: [350, 900], chest: [900, 960], waist: [900, 860], tail: centiTail.joints, near: [[796, 705], [744, 800], [818, 878]], far: [[1120, 750], [1235, 716], [1340, 690]] },
   body: {
     d: curve("728,572! 726,500 752,426 795,388 840,380 868,396 878,426! 962,410 1058,434! 1072,406 1104,404 1138,440 1172,525 1194,640 1198,760 1178,880 1116,985 1022,1080 910,1158 780,1210 630,1232 480,1218 350,1168 250,1085 185,975 160,860 172,752 222,664 305,606 400,586 500,600 600,606 672,596"), hue: "fur",
     marks: [
